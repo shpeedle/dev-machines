@@ -14,8 +14,8 @@ change how one is installed.
   - **Vendor apt repos or installers** cover languages and cloud tools.
   - **mise** covers other CLI tools (`dotfiles/mise.toml`).
   - **Exception: Podman** stays on Ubuntu's universe package (4.9 on 24.04),
-    because Podman's developers publish no Ubuntu packages. Ubuntu Pro's
-    esm-apps provides its security patches.
+    because Podman's developers publish no Ubuntu packages. Optional Ubuntu
+    Pro (esm-apps) provides its security patches.
 - **Idempotent modules.** Re-running is always safe. "Install if missing" is
   the default; `--upgrade` opts into moving to the latest version.
 - **Change once, update everywhere.** Each machine has a clone of the repo,
@@ -58,7 +58,7 @@ change how one is installed.
 | Tool | Method | Why |
 |---|---|---|
 | Base CLI and build deps | apt | Stable, fast, updated by `apt upgrade`. |
-| Security updates | unattended-upgrades + **Ubuntu Pro** (`modules/security.sh`) | Ubuntu applies security patches automatically. Pro's esm-apps adds Canonical patches for universe packages, which covers Podman since it can't be newer on 24.04. Pro is free for personal use on up to 5 machines (VMs count). Desktops attach interactively on first run. VMs attach only with `UBUNTU_PRO_TOKEN`, to save the 5 slots for machines that run media codecs, Flatpak and so on. The token is never stored in the repo. On the first desktop, 22 esm-apps-only security fixes were pending (podman, buildah, flatpak, ffmpeg libraries, pip). |
+| Security updates | unattended-upgrades + optional **Ubuntu Pro** (`modules/security.sh`) | Ubuntu applies security patches automatically. Pro's esm-apps adds Canonical patches for universe packages, which covers Podman since it can't be newer on 24.04. Pro is free for personal use on up to 5 machines (VMs count). **Optional, and not attached yet.** The installer attaches only when given `UBUNTU_PRO_TOKEN`; otherwise it prints a reminder. To attach a machine by hand, run `sudo pro attach`. Desktops benefit most (media codecs, Flatpak); save the 5 slots for them. The token is never stored in the repo. On the first desktop, 22 esm-apps-only security fixes were pending (podman, buildah, flatpak, ffmpeg libraries, pip). |
 | QEMU | Ubuntu apt (main) | System-level and in main, so Canonical patches it. Installs only this machine's architecture (`qemu-system-x86` or `-arm`), `qemu-utils` and UEFI firmware. The user joins the `kvm` group so KVM acceleration works over SSH too. Cross-architecture container emulation (`qemu-user-static`) is not included. |
 | ripgrep, fd, fzf, eza, bat, zoxide, btop, shellcheck | **mise** (from mise's signed apt repo) | Ubuntu's copies are in universe and years behind (fzf 0.44 vs 0.75). mise installs upstream releases, verifies checksums and signatures/provenance where published, and puts them first in PATH via shims. `dm upgrade` runs `mise upgrade`. eza replaces `ls`/`tree`, and bat replaces `cat`, through aliases in `dotfiles/zshrc.sh`. |
 | Python | system `python3` + **uv** | System Python stays for OS tools. uv handles project venvs, other Python versions (`uv python install 3.13`) and CLI tools (`uv tool install ruff`), and it's far faster than pip. `pipx` is also installed for tools that document it. |
