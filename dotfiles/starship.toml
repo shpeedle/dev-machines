@@ -1,0 +1,30 @@
+# Starship prompt (https://starship.rs), symlinked to ~/.config/starship.toml.
+# Uses only standard Unicode/emoji symbols (based on the "no-nerd-font" preset),
+# so it renders in any terminal font, including over SSH.
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Green ✓ after a command succeeds, red ✗ after it fails
+[character]
+success_symbol = "[✓](bold green)"
+error_symbol = "[✗](bold red)"
+
+# Exit code of the last failed command, shown before the ✗
+[status]
+disabled = false
+format = "[$status]($style) "
+
+# Defaults below use Nerd Font glyphs; swap in plain symbols
+[git_branch]
+symbol = ""
+
+[nodejs]
+symbol = "[⬢](bold green) "
+
+[azure]
+symbol = "☁️ "
+
+[erlang]
+symbol = "ⓔ "
+
+[pulumi]
+symbol = "🧊 "

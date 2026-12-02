@@ -20,12 +20,17 @@ autoload -Uz compinit && compinit
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'   # case-insensitive
 
-# Prompt: cwd (git branch) %
-autoload -Uz vcs_info
-precmd() { vcs_info }
-zstyle ':vcs_info:git:*' formats ' (%b)'
-setopt prompt_subst
-PROMPT='%F{cyan}%~%f%F{yellow}${vcs_info_msg_0_}%f %# '
+# Prompt: Starship (dotfiles/starship.toml) with ✓/✗ status and git info.
+# Fallback if it isn't installed: cwd (git branch) %
+if command -v starship >/dev/null; then
+  eval "$(starship init zsh)"
+else
+  autoload -Uz vcs_info
+  precmd() { vcs_info }
+  zstyle ':vcs_info:git:*' formats ' (%b)'
+  setopt prompt_subst
+  PROMPT='%F{cyan}%~%f%F{yellow}${vcs_info_msg_0_}%f %# '
+fi
 
 # fzf: ctrl-r history search, ctrl-t file picker
 [[ -t 0 ]] && command -v fzf >/dev/null && source <(fzf --zsh)

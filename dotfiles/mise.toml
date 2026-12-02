@@ -11,4 +11,5 @@ fd = "latest"           # find replacement
 fzf = "latest"          # fuzzy finder (ctrl-r history, ctrl-t files)
 ripgrep = "latest"      # grep replacement (rg)
 shellcheck = "latest"   # shell script linter
+starship = "latest"     # prompt (config: dotfiles/starship.toml)
 zoxide = "latest"       # smarter cd (z <dir>)

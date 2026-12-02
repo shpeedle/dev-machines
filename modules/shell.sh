@@ -7,6 +7,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 have zsh || apt_install zsh
 
 link_file "$DM_ROOT/dotfiles/zshrc.sh" "$DM_ENV_DIR/zshrc"
+link_file "$DM_ROOT/dotfiles/starship.toml" "$HOME/.config/starship.toml"
 zsh_line='[ -f "$HOME/.config/dev-machines/zshrc" ] && . "$HOME/.config/dev-machines/zshrc"'
 if [[ ! -f $HOME/.zshrc ]]; then
   cp "$DM_ROOT/dotfiles/zshrc.user" "$HOME/.zshrc"

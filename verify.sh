@@ -31,6 +31,7 @@ checks=(
   "bat|bat --version"
   "zoxide|zoxide --version"
   "mise|mise --version"
+  "starship|starship --version"
   "gcc|gcc --version"
   "make|make --version"
   "cmake|cmake --version"

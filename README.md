@@ -27,7 +27,7 @@ changes to it reach every machine as soon as it pulls.
 | Group | Tools |
 |---|---|
 | CLI (apt) | git, curl, wget, unzip, zip, jq, zsh, tmux, htop |
-| CLI (latest, via mise) | ripgrep, fd, fzf, eza, bat, zoxide, btop, shellcheck |
+| CLI (latest, via mise) | ripgrep, fd, fzf, eza, bat, zoxide, btop, shellcheck, starship (prompt) |
 | Build | build-essential, cmake, pkg-config, libssl-dev |
 | Languages | Python (+ pipx, uv), Node.js LTS (nvm), Go, Rust (rustup) |
 | Security | automatic security updates; optional Ubuntu Pro (`sudo pro attach`) for universe packages like podman |
