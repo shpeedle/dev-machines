@@ -8,29 +8,23 @@ log "Installing desktop apt packages: ${pkgs[*]}"
 apt_install "${pkgs[@]}"
 
 # VS Code from Microsoft's apt repo (updates come with `apt upgrade`).
-if [[ ! -f /etc/apt/sources.list.d/vscode.list ]]; then
-  log "Adding VS Code apt repository"
-  # Stop the package's install script from adding a second, conflicting copy of the repo.
-  echo "code code/add-microsoft-repo boolean false" | sudo debconf-set-selections
-  add_apt_repo vscode \
-    "deb [arch=$(deb_arch) signed-by=@KEYRINGS@] https://packages.microsoft.com/repos/code stable main" \
-    https://packages.microsoft.com/keys/microsoft.asc
-fi
+# Stop the package's install script from adding a second, conflicting copy of the repo.
+echo "code code/add-microsoft-repo boolean false" | sudo debconf-set-selections
+add_apt_repo vscode \
+  "deb [arch=$(deb_arch) signed-by=@KEYRINGS@] https://packages.microsoft.com/repos/code stable main" \
+  https://packages.microsoft.com/keys/microsoft.asc
 log "Installing VS Code"
 apt_install code
 
 # Google Chrome from Google's signed apt repo, so apt verifies every package.
 # amd64 only (Google doesn't build Chrome for arm64 Linux).
 if [[ $(deb_arch) == amd64 ]]; then
-  if [[ ! -f /etc/apt/sources.list.d/google-chrome.list ]]; then
-    log "Adding Google Chrome apt repository"
-    # Stop Chrome's package from rewriting the repo entry with its own key setup.
-    printf 'repo_add_once="false"\nrepo_reenable_on_distupgrade="false"\n' |
-      sudo tee /etc/default/google-chrome >/dev/null
-    add_apt_repo google-chrome \
-      "deb [arch=amd64 signed-by=@KEYRINGS@] https://dl.google.com/linux/chrome/deb/ stable main" \
-      https://dl.google.com/linux/linux_signing_key.pub
-  fi
+  # Stop Chrome's package from rewriting the repo entry with its own key setup.
+  printf 'repo_add_once="false"\nrepo_reenable_on_distupgrade="false"\n' |
+    sudo tee /etc/default/google-chrome >/dev/null
+  add_apt_repo google-chrome \
+    "deb [arch=amd64 signed-by=@KEYRINGS@] https://dl.google.com/linux/chrome/deb/ stable main" \
+    https://dl.google.com/linux/linux_signing_key.pub
   log "Installing Google Chrome"
   apt_install google-chrome-stable
 else
@@ -49,4 +43,58 @@ sudo flatpak update -y --noninteractive
 # Flatpak's app folder joins the desktop's search path only at login.
 if [[ $new_flatpak == 1 ]]; then
   warn "Log out and back in to see the Flatpak apps in the app menu (first install only)."
+fi
+
+# GNOME Shell extensions (packages/gnome-extensions.txt), per user, from
+# extensions.gnome.org. Reinstalled automatically when the installed copy
+# doesn't support the running GNOME version (e.g. after an Ubuntu upgrade).
+if have gnome-shell && have gnome-extensions; then
+  shell_major=$(gnome-shell --version | grep -oE '[0-9]+' | head -n1)
+  ext_dir="$HOME/.local/share/gnome-shell/extensions"
+  enable=() disable=()
+  while read -r uuid; do
+    if [[ $uuid == !* ]]; then disable+=("${uuid#!}"); continue; fi
+    enable+=("$uuid")
+    meta="$ext_dir/$uuid/metadata.json"
+    if [[ -f $meta && $DM_UPGRADE != 1 ]] &&
+      jq -e --arg v "$shell_major" '."shell-version" | index($v)' "$meta" >/dev/null; then
+      log "GNOME extension already installed: $uuid"
+      continue
+    fi
+    url=$(dl "https://extensions.gnome.org/extension-info/?uuid=$uuid&shell_version=$shell_major" |
+      jq -r '.download_url // empty') || true
+    if [[ -z $url ]]; then
+      warn "No version of $uuid for GNOME $shell_major; skipping"
+      continue
+    fi
+    zip=$(mktemp --suffix=.zip)
+    dl -o "$zip" "https://extensions.gnome.org$url"
+    gnome-extensions install --force "$zip"
+    rm -f "$zip"
+    log "Installed GNOME extension: $uuid"
+  done < <(read_pkg_list "$DM_ROOT/packages/gnome-extensions.txt")
+
+  # Enable/disable via settings (works before GNOME has loaded a new extension).
+  gsettings set org.gnome.shell disable-user-extensions false
+  python3 - "${enable[*]}" "${disable[*]}" <<'PY'
+import ast, subprocess, sys
+want_on, want_off = sys.argv[1].split(), sys.argv[2].split()
+def get(key):
+    out = subprocess.run(["gsettings", "get", "org.gnome.shell", key],
+                         capture_output=True, text=True, check=True).stdout.strip()
+    return [] if out.startswith("@as") else ast.literal_eval(out)
+def put(key, val):
+    subprocess.run(["gsettings", "set", "org.gnome.shell", key, str(val)], check=True)
+on, off = get("enabled-extensions"), get("disabled-extensions")
+put("enabled-extensions", [e for e in on if e not in want_off] + [e for e in want_on if e not in on])
+put("disabled-extensions", [e for e in off if e not in want_on] + [e for e in want_off if e not in off])
+PY
+  # Session manager: save apps/windows/workspaces at logout or shutdown, and
+  # offer to restore them at login.
+  awsm="$ext_dir/another-window-session-manager@gmail.com/schemas"
+  if [[ -d $awsm ]]; then
+    gsettings --schemadir "$awsm" set org.gnome.shell.extensions.another-window-session-manager \
+      enable-restore-previous-session true
+  fi
+  log "GNOME extensions set; log out and back in to load new ones."
 fi

@@ -60,6 +60,9 @@ change how one is installed.
 | Base CLI and build deps | apt | Stable, fast, updated by `apt upgrade`. |
 | Security updates | unattended-upgrades + optional **Ubuntu Pro** (`modules/security.sh`) | Ubuntu applies security patches automatically. Pro's esm-apps adds Canonical patches for universe packages, which covers Podman since it can't be newer on 24.04. Pro is free for personal use on up to 5 machines (VMs count). **Optional, and not attached yet.** The installer attaches only when given `UBUNTU_PRO_TOKEN`; otherwise it prints a reminder. To attach a machine by hand, run `sudo pro attach`. Desktops benefit most (media codecs, Flatpak); save the 5 slots for them. The token is never stored in the repo. On the first desktop, 22 esm-apps-only security fixes were pending (podman, buildah, flatpak, ffmpeg libraries, pip). |
 | QEMU | Ubuntu apt (main) | System-level and in main, so Canonical patches it. Installs only this machine's architecture (`qemu-system-x86` or `-arm`), `qemu-utils` and UEFI firmware. The user joins the `kvm` group so KVM acceleration works over SSH too. Cross-architecture container emulation (`qemu-user-static`) is not included. |
+| GNOME extensions | extensions.gnome.org, per user (`packages/gnome-extensions.txt`) | Downloaded over HTTPS for the running GNOME version; extensions there are reviewed by GNOME but unsigned. An extension is reinstalled automatically when the installed copy doesn't support the current GNOME version (e.g. after an Ubuntu upgrade). Enabled through `gsettings`, so they load at the next login. A `!uuid` line disables an extension. |
+| Auto-tiling | **Forge** | i3/sway-style automatic tiling that works on Wayland and X11 (GNOME 46 and 50). Ubuntu's tiling-assistant is disabled, because it conflicts. |
+| Session restore | **Another Window Session Manager** + tmux-resurrect/continuum | The extension runs inside GNOME, so it can place windows on Wayland too. It's set to restore the previous session at login, and asks first to avoid duplicates of auto-starting apps. Terminal contents come back through tmux: continuum saves every 10 minutes and restores when tmux starts (`t` alias). |
 | ripgrep, fd, fzf, eza, bat, zoxide, btop, shellcheck | **mise** (from mise's signed apt repo) | Ubuntu's copies are in universe and years behind (fzf 0.44 vs 0.75). mise installs upstream releases, verifies checksums and signatures/provenance where published, and puts them first in PATH via shims. `dm upgrade` runs `mise upgrade`. eza provides `ll`, `la` and `tree`, and bat replaces `cat`, through aliases in `dotfiles/zshrc.sh`. Plain `ls` is left alone, because eza's options differ. |
 | Python | system `python3` + **uv** | System Python stays for OS tools. uv handles project venvs, other Python versions (`uv python install 3.13`) and CLI tools (`uv tool install ruff`), and it's far faster than pip. `pipx` is also installed for tools that document it. |
 | Node.js | **nvm**, LTS by default | Per-user (no sudo for `npm i -g`), and switching versions per project is easy. Trade-off: sourcing nvm adds roughly 0.3s to shell startup. If that becomes annoying, fnm is the faster drop-in. |
@@ -84,6 +87,10 @@ change how one is installed.
   Apt changes need sudo, and desktops prompt for a password, so updates stay
   manual.
 - **Uninstalling tools removed from the repo.** Rare enough to do by hand.
+- **Ubuntu release upgrades** are handled: `add_apt_repo` rewrites a repo file
+  when its content doesn't match (the upgrader comments third-party repos out,
+  and the codename changes), so `dm update` after `do-release-upgrade`
+  restores them.
 - **Docker Engine.** Podman covers most of it. Docker can be added as an
   optional module if something needs the real daemon.
 - **Oh My Zsh or another prompt framework.** Kept minimal for now.

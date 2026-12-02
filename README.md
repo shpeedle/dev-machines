@@ -7,7 +7,7 @@ curl -fsSL https://raw.githubusercontent.com/shpeedle/dev-machines/main/bootstra
 ```
 
 That clones this repo to `~/repos/shpeedle/dev-machines` and runs `./install.sh`.
-You'll be asked for your sudo password once. Built for Ubuntu 24.04.
+You'll be asked for your sudo password once. Built for Ubuntu 24.04 and 26.04 LTS (both tested in CI).
 
 ## Updating machines
 
@@ -33,6 +33,8 @@ changes to it reach every machine as soon as it pulls.
 | Security | automatic security updates; optional Ubuntu Pro (`sudo pro attach`) for universe packages like podman |
 | VMs | QEMU/KVM, qemu-img, UEFI firmware |
 | Containers / cloud | podman, podman-compose, AWS CLI v2, OpenTofu, Terraform, gh, glab |
+| Sessions | tmux with tmux-resurrect/continuum (terminal sessions survive reboots; `t` attaches) |
+| GNOME (desktop) | Forge auto-tiling, Another Window Session Manager (restores apps, windows, workspaces at login) |
 | Desktop apps | VS Code, Chrome, Slack, Discord, DBeaver, Podman Desktop, OBS, VLC, Flameshot, Steam, Lutris (WoW), GNOME Tweaks, Extension Manager |
 
 zsh becomes the login shell. `~/.zshrc` is yours: it just sources the shared
@@ -54,6 +56,7 @@ as a desktop.
 - **apt package:** only for packages from Ubuntu "main" or ones that must match
   the OS. Add it to `packages/apt-base.txt`.
 - **GUI app:** add its Flathub ID to `packages/flatpak.txt` (verify.sh checks it automatically).
+- **GNOME extension:** add its UUID to `packages/gnome-extensions.txt`.
 - **Anything else:** add `modules/<name>.sh`, list it in `MODULES` in
   `install.sh`, and add a check in `verify.sh`. Modules must be safe to re-run.
 

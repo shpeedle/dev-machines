@@ -49,3 +49,6 @@ else
   alias ll='ls -lah'
 fi
 command -v bat >/dev/null && alias cat='bat --paging=never'
+
+# `t`: attach to the main tmux session, creating (and restoring) it if needed
+alias t='tmux new-session -A -s main'

@@ -10,9 +10,14 @@ jobs:
 
   install:
     # Clean ubuntu container: the runner image already has most tools installed.
+    strategy:
+      fail-fast: false
+      matrix:
+        ubuntu: ["24.04", "26.04"]
+    name: install (ubuntu ${{ matrix.ubuntu }})
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: ./tests/container-test.sh
+      - run: ./tests/container-test.sh docker.io/library/ubuntu:${{ matrix.ubuntu }}
         env:
           GITHUB_TOKEN: ${{ github.token }}

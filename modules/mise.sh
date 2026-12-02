@@ -4,12 +4,9 @@
 # (cosign, SLSA, GitHub attestations, minisign) where a project publishes them.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 
-if [[ ! -f /etc/apt/sources.list.d/mise.list ]]; then
-  log "Adding mise apt repository"
-  add_apt_repo mise \
-    "deb [arch=$(deb_arch) signed-by=@KEYRINGS@] https://mise.jdx.dev/deb stable main" \
-    https://mise.jdx.dev/gpg-key.pub
-fi
+add_apt_repo mise \
+  "deb [arch=$(deb_arch) signed-by=@KEYRINGS@] https://mise.jdx.dev/deb stable main" \
+  https://mise.jdx.dev/gpg-key.pub
 log "Installing mise"
 apt_install mise
 

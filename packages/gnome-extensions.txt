@@ -1,0 +1,8 @@
+# GNOME Shell extensions for desktops, from extensions.gnome.org.
+# One UUID per line (shown on each extension's page).
+
+forge@jmmaranan.com                         # automatic i3-style tiling
+another-window-session-manager@gmail.com    # save/restore apps, windows, workspaces
+
+# Extensions to switch off (they conflict with the ones above)
+!tiling-assistant@ubuntu.com                # Ubuntu's snap-tiling; conflicts with Forge

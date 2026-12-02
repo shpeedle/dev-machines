@@ -31,6 +31,7 @@ checks=(
   "bat|bat --version"
   "zoxide|zoxide --version"
   "mise|mise --version"
+  "tmux-resurrect|git -C $HOME/.local/share/tmux/plugins/tmux-resurrect describe --tags --always"
   "starship|starship --version"
   "gcc|gcc --version"
   "make|make --version"
@@ -81,6 +82,19 @@ for c in "${checks[@]}"; do
   printf '%s%-16s MISSING%s\n' "$C_R" "$name" "$C_0"
   missing=$((missing + 1))
 done
+
+# GNOME extensions from packages/gnome-extensions.txt
+if [[ $profile == desktop ]] && have gnome-extensions; then
+  while read -r uuid; do
+    [[ $uuid == !* ]] && continue
+    if [[ -f $HOME/.local/share/gnome-shell/extensions/$uuid/metadata.json ]]; then
+      printf '%-16s %s\n' "${uuid%%@*}" "gnome extension"
+    else
+      printf '%s%-16s MISSING (gnome extension %s)%s\n' "$C_R" "${uuid%%@*}" "$uuid" "$C_0"
+      missing=$((missing + 1))
+    fi
+  done < <(read_pkg_list "$DM_ROOT/packages/gnome-extensions.txt")
+fi
 
 # Flatpak apps from packages/flatpak.txt
 if [[ $profile == desktop ]] && have flatpak; then

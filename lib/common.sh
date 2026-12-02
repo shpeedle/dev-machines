@@ -64,17 +64,26 @@ github_latest_tag() {
   echo "${url##*/}"
 }
 
-# Add a third-party apt repository with its signing key(s).
+# Add (or repair) a third-party apt repository with its signing key(s).
 # Usage: add_apt_repo <name> <deb line with @KEYRINGS@> <key-url>...
+# Idempotent: does nothing if the repo file already has exactly this line.
+# Otherwise (new machine, or an Ubuntu release upgrade commented the repo out
+# or changed the codename) it fetches the keys and rewrites the file.
 # Keys can be ASCII-armored or binary; armored keys are dearmored.
 add_apt_repo() {
   local name=$1 line=$2; shift 2
+  local list="/etc/apt/sources.list.d/$name.list" i keyring tmp url
   local -a keyrings=()
-  local i=0 url keyring tmp
+  for ((i = 1; i <= $#; i++)); do keyrings+=("/etc/apt/keyrings/$name-$i.gpg"); done
+  line=${line//@KEYRINGS@/$(IFS=,; echo "${keyrings[*]}")}
+  if [[ -f $list && $(<"$list") == "$line" ]] && ls "${keyrings[@]}" >/dev/null 2>&1; then
+    return 0
+  fi
+  log "Adding apt repository: $name"
   sudo install -m 0755 -d /etc/apt/keyrings
+  i=0
   for url in "$@"; do
-    i=$((i + 1))
-    keyring="/etc/apt/keyrings/$name-$i.gpg"
+    keyring=${keyrings[$i]}; i=$((i + 1))
     tmp=$(mktemp)
     dl -o "$tmp" "$url"
     if grep -q -- '-----BEGIN PGP' "$tmp"; then
@@ -84,11 +93,8 @@ add_apt_repo() {
     fi
     rm -f "$tmp"
     sudo chmod a+r "$keyring"
-    keyrings+=("$keyring")
   done
-  local joined
-  joined=$(IFS=,; echo "${keyrings[*]}")
-  echo "${line//@KEYRINGS@/$joined}" | sudo tee "/etc/apt/sources.list.d/$name.list" >/dev/null
+  echo "$line" | sudo tee "$list" >/dev/null
   sudo apt-get update -qq
 }
 
