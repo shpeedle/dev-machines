@@ -3,6 +3,21 @@
 Notes from real machine setups: what broke, what was missing, and what got
 added. Newest entries go first.
 
+## 2026-12-02: first machine upgraded 24.04 → 26.04 (in place)
+
+- `do-release-upgrade` flagged a Snap Store connection failure, which was
+  transient (a retry worked), and "foreign" packages (gh, glab,
+  containernetworking-plugins), which are expected and safe to keep.
+- **Its "remove obsolete packages" step removed the NVIDIA driver**
+  (nvidia-driver-595-open and its libraries). Reinstall with
+  `sudo ubuntu-drivers install` (620-open recommended on 26.04) *before*
+  rebooting. Added `modules/gpu.sh` so `dm update` does this automatically.
+- It also removed X11 (26.04 GNOME is Wayland-only), Ubuntu's
+  tiling-assistant (replaced by Forge), the dock and appindicator extension
+  packages, eog and evince (26.04 ships Loupe and Papers instead), and
+  gnome-system-monitor.
+- Came through newer: podman 5.7, qemu 10.2, flatpak 1.16.
+
 ## 2026-12-01: first machine (Ubuntu 24.04.5 desktop, GNOME on X11, x86_64, RTX 5070)
 
 **Starting state:** a fresh install. Already present: curl, wget, unzip, tmux,
