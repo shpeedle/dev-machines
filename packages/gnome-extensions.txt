@@ -4,6 +4,12 @@
 
 paperwm@paperwm.github.com                  # scrolling tiling: windows in a row, each new one added beside
 clipboard-indicator@tudmotu.com             # clipboard history in the top bar (Super+Shift+V)
+Vitals@CoreCoding.com                       # CPU, memory, temperature, network in the top bar
+caffeine@patapon.info                       # keep-screen-awake toggle (quick settings, Super+S)
+azclock@azclock.gitlab.com                  # Desktop Widgets: clocks, calendar, weather on the desktop
+just-perfection-desktop@just-perfection     # hide/tune GNOME UI (top bar, animations, dock)
+blur-my-shell@aunetx                        # blurred top bar and overview
+executor@raujonas.github.io                 # show a command's output in the top bar (custom widgets)
 another-window-session-manager@gmail.com    # save/restore apps, windows, workspaces (no GNOME 50 version yet)
 
 # Extensions to switch off
