@@ -1,4 +1,7 @@
-# PaperWM hotkeys
+# PaperWM hotkeys (window tiling, workspaces)
+
+Keywords: PaperWM, tiling, windows, workspaces, focus, move window, resize,
+width, column, stack, scratch, floating, Super key.
 
 PaperWM's default bindings, as installed. Change any of them in the
 Extensions app → PaperWM → settings.

@@ -24,3 +24,10 @@ if [[ $DM_UPGRADE == 1 ]]; then
   log "Upgrading CLI tools to latest"
   mise upgrade --yes
 fi
+
+# Git settings from the repo (delta as the diff pager), included from
+# ~/.gitconfig so personal settings (name, email) stay there.
+link_file "$DM_ROOT/dotfiles/gitconfig" "$DM_ENV_DIR/gitconfig"
+if ! git config --global --get-all include.path | grep -qxF "$DM_ENV_DIR/gitconfig"; then
+  git config --global --add include.path "$DM_ENV_DIR/gitconfig"
+fi

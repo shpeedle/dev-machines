@@ -3,6 +3,7 @@
 # version for the running GNOME is skipped with a warning; re-run later.
 
 paperwm@paperwm.github.com                  # scrolling tiling: windows in a row, each new one added beside
+clipboard-indicator@tudmotu.com             # clipboard history in the top bar (Super+Shift+V)
 another-window-session-manager@gmail.com    # save/restore apps, windows, workspaces (no GNOME 50 version yet)
 
 # Extensions to switch off

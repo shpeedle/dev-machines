@@ -117,6 +117,14 @@ if not any(l["id"] == "Halves" for l in layouts):
 PY
   fi
 
+  # Clipboard Indicator: Super+Shift+V opens the history (its default,
+  # Ctrl+F9, is awkward; Super+V is PaperWM's). Keep 50 entries.
+  ci="$ext_dir/clipboard-indicator@tudmotu.com/schemas"
+  if [[ -d $ci ]]; then
+    gsettings --schemadir "$ci" set org.gnome.shell.extensions.clipboard-indicator toggle-menu "['<Super><Shift>v']"
+    gsettings --schemadir "$ci" set org.gnome.shell.extensions.clipboard-indicator history-size 50
+  fi
+
   # Session manager: save apps/windows/workspaces at logout or shutdown, and
   # offer to restore them at login.
   awsm="$ext_dir/another-window-session-manager@gmail.com/schemas"

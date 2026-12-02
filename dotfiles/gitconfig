@@ -1,0 +1,15 @@
+# dev-machines: shared git settings, symlinked to ~/.config/dev-machines/gitconfig
+# and included from ~/.gitconfig (modules/mise.sh). Personal settings such as
+# user.name and user.email go in ~/.gitconfig itself.
+
+# delta: syntax-highlighted, side-by-side-capable diffs for git diff/log/show.
+# In the pager, n / N jump to the next / previous file.
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	line-numbers = true
+[merge]
+	conflictStyle = zdiff3

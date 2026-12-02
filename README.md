@@ -27,18 +27,21 @@ changes to it reach every machine as soon as it pulls.
 | Group | Tools |
 |---|---|
 | CLI (apt) | git, curl, wget, unzip, zip, jq, zsh, tmux, htop |
-| CLI (latest, via mise) | ripgrep, fd, fzf, eza, bat, zoxide, btop, shellcheck, starship (prompt) |
+| CLI (latest, via mise) | ripgrep, fd, fzf, eza, bat, zoxide, btop, shellcheck, starship (prompt), lazygit (`lg`), delta (git diffs) |
 | Build | build-essential, cmake, pkg-config, libssl-dev |
 | Languages | Python (+ pipx, uv), Node.js LTS (nvm), Go, Rust (rustup) |
 | Security | automatic security updates; optional Ubuntu Pro (`sudo pro attach`) for universe packages like podman |
 | VMs | QEMU/KVM, qemu-img, UEFI firmware |
 | Containers / cloud | podman, podman-compose, AWS CLI v2, OpenTofu, Terraform, gh, glab |
 | Sessions | tmux with tmux-resurrect/continuum (terminal sessions survive reboots; `t` attaches) |
-| GNOME (desktop) | PaperWM scrolling tiling, Another Window Session Manager (restores apps, windows, workspaces at login; waiting on a GNOME 50 version) |
+| GNOME (desktop) | PaperWM scrolling tiling, Clipboard Indicator (clipboard history, Super+Shift+V), Another Window Session Manager (restores apps, windows, workspaces at login; waiting on a GNOME 50 version) |
 | Desktop apps | VS Code, Chrome, Slack, Discord, DBeaver, Podman Desktop, OBS, VLC, Flameshot, Steam, Lutris (WoW), GNOME Tweaks, Extension Manager |
 
 zsh becomes the login shell. `~/.zshrc` is yours: it just sources the shared
 config. [docs/decisions.md](docs/decisions.md) explains how each tool is installed.
+
+**Hotkeys and shortcuts** for all of it (PaperWM, GNOME, zsh, tmux, lazygit)
+are in [docs/hotkeys/](docs/hotkeys/README.md), one file per area.
 
 ## Options
 
@@ -69,7 +72,8 @@ verify.sh        version table for every tool
 bin/dm           update / upgrade / verify (linked to ~/.local/bin/dm)
 modules/         one script per tool group
 packages/        apt package lists
-dotfiles/        shared shell config (symlinked)
+dotfiles/        shared shell and git config (symlinked)
+docs/hotkeys/    hotkey cheat sheets, one file per area
 keys/            pinned vendor signing keys
 tests/           clean-container install test (also run in CI)
 ```
