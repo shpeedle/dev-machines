@@ -2,9 +2,10 @@
 # One UUID per line (shown on each extension's page). An extension with no
 # version for the running GNOME is skipped with a warning; re-run later.
 
-tilingshell@ferrarodomenico.com             # tiling layouts + autotiling
+paperwm@paperwm.github.com                  # scrolling tiling: windows in a row, each new one added beside
 another-window-session-manager@gmail.com    # save/restore apps, windows, workspaces (no GNOME 50 version yet)
 
 # Extensions to switch off
-!tiling-assistant@ubuntu.com                # Ubuntu's snap-tiling; conflicts with Tiling Shell
-!forge@jmmaranan.com                        # replaced by Tiling Shell (no GNOME 50 release yet)
+!tiling-assistant@ubuntu.com                # Ubuntu's snap-tiling; conflicts with PaperWM
+!tilingshell@ferrarodomenico.com            # tried first; fixed layouts, new windows float once full
+!forge@jmmaranan.com                        # no GNOME 50 release yet
