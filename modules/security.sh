@@ -23,7 +23,10 @@ if [[ $(pro status --format json | jq -r .attached) != true ]]; then
     sudo pro attach "$UBUNTU_PRO_TOKEN"
   elif [[ -t 0 ]]; then
     log "Attaching Ubuntu Pro: open the link below, sign in, and enter the code shown."
-    sudo pro attach
+    # Talk to the terminal directly: through the installer's log pipe, pro
+    # (Python) buffers its output and the link/code never appear.
+    # shellcheck disable=SC2024  # redirects target the user's own terminal
+    sudo pro attach </dev/tty >/dev/tty 2>&1
   else
     warn "Ubuntu Pro not attached. Run 'sudo pro attach' to get security patches for universe packages."
     exit 0
