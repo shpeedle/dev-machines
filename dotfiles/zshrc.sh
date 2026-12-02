@@ -3,6 +3,9 @@
 # Personal or per-machine settings go in ~/.zshrc, after the line that
 # sources this file.
 
+# Toolchain PATH and env first: everything below needs mise's tools on PATH.
+[ -f "$HOME/.config/dev-machines/env.sh" ] && . "$HOME/.config/dev-machines/env.sh"
+
 HISTFILE=~/.zsh_history
 HISTSIZE=50000
 SAVEHIST=50000
@@ -25,7 +28,7 @@ setopt prompt_subst
 PROMPT='%F{cyan}%~%f%F{yellow}${vcs_info_msg_0_}%f %# '
 
 # fzf: ctrl-r history search, ctrl-t file picker
-command -v fzf >/dev/null && source <(fzf --zsh)
+[[ -t 0 ]] && command -v fzf >/dev/null && source <(fzf --zsh)
 
 # zoxide: `z proj` jumps to a frequently used dir, `zi` picks with fzf
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
@@ -39,6 +42,3 @@ else
   alias ll='ls -lah'
 fi
 command -v bat >/dev/null && alias cat='bat --paging=never'
-
-# dev-machines: toolchain PATH and env
-[ -f "$HOME/.config/dev-machines/env.sh" ] && . "$HOME/.config/dev-machines/env.sh"

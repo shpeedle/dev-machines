@@ -21,6 +21,17 @@ and every language toolchain and cloud tool.
 - Flatpak Steam warned about missing controller udev rules. Added
   `steam-devices` to the desktop apt list.
 
+- `unknown option: --zsh` in new terminals: the zsh config loaded fzf before
+  the PATH, so it found Ubuntu's old fzf 0.44 instead of mise's. Fixed by
+  loading `env.sh` first.
+- 25-second app launches after a logout/login: `xdg-desktop-portal` was asked
+  for before GNOME marked the session ready, and its GNOME backend refused to
+  start ("Dependency failed"), so every portal call waited out a timeout. That
+  happens when user processes survive the logout (here a tmux-style server,
+  Claude sessions and podman's pause process). Fix:
+  `systemctl --user restart xdg-desktop-portal-gnome xdg-desktop-portal`, or a
+  full reboot. Not caused by the installer.
+
 **Added beyond the first tool list:** fd, fzf, zip, pkg-config, shellcheck,
 gh, pipx, uv, podman-compose, wl-clipboard, plus the desktop apps (VS Code,
 Chrome, Slack, Discord, DBeaver, Podman Desktop, OBS, VLC, Flameshot, Steam,
