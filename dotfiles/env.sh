@@ -17,8 +17,12 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
 if [ -n "${BASH_VERSION:-}" ] && [ -s "$NVM_DIR/bash_completion" ]; then . "$NVM_DIR/bash_completion"; fi
 
-# User binaries: uv, pipx tools, fd symlink, dm (first in PATH)
+# User binaries: uv, pipx tools, dm
 _dm_prepend "$HOME/.local/bin"
+
+# mise-managed CLI tools (dotfiles/mise.toml), first in PATH so the latest
+# releases win over any older apt copies
+_dm_prepend "$HOME/.local/share/mise/shims"
 
 export PATH
 unset -f _dm_prepend

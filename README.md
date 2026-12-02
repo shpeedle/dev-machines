@@ -26,8 +26,9 @@ changes to it reach every machine as soon as it pulls.
 
 | Group | Tools |
 |---|---|
-| CLI | git, curl, wget, unzip, zip, tree, jq, ripgrep, fd, fzf, zsh, tmux, htop, btop |
-| Build | build-essential, cmake, pkg-config, libssl-dev, shellcheck |
+| CLI (apt) | git, curl, wget, unzip, zip, jq, zsh, tmux, htop |
+| CLI (latest, via mise) | ripgrep, fd, fzf, eza, bat, zoxide, btop, shellcheck |
+| Build | build-essential, cmake, pkg-config, libssl-dev |
 | Languages | Python (+ pipx, uv), Node.js LTS (nvm), Go, Rust (rustup) |
 | Containers / cloud | podman, podman-compose, AWS CLI v2, OpenTofu, Terraform, gh, glab |
 | Desktop apps | VS Code, Chrome, Slack, Discord, DBeaver, Podman Desktop, OBS, VLC, Flameshot, Steam, Lutris (WoW), GNOME Tweaks, Extension Manager |
@@ -46,7 +47,10 @@ as a desktop.
 
 ## Adding a tool
 
-- **apt package:** add it to `packages/apt-base.txt` and add a check in `verify.sh`.
+- **CLI tool:** add it to `dotfiles/mise.toml` (latest stable, auto-updated by
+  `dm upgrade`) and add a check in `verify.sh`.
+- **apt package:** only for packages from Ubuntu "main" or ones that must match
+  the OS. Add it to `packages/apt-base.txt`.
 - **GUI app:** add its Flathub ID to `packages/flatpak.txt` (verify.sh checks it automatically).
 - **Anything else:** add `modules/<name>.sh`, list it in `MODULES` in
   `install.sh`, and add a check in `verify.sh`. Modules must be safe to re-run.

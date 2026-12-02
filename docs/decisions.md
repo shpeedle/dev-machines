@@ -5,10 +5,17 @@ change how one is installed.
 
 ## General principles
 
-- **Ubuntu apt when the version is good enough.** Use the vendor's apt repo
-  when Ubuntu's copy lags or doesn't exist. Use the vendor's own installer for
-  language toolchains, where the newest version matters and per-user installs
-  avoid sudo.
+- **Latest stable releases, for security and features.** Ubuntu LTS freezes
+  package versions at release. Only packages in Ubuntu **main** get guaranteed
+  security fixes from Canonical; **universe** packages are community-maintained,
+  with no guarantee. So:
+  - **apt (Ubuntu)** is used only for "main" packages (git, curl, zsh, tmux,
+    jq, build tools) and things that must match the OS (libssl-dev).
+  - **Vendor apt repos or installers** cover languages and cloud tools.
+  - **mise** covers other CLI tools (`dotfiles/mise.toml`).
+  - **Exception: Podman** stays on Ubuntu's universe package (4.9 on 24.04),
+    because Podman's developers publish no Ubuntu packages. It gets newer with
+    each Ubuntu release.
 - **Idempotent modules.** Re-running is always safe. "Install if missing" is
   the default; `--upgrade` opts into moving to the latest version.
 - **Change once, update everywhere.** Each machine has a clone of the repo,
@@ -36,6 +43,9 @@ change how one is installed.
 - **Signatures wherever the vendor publishes them.** Apt and Flathub verify
   signed repos. Third-party apt keys are scoped with `signed-by` rather than
   trusted globally. The AWS CLI zip is PGP-verified against a pinned key.
+- **mise tools** are checked against upstream checksums, and against
+  signatures or provenance (cosign, SLSA, GitHub attestations, minisign)
+  where the project publishes them.
 - **Checksum only:** glab (GitLab's `checksums.txt`) and Go (sha256 from go.dev's release feed). Go's `.asc`
   signatures exist, but the signing key isn't documented anywhere to check it
   against.
@@ -48,12 +58,12 @@ change how one is installed.
 | Tool | Method | Why |
 |---|---|---|
 | Base CLI and build deps | apt | Stable, fast, updated by `apt upgrade`. |
-| `fd` | apt `fd-find` + `~/.local/bin/fd` symlink | Ubuntu renames the binary to `fdfind` because of a package name clash. |
+| ripgrep, fd, fzf, eza, bat, zoxide, btop, shellcheck | **mise** (from mise's signed apt repo) | Ubuntu's copies are in universe and years behind (fzf 0.44 vs 0.75). mise installs upstream releases, verifies checksums and signatures/provenance where published, and puts them first in PATH via shims. `dm upgrade` runs `mise upgrade`. eza replaces `ls`/`tree`, and bat replaces `cat`, through aliases in `dotfiles/zshrc.sh`. |
 | Python | system `python3` + **uv** | System Python stays for OS tools. uv handles project venvs, other Python versions (`uv python install 3.13`) and CLI tools (`uv tool install ruff`), and it's far faster than pip. `pipx` is also installed for tools that document it. |
 | Node.js | **nvm**, LTS by default | Per-user (no sudo for `npm i -g`), and switching versions per project is easy. Trade-off: sourcing nvm adds roughly 0.3s to shell startup. If that becomes annoying, fnm is the faster drop-in. |
 | Go | official tarball in `/usr/local/go` | The official method. Ubuntu's `golang` package is usually a few versions behind. The sha256 is checked against go.dev's JSON release feed. |
 | Rust | rustup | The only sensible way to get Rust. Uses the default profile (rustc, cargo, clippy, rustfmt, docs) plus rust-analyzer for editors. |
-| Podman | Ubuntu apt (4.9 on 24.04) | Rootless and daemonless. The apt version is fine for development. A user-level `registries.conf` lets short names like `nginx` resolve to Docker Hub. |
+| Podman | Ubuntu apt (4.9 on 24.04, universe) | Podman's developers publish no Ubuntu packages, so the Ubuntu release decides the version. Accepted, for now, over switching to Docker Engine. A user-level `registries.conf` lets short names like `nginx` resolve to Docker Hub. |
 | AWS CLI v2 | AWS's official zip installer, PGP-verified | AWS doesn't publish an apt repo, and Ubuntu's and pip's `awscli` are v1. The `.sig` is checked against `keys/aws-cli.asc` with a pinned fingerprint. When AWS extends the key's expiry, refresh the file from their install docs. |
 | OpenTofu | official apt repo (packages.opentofu.org) | Gets updates through apt. |
 | Terraform | HashiCorp apt repo | Gets updates through apt. Terraform uses the BSL license; OpenTofu is the open-source fork, and having both lets you work on either kind of project. |

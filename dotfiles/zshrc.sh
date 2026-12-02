@@ -25,9 +25,20 @@ setopt prompt_subst
 PROMPT='%F{cyan}%~%f%F{yellow}${vcs_info_msg_0_}%f %# '
 
 # fzf: ctrl-r history search, ctrl-t file picker
-[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && . /usr/share/doc/fzf/examples/key-bindings.zsh
+command -v fzf >/dev/null && source <(fzf --zsh)
 
-alias ll='ls -lah'
+# zoxide: `z proj` jumps to a frequently used dir, `zi` picks with fzf
+command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
+
+# eza and bat in place of ls, tree and cat (the originals: \ls, \cat)
+if command -v eza >/dev/null; then
+  alias ls='eza --group-directories-first'
+  alias ll='eza -lah --git --group-directories-first'
+  alias tree='eza --tree --git-ignore'
+else
+  alias ll='ls -lah'
+fi
+command -v bat >/dev/null && alias cat='bat --paging=never'
 
 # dev-machines: toolchain PATH and env
 [ -f "$HOME/.config/dev-machines/env.sh" ] && . "$HOME/.config/dev-machines/env.sh"

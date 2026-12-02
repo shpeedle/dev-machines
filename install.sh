@@ -8,7 +8,7 @@ export DM_ROOT
 source "$DM_ROOT/lib/common.sh"
 
 # Run order matters: base installs git/curl/jq/build tools the rest rely on.
-MODULES=(base python node go rust podman awscli opentofu terraform gh glab desktop shell)
+MODULES=(base python node go rust podman awscli opentofu terraform gh glab mise desktop shell)
 
 usage() {
   cat <<USAGE

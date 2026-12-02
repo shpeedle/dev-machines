@@ -1,13 +1,11 @@
 # Base apt packages, installed on every machine (desktop and VM).
-# One or more per line; comments allowed. Add new tools here.
+# Only packages from Ubuntu "main" (Canonical security support) or that must
+# match the OS belong here. Other CLI tools go in dotfiles/mise.toml so they
+# stay on the latest stable release.
 
 # Core CLI
 git curl wget ca-certificates gnupg lsb-release
-unzip zip tree jq ripgrep fd-find fzf
-zsh tmux htop btop
+unzip zip jq zsh tmux htop
 
 # Build toolchain (needed by Rust crates, Python wheels, native Node modules)
 build-essential cmake pkg-config libssl-dev
-
-# Shell script linting (used by this repo's CI)
-shellcheck

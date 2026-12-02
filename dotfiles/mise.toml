@@ -1,0 +1,14 @@
+# CLI tools kept on their latest stable release by mise (modules/mise.sh).
+# Symlinked to ~/.config/mise/config.toml. To add a tool, add a line here
+# (names from `mise registry`), commit, and run `dm update` on each machine.
+# `dm upgrade` moves every tool to its newest release.
+
+[tools]
+bat = "latest"          # cat with syntax highlighting
+btop = "latest"         # system monitor
+eza = "latest"          # ls / tree replacement
+fd = "latest"           # find replacement
+fzf = "latest"          # fuzzy finder (ctrl-r history, ctrl-t files)
+ripgrep = "latest"      # grep replacement (rg)
+shellcheck = "latest"   # shell script linter
+zoxide = "latest"       # smarter cd (z <dir>)

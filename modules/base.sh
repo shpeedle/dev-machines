@@ -17,9 +17,11 @@ mapfile -t pkgs < <(read_pkg_list "$DM_ROOT/packages/apt-base.txt")
 log "Installing base packages: ${pkgs[*]}"
 apt_install "${pkgs[@]}"
 
-# Ubuntu ships fd as "fdfind" because of a name clash; expose it as "fd".
 mkdir -p "$HOME/.local/bin"
-[[ -e $HOME/.local/bin/fd ]] || ln -s /usr/bin/fdfind "$HOME/.local/bin/fd"
+# fd now comes from mise; drop the old fdfind symlink that would shadow it.
+if [[ $(readlink "$HOME/.local/bin/fd" 2>/dev/null) == /usr/bin/fdfind ]]; then
+  rm "$HOME/.local/bin/fd"
+fi
 
 # Shared shell env (symlinked from the repo) and the `dm` command.
 link_file "$DM_ROOT/dotfiles/env.sh" "$DM_ENV_FILE"
