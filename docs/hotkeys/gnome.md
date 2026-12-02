@@ -32,16 +32,8 @@ History is kept on disk (50 items). Pin items to keep them across clears.
 
 ## Top bar and desktop extensions
 
-Settings for each: Extension Manager app (or the Extensions app) → the gear.
-
-| Task | Where | Extension |
-|---|---|---|
-| Keep the screen awake (no sleep/lock) | Super+S → Caffeine toggle, or the cup icon | Caffeine |
-| See CPU, memory, temperature, network | Top bar; click for details | Vitals |
-| Add a clock, calendar or weather to the desktop | Extension's settings → add widget | Desktop Widgets |
-| Show a script's output in the top bar | Extension's settings → add a command and interval | Executor |
-| Hide top-bar items, speed up animations | Extension's settings | Just Perfection |
-| Change blur on the top bar / overview | Extension's settings | Blur my Shell |
+Vitals, Caffeine, Desktop Widgets, Executor, Just Perfection, Blur my Shell
+and Clipboard Indicator: how to use each is in [extensions.md](extensions.md).
 
 ## Screenshots and recording
 
@@ -57,6 +49,7 @@ Settings for each: Extension Manager app (or the Extensions app) → the gear.
 
 | Task | Keys | Notes |
 |---|---|---|
+| Keep the screen awake (toggle) | Super+Alt+C | Caffeine extension; see [extensions.md](extensions.md) |
 | Lock screen | Super+L | |
 | Log out / power menu | Ctrl+Alt+Delete | |
 | Quick settings (Wi-Fi, sound, dark mode) | Super+S | |

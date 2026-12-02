@@ -125,6 +125,53 @@ PY
     gsettings --schemadir "$ci" set org.gnome.shell.extensions.clipboard-indicator history-size 50
   fi
 
+  # PaperWM: new windows open at half the screen width (a catch-all window
+  # rule), so two windows fill the screen side by side. Only set when no
+  # window rules exist, so rules added in PaperWM's settings are kept.
+  pw="$ext_dir/paperwm@paperwm.github.com/schemas"
+  if [[ -d $pw ]] && [[ $(gsettings --schemadir "$pw" get org.gnome.shell.extensions.paperwm winprops) == "@as []" ]]; then
+    gsettings --schemadir "$pw" set org.gnome.shell.extensions.paperwm winprops \
+      "['{\"wm_class\":\"*\",\"preferredWidth\":\"50%\"}']"
+  fi
+  # Show GNOME's workspace dots instead of PaperWM's "Workspace N" name, and
+  # hide the focus-mode and open-position icons (their keys still work; see
+  # docs/hotkeys/paperwm.md).
+  if [[ -d $pw ]]; then
+    for key in show-workspace-indicator show-focus-mode-icon show-open-position-icon; do
+      gsettings --schemadir "$pw" set org.gnome.shell.extensions.paperwm "$key" false
+    done
+  fi
+
+  # Top bar order stays fixed: app tray icons (Slack, Discord, …) go on the
+  # left, after the workspace dots, so they can come and go without
+  # shifting Vitals, Clipboard and the system menu on the right.
+  gsettings set org.gnome.shell.extensions.appindicator tray-pos left 2>/dev/null || true
+
+  # Executor ships sample commands in all three top-bar areas; remove just
+  # those (commands you add are kept).
+  ex="$ext_dir/executor@raujonas.github.io/schemas"
+  if [[ -d $ex ]]; then
+    for area in left center right; do
+      key="$area-commands-json"
+      cur=$(gsettings --schemadir "$ex" get org.gnome.shell.extensions.executor "$key")
+      new=$(python3 -c '
+import ast, json, sys
+d = json.loads(ast.literal_eval(sys.argv[1]))
+d["commands"] = [c for c in d.get("commands", [])
+                 if c.get("command") not in ("echo Executor works!", "echo HelloWorld!")]
+print(json.dumps(d))' "$cur")
+      gsettings --schemadir "$ex" set org.gnome.shell.extensions.executor "$key" "$new"
+    done
+  fi
+
+  # Caffeine: always show its top-bar icon (on/off at a glance) and toggle
+  # with Super+Alt+C (Super+Shift+C is PaperWM's).
+  caf="$ext_dir/caffeine@patapon.info/schemas"
+  if [[ -d $caf ]]; then
+    gsettings --schemadir "$caf" set org.gnome.shell.extensions.caffeine show-indicator always
+    gsettings --schemadir "$caf" set org.gnome.shell.extensions.caffeine toggle-shortcut "['<Super><Alt>c']"
+  fi
+
   # Session manager: save apps/windows/workspaces at logout or shutdown, and
   # offer to restore them at login.
   awsm="$ext_dir/another-window-session-manager@gmail.com/schemas"

@@ -9,6 +9,10 @@ Extensions app → PaperWM → settings.
 Each workspace is one horizontal row of windows. A new window opens beside
 the focused one, and the row scrolls when it's wider than the screen.
 
+New windows open at **half the screen width**, so two fill the screen side
+by side. Set by dev-machines as a catch-all window rule (`*`, 50%); change
+it, or add per-app widths, in PaperWM settings → Window rules (Winprops).
+
 ## Switching between windows and apps
 
 | Keys | Does |
@@ -31,6 +35,18 @@ the focused one, and the row scrolls when it's wider than the screen.
 
 Super+Shift+, / . is also bound to move left/right, but on US keyboards
 Shift+comma is read as `<`, so it often doesn't fire. Use Super+Ctrl instead.
+
+## Focus mode and open position
+
+Both have no top-bar icon (hidden by dev-machines); use the keys.
+
+| Keys | Does |
+|---|---|
+| Super+Shift+C | Switch focus mode: **default** (row scrolls just enough to show the focused window) or **center** (focused window always slides to the middle) |
+| Super+Shift+W | Cycle where new windows open: right of the current one (default), left, start or end of the row, or stacked below |
+
+To bring the icons back: PaperWM settings → "Show focus mode icon" / "Show open
+window position icon".
 
 ## Sizing
 
