@@ -1,8 +1,10 @@
 # GNOME Shell extensions for desktops, from extensions.gnome.org.
-# One UUID per line (shown on each extension's page).
+# One UUID per line (shown on each extension's page). An extension with no
+# version for the running GNOME is skipped with a warning; re-run later.
 
-forge@jmmaranan.com                         # automatic i3-style tiling
-another-window-session-manager@gmail.com    # save/restore apps, windows, workspaces
+tilingshell@ferrarodomenico.com             # tiling layouts + autotiling
+another-window-session-manager@gmail.com    # save/restore apps, windows, workspaces (no GNOME 50 version yet)
 
-# Extensions to switch off (they conflict with the ones above)
-!tiling-assistant@ubuntu.com                # Ubuntu's snap-tiling; conflicts with Forge
+# Extensions to switch off
+!tiling-assistant@ubuntu.com                # Ubuntu's snap-tiling; conflicts with Tiling Shell
+!forge@jmmaranan.com                        # replaced by Tiling Shell (no GNOME 50 release yet)

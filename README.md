@@ -34,7 +34,7 @@ changes to it reach every machine as soon as it pulls.
 | VMs | QEMU/KVM, qemu-img, UEFI firmware |
 | Containers / cloud | podman, podman-compose, AWS CLI v2, OpenTofu, Terraform, gh, glab |
 | Sessions | tmux with tmux-resurrect/continuum (terminal sessions survive reboots; `t` attaches) |
-| GNOME (desktop) | Forge auto-tiling, Another Window Session Manager (restores apps, windows, workspaces at login) |
+| GNOME (desktop) | Tiling Shell auto-tiling, Another Window Session Manager (restores apps, windows, workspaces at login; waiting on a GNOME 50 version) |
 | Desktop apps | VS Code, Chrome, Slack, Discord, DBeaver, Podman Desktop, OBS, VLC, Flameshot, Steam, Lutris (WoW), GNOME Tweaks, Extension Manager |
 
 zsh becomes the login shell. `~/.zshrc` is yours: it just sources the shared

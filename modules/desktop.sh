@@ -91,6 +91,12 @@ on, off = get("enabled-extensions"), get("disabled-extensions")
 put("enabled-extensions", [e for e in on if e not in want_off] + [e for e in want_on if e not in on])
 put("disabled-extensions", [e for e in off if e not in want_on] + [e for e in want_off if e not in off])
 PY
+  # Tiling Shell: tile new windows automatically into the current layout.
+  ts="$ext_dir/tilingshell@ferrarodomenico.com/schemas"
+  if [[ -d $ts ]]; then
+    gsettings --schemadir "$ts" set org.gnome.shell.extensions.tilingshell enable-autotiling true
+  fi
+
   # Session manager: save apps/windows/workspaces at logout or shutdown, and
   # offer to restore them at login.
   awsm="$ext_dir/another-window-session-manager@gmail.com/schemas"
