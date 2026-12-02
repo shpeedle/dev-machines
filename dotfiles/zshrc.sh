@@ -33,10 +33,12 @@ PROMPT='%F{cyan}%~%f%F{yellow}${vcs_info_msg_0_}%f %# '
 # zoxide: `z proj` jumps to a frequently used dir, `zi` picks with fzf
 command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
 
-# eza and bat in place of ls, tree and cat (the originals: \ls, \cat)
+# eza for listings and tree, bat for cat (original cat: \cat). Plain `ls`
+# stays real ls: eza's options differ (e.g. `ls -t`), so pasted commands
+# would break.
 if command -v eza >/dev/null; then
-  alias ls='eza --group-directories-first'
   alias ll='eza -lah --git --group-directories-first'
+  alias la='eza -a --group-directories-first'
   alias tree='eza --tree --git-ignore'
 else
   alias ll='ls -lah'
