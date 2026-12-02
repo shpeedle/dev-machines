@@ -61,10 +61,12 @@ if have gnome-shell && have gnome-extensions; then
       log "GNOME extension already installed: $uuid"
       continue
     fi
+    # extensions.gnome.org answers with its newest version even when that
+    # doesn't support this GNOME, so check its shell_version_map explicitly.
     url=$(dl "https://extensions.gnome.org/extension-info/?uuid=$uuid&shell_version=$shell_major" |
-      jq -r '.download_url // empty') || true
+      jq -r --arg v "$shell_major" 'if (.shell_version_map | has($v)) then .download_url else empty end') || true
     if [[ -z $url ]]; then
-      warn "No version of $uuid for GNOME $shell_major; skipping"
+      warn "$uuid has no version for GNOME $shell_major yet; skipping (re-run later)"
       continue
     fi
     zip=$(mktemp --suffix=.zip)
