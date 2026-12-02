@@ -12,6 +12,7 @@ set +u
 profile=$(detect_profile)
 
 # name | version command   (prefix name with "desktop:" for GUI-only tools)
+qsys="qemu-system-$(uname -m)"   # qemu-system-x86_64 or qemu-system-aarch64
 checks=(
   "git|git --version"
   "curl|curl --version"
@@ -46,6 +47,8 @@ checks=(
   "cargo|cargo --version"
   "podman|podman --version"
   "podman-compose|podman-compose --version 2>/dev/null | tail -n1"
+  "qemu|$qsys --version"
+  "qemu-img|qemu-img --version"
   "aws|aws --version"
   "tofu|tofu version"
   "terraform|terraform version"

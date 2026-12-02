@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# Security updates: automatic security patches (unattended-upgrades) and
+# Ubuntu Pro, which adds patches for "universe" packages such as podman.
+# Pro is free for personal use on up to 5 machines: https://ubuntu.com/pro
+# Attach non-interactively with UBUNTU_PRO_TOKEN=<token> (never commit it).
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
+
+apt_install unattended-upgrades
+if [[ ! -f /etc/apt/apt.conf.d/20auto-upgrades ]]; then
+  log "Enabling automatic security updates"
+  printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' |
+    sudo tee /etc/apt/apt.conf.d/20auto-upgrades >/dev/null
+fi
+
+if ! have pro; then
+  warn "Ubuntu Pro client not found; skipping Pro (security patches for universe packages)."
+  exit 0
+fi
+
+if [[ $(pro status --format json | jq -r .attached) != true ]]; then
+  if [[ -n ${UBUNTU_PRO_TOKEN:-} ]]; then
+    log "Attaching Ubuntu Pro with UBUNTU_PRO_TOKEN"
+    sudo pro attach "$UBUNTU_PRO_TOKEN"
+  elif [[ -t 0 ]]; then
+    log "Attaching Ubuntu Pro: open the link below, sign in, and enter the code shown."
+    sudo pro attach
+  else
+    warn "Ubuntu Pro not attached. Run 'sudo pro attach' to get security patches for universe packages."
+    exit 0
+  fi
+fi
+
+# esm-apps is the part that patches universe packages (podman etc.).
+if [[ $(pro status --format json | jq -r '.services[] | select(.name == "esm-apps") | .status') != enabled ]]; then
+  log "Enabling esm-apps (security patches for universe packages)"
+  sudo pro enable esm-apps
+fi
+log "Ubuntu Pro attached; esm-apps enabled"

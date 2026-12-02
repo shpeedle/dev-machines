@@ -30,6 +30,8 @@ changes to it reach every machine as soon as it pulls.
 | CLI (latest, via mise) | ripgrep, fd, fzf, eza, bat, zoxide, btop, shellcheck |
 | Build | build-essential, cmake, pkg-config, libssl-dev |
 | Languages | Python (+ pipx, uv), Node.js LTS (nvm), Go, Rust (rustup) |
+| Security | automatic security updates, Ubuntu Pro (patches for universe packages like podman) |
+| VMs | QEMU/KVM, qemu-img, UEFI firmware |
 | Containers / cloud | podman, podman-compose, AWS CLI v2, OpenTofu, Terraform, gh, glab |
 | Desktop apps | VS Code, Chrome, Slack, Discord, DBeaver, Podman Desktop, OBS, VLC, Flameshot, Steam, Lutris (WoW), GNOME Tweaks, Extension Manager |
 
