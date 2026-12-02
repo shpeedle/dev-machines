@@ -1,0 +1,79 @@
+# Decisions
+
+Why each tool is installed the way it is. Add an entry when you add a tool or
+change how one is installed.
+
+## General principles
+
+- **Ubuntu apt when the version is good enough.** Use the vendor's apt repo
+  when Ubuntu's copy lags or doesn't exist. Use the vendor's own installer for
+  language toolchains, where the newest version matters and per-user installs
+  avoid sudo.
+- **Idempotent modules.** Re-running is always safe. "Install if missing" is
+  the default; `--upgrade` opts into moving to the latest version.
+- **Change once, update everywhere.** Each machine has a clone of the repo,
+  and `dm update` pulls and re-applies it. Shared shell config is *symlinked*
+  from the repo rather than copied, so it can't drift. An earlier design
+  appended lines to a copied env file; edits there would never reach machines
+  that were already set up.
+- **One shell hook.** rc files get a single line that sources the repo's
+  config. `~/.zshrc` is never overwritten, so personal tweaks don't conflict
+  with updates.
+- **Latest by default.** Machines set up months apart can differ until
+  `dm upgrade`. Set `NODE_VERSION=22` or `GO_VERSION=1.25.4` on the command
+  line if a specific version is needed.
+- **Keep it simple.** No per-machine config, and no state tracking. Add those
+  only when a real need shows up.
+- **amd64 and arm64.** Arch-specific downloads use `dpkg --print-architecture`
+  or `uname -m`, so ARM VMs (e.g. on Apple Silicon hosts) work too.
+
+## Security
+
+- **Trust root: the GitHub repo.** `bootstrap.sh` and `dm update` run `main`
+  with sudo, so the GitHub account needs 2FA, and nobody else gets push access.
+- **HTTPS only.** Every download goes through `dl()` (`lib/common.sh`), which
+  refuses plain-http redirects and requires TLS 1.2 or newer.
+- **Signatures wherever the vendor publishes them.** Apt and Flathub verify
+  signed repos. Third-party apt keys are scoped with `signed-by` rather than
+  trusted globally. The AWS CLI zip is PGP-verified against a pinned key.
+- **Checksum only:** glab (GitLab's `checksums.txt`) and Go (sha256 from go.dev's release feed). Go's `.asc`
+  signatures exist, but the signing key isn't documented anywhere to check it
+  against.
+- **Vendor install scripts** (rustup, uv, nvm) are fetched over HTTPS and run,
+  as each vendor documents. That relies on TLS and the vendor's site, not on a
+  signature.
+
+## Per tool
+
+| Tool | Method | Why |
+|---|---|---|
+| Base CLI and build deps | apt | Stable, fast, updated by `apt upgrade`. |
+| `fd` | apt `fd-find` + `~/.local/bin/fd` symlink | Ubuntu renames the binary to `fdfind` because of a package name clash. |
+| Python | system `python3` + **uv** | System Python stays for OS tools. uv handles project venvs, other Python versions (`uv python install 3.13`) and CLI tools (`uv tool install ruff`), and it's far faster than pip. `pipx` is also installed for tools that document it. |
+| Node.js | **nvm**, LTS by default | Per-user (no sudo for `npm i -g`), and switching versions per project is easy. Trade-off: sourcing nvm adds roughly 0.3s to shell startup. If that becomes annoying, fnm is the faster drop-in. |
+| Go | official tarball in `/usr/local/go` | The official method. Ubuntu's `golang` package is usually a few versions behind. The sha256 is checked against go.dev's JSON release feed. |
+| Rust | rustup | The only sensible way to get Rust. Uses the default profile (rustc, cargo, clippy, rustfmt, docs) plus rust-analyzer for editors. |
+| Podman | Ubuntu apt (4.9 on 24.04) | Rootless and daemonless. The apt version is fine for development. A user-level `registries.conf` lets short names like `nginx` resolve to Docker Hub. |
+| AWS CLI v2 | AWS's official zip installer, PGP-verified | AWS doesn't publish an apt repo, and Ubuntu's and pip's `awscli` are v1. The `.sig` is checked against `keys/aws-cli.asc` with a pinned fingerprint. When AWS extends the key's expiry, refresh the file from their install docs. |
+| OpenTofu | official apt repo (packages.opentofu.org) | Gets updates through apt. |
+| Terraform | HashiCorp apt repo | Gets updates through apt. Terraform uses the BSL license; OpenTofu is the open-source fork, and having both lets you work on either kind of project. |
+| gh | GitHub's apt repo | Ubuntu's `gh` package is old. |
+| glab | GitLab's release `.deb`, sha256-verified | Ubuntu's `glab` is roughly 100 releases behind, and GitLab publishes no apt repo or signature. |
+| xclip, wl-clipboard | apt, desktop profile only | Ubuntu 24.04 GNOME runs on Wayland by default (`wl-copy`/`wl-paste`). xclip covers X11 apps and sessions. |
+| VS Code | Microsoft apt repo, desktop profile only | Updates through apt. A debconf preseed stops the package from adding a duplicate repo entry. |
+| GUI apps | Flathub, desktop profile only | One list file (`packages/flatpak.txt`), sandboxed, auto-updating, and nearly every app is there. `flatpak update` also installs the GL runtime matching the NVIDIA driver. |
+| Google Chrome | Google's signed apt repo | apt verifies every package. `/etc/default/google-chrome` stops the package from rewriting the repo entry. The Flathub build is unofficial. amd64 only. |
+| WoW / Battle.net | Lutris (Flathub) | Lutris has a Battle.net installer and manages Wine versions, so Wine isn't installed separately. |
+| zsh | apt + `usermod -s` + starter `~/.zshrc` | Minimal config with no framework: history, completion, a git branch prompt and fzf keybindings. Opt out with `DM_ZSH_DEFAULT=0`. |
+
+## Not doing (yet)
+
+- **Automatic updates** (a cron job or systemd timer running `dm update`).
+  Apt changes need sudo, and desktops prompt for a password, so updates stay
+  manual.
+- **Uninstalling tools removed from the repo.** Rare enough to do by hand.
+- **Docker Engine.** Podman covers most of it. Docker can be added as an
+  optional module if something needs the real daemon.
+- **Oh My Zsh or another prompt framework.** Kept minimal for now.
+- **Dotfiles management** (git config, tmux config, editor config). This could
+  become its own module or a separate dotfiles repo.

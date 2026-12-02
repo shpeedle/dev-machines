@@ -1,0 +1,4 @@
+# Shared config from dev-machines (updated by `dm update`).
+[ -f "$HOME/.config/dev-machines/zshrc" ] && . "$HOME/.config/dev-machines/zshrc"
+
+# Your personal / machine-specific zsh settings go below.

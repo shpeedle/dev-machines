@@ -1,0 +1,13 @@
+# Base apt packages, installed on every machine (desktop and VM).
+# One or more per line; comments allowed. Add new tools here.
+
+# Core CLI
+git curl wget ca-certificates gnupg lsb-release
+unzip zip tree jq ripgrep fd-find fzf
+zsh tmux htop btop
+
+# Build toolchain (needed by Rust crates, Python wheels, native Node modules)
+build-essential cmake pkg-config libssl-dev
+
+# Shell script linting (used by this repo's CI)
+shellcheck

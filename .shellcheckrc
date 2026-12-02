@@ -1,0 +1,3 @@
+# SC1091: modules source lib/common.sh via a computed path.
+# SC2016: single-quoted lines written to rc files are meant to expand later.
+disable=SC1091,SC2016

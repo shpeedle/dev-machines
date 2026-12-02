@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# One-liner entry point for a fresh machine:
+#   curl -fsSL https://raw.githubusercontent.com/shpeedle/dev-machines/main/bootstrap.sh | bash
+# Pass installer options after "bash -s --", e.g. ... | bash -s -- --headless
+set -euo pipefail
+
+REPO_URL="${DM_REPO_URL:-https://github.com/shpeedle/dev-machines.git}"
+DEST="${DM_DEST:-$HOME/repos/shpeedle/dev-machines}"
+
+if ! command -v git >/dev/null 2>&1; then
+  echo "==> Installing git"
+  sudo apt-get update -qq
+  sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y git ca-certificates
+fi
+
+if [[ -d $DEST/.git ]]; then
+  echo "==> Updating $DEST"
+  git -C "$DEST" pull --ff-only
+else
+  echo "==> Cloning $REPO_URL to $DEST"
+  mkdir -p "$(dirname "$DEST")"
+  git clone "$REPO_URL" "$DEST"
+fi
+
+# stdin is the curl pipe; give the installer the terminal for sudo prompts.
+if [[ -r /dev/tty ]]; then
+  exec "$DEST/install.sh" "$@" < /dev/tty
+else
+  exec "$DEST/install.sh" "$@"
+fi

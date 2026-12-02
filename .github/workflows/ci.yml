@@ -1,0 +1,16 @@
+name: ci
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  shellcheck:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -x install.sh verify.sh bootstrap.sh bin/dm lib/*.sh modules/*.sh tests/*.sh dotfiles/env.sh
+
+  install:
+    # Clean ubuntu container: the runner image already has most tools installed.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./tests/container-test.sh

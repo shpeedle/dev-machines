@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# dm: update this machine from the dev-machines repo.
+set -euo pipefail
+DM_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+
+case ${1:-help} in
+  update)  shift; git -C "$DM_ROOT" pull --ff-only; exec "$DM_ROOT/install.sh" "$@" ;;
+  upgrade) shift; git -C "$DM_ROOT" pull --ff-only; exec "$DM_ROOT/install.sh" --upgrade "$@" ;;
+  verify)  exec "$DM_ROOT/verify.sh" ;;
+  *) echo "Usage: dm update|upgrade|verify   (repo: $DM_ROOT)" ;;
+esac
