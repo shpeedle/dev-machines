@@ -95,6 +95,7 @@ add_apt_repo() {
     sudo chmod a+r "$keyring"
   done
   echo "$line" | sudo tee "$list" >/dev/null
+  sudo rm -f "$list.disabled"   # left behind by Ubuntu's release upgrader
   sudo apt-get update -qq
 }
 
