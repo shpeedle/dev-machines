@@ -95,6 +95,26 @@ PY
   ts="$ext_dir/tilingshell@ferrarodomenico.com/schemas"
   if [[ -d $ts ]]; then
     gsettings --schemadir "$ts" set org.gnome.shell.extensions.tilingshell enable-autotiling true
+    # Add a two-halves layout and make it the default, once. A different
+    # layout picked later from the panel icon is left alone on re-runs.
+    python3 - "$ts" <<'PY'
+import ast, json, subprocess, sys
+gs = ["gsettings", "--schemadir", sys.argv[1]]
+schema = "org.gnome.shell.extensions.tilingshell"
+def get(key):
+    out = subprocess.run(gs + ["get", schema, key], capture_output=True, text=True, check=True).stdout.strip()
+    return ast.literal_eval(out.removeprefix("@aas "))
+def put(key, val):
+    subprocess.run(gs + ["set", schema, key, val], check=True)
+layouts = json.loads(get("layouts-json"))
+if not any(l["id"] == "Halves" for l in layouts):
+    halves = {"id": "Halves", "tiles": [
+        {"x": 0, "y": 0, "width": 0.5, "height": 1, "groups": [1]},
+        {"x": 0.5, "y": 0, "width": 0.5, "height": 1, "groups": [1]}]}
+    put("layouts-json", json.dumps([halves] + layouts))
+    selected = [["Halves"] * max(len(ws), 1) for ws in get("selected-layouts")] or [["Halves"]]
+    put("selected-layouts", str(selected))
+PY
   fi
 
   # Session manager: save apps/windows/workspaces at logout or shutdown, and

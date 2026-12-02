@@ -5,6 +5,9 @@
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 
 have zsh || apt_install zsh
+# Grey as-you-type suggestions from history (→ or ctrl-e accepts). Universe,
+# but a small zsh script whose Ubuntu version is upstream's latest release.
+[[ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ]] || apt_install zsh-autosuggestions
 
 link_file "$DM_ROOT/dotfiles/zshrc.sh" "$DM_ENV_DIR/zshrc"
 link_file "$DM_ROOT/dotfiles/starship.toml" "$HOME/.config/starship.toml"

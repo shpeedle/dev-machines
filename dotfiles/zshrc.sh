@@ -32,6 +32,11 @@ else
   PROMPT='%F{cyan}%~%f%F{yellow}${vcs_info_msg_0_}%f %# '
 fi
 
+# Grey suggestions from history as you type; → or ctrl-e accepts, alt-f one word
+as=/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+[[ -f $as ]] && . $as
+unset as
+
 # fzf: ctrl-r history search, ctrl-t file picker
 [[ -t 0 ]] && command -v fzf >/dev/null && source <(fzf --zsh)
 
