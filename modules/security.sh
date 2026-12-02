@@ -2,7 +2,8 @@
 # Security updates: automatic security patches (unattended-upgrades) and
 # Ubuntu Pro, which adds patches for "universe" packages such as podman.
 # Pro is free for personal use on up to 5 machines: https://ubuntu.com/pro
-# Attach non-interactively with UBUNTU_PRO_TOKEN=<token> (never commit it).
+# Desktops get an interactive sign-in. VMs attach only when given
+# UBUNTU_PRO_TOKEN=<token> (never commit it), to save the 5 slots.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 
 apt_install unattended-upgrades
@@ -21,14 +22,14 @@ if [[ $(pro status --format json | jq -r .attached) != true ]]; then
   if [[ -n ${UBUNTU_PRO_TOKEN:-} ]]; then
     log "Attaching Ubuntu Pro with UBUNTU_PRO_TOKEN"
     sudo pro attach "$UBUNTU_PRO_TOKEN"
-  elif [[ -t 0 ]]; then
+  elif [[ $(detect_profile) == desktop && -t 0 ]]; then
     log "Attaching Ubuntu Pro: open the link below, sign in, and enter the code shown."
     # Talk to the terminal directly: through the installer's log pipe, pro
     # (Python) buffers its output and the link/code never appear.
     # shellcheck disable=SC2024  # redirects target the user's own terminal
     sudo pro attach </dev/tty >/dev/tty 2>&1
   else
-    warn "Ubuntu Pro not attached. Run 'sudo pro attach' to get security patches for universe packages."
+    warn "Ubuntu Pro not attached (VMs need UBUNTU_PRO_TOKEN). 'sudo pro attach' adds security patches for universe packages."
     exit 0
   fi
 fi
