@@ -7,10 +7,12 @@ set -euo pipefail
 REPO_URL="${DM_REPO_URL:-https://github.com/shpeedle/dev-machines.git}"
 DEST="${DM_DEST:-$HOME/repos/shpeedle/dev-machines}"
 
-if ! command -v git >/dev/null 2>&1; then
-  echo "==> Installing git"
+# git to clone; whiptail for the module checklist (preinstalled on Ubuntu,
+# missing in minimal containers).
+if ! command -v git >/dev/null 2>&1 || ! command -v whiptail >/dev/null 2>&1; then
+  echo "==> Installing git and whiptail"
   sudo apt-get update -qq
-  sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y git ca-certificates
+  sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y git ca-certificates whiptail
 fi
 
 if [[ -d $DEST/.git ]]; then
@@ -23,7 +25,10 @@ else
 fi
 
 # stdin is the curl pipe; give the installer the terminal for sudo prompts.
-if [[ -r /dev/tty ]]; then
+# First run from a terminal with no options: pick modules first (dm setup).
+if [[ -r /dev/tty && $# -eq 0 && ! -f $HOME/.config/dev-machines/modules ]]; then
+  exec "$DEST/bin/dm" setup < /dev/tty
+elif [[ -r /dev/tty ]]; then
   exec "$DEST/install.sh" "$@" < /dev/tty
 else
   exec "$DEST/install.sh" "$@"

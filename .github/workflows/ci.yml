@@ -7,6 +7,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck -x install.sh verify.sh bootstrap.sh bin/dm lib/*.sh modules/*.sh tests/*.sh dotfiles/env.sh
+      - name: every module script has a row in lib/modules.sh, and vice versa
+        run: |
+          diff <(ls modules | sed 's/\.sh$//' | sort) \
+               <(bash -c 'source lib/modules.sh; printf "%s\n" "${MODULES[@]}"' | sort)
+      - name: dm module selection (no install)
+        env:
+          DM_SELECTION_FILE: /tmp/dm-sel
+          DM_INSTALLED_FILE: /tmp/dm-inst
+        run: |
+          bin/dm help >/dev/null
+          bin/dm drop go rust
+          ! grep -qx go /tmp/dm-sel
+          grep -qx base /tmp/dm-sel
+          ! bin/dm drop base
+          ! bin/dm add nosuchmodule
+          bin/dm list | grep -E '^go +- '
 
   install:
     # Clean ubuntu container: the runner image already has most tools installed.
