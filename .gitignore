@@ -1,2 +1,7 @@
 *.log
 .DS_Store
+
+# NixOS VM test (docs/nixos.md)
+result
+result-*
+*.qcow2

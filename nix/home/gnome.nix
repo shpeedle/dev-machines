@@ -1,0 +1,87 @@
+# GNOME and extension settings: the same values modules/desktop.sh sets with
+# gsettings on Ubuntu. Applied on every `nixos-rebuild switch`, so a setting
+# changed in a settings window reverts at the next rebuild unless it's
+# changed here too.
+{ lib, ... }:
+let
+  inherit (lib.hm.gvariant) mkUint32;
+in
+{
+  dconf.settings = {
+    "org/gnome/shell" = {
+      disable-user-extensions = false;
+      enabled-extensions = [
+        "paperwm@paperwm.github.com"
+        "clipboard-indicator@tudmotu.com"
+        "Vitals@CoreCoding.com"
+        "caffeine@patapon.info"
+        "just-perfection-desktop@just-perfection"
+        "blur-my-shell@aunetx"
+        "executor@raujonas.github.io"
+        "appindicatorsupport@rgcjonas.gmail.com"
+        "dash-to-dock@micxgx.gmail.com"
+      ];
+    };
+
+    # PaperWM: new windows open at half the screen width, so two windows fill
+    # the screen side by side. GNOME's workspace dots instead of PaperWM's
+    # "Workspace N" name; focus-mode and open-position icons hidden (their
+    # keys still work, see docs/hotkeys/paperwm.md).
+    "org/gnome/shell/extensions/paperwm" = {
+      winprops = [ ''{"wm_class":"*","preferredWidth":"50%"}'' ];
+      show-workspace-indicator = false;
+      show-focus-mode-icon = false;
+      show-open-position-icon = false;
+    };
+
+    # Clipboard history on Super+Shift+V (Super+V is PaperWM's), 50 entries.
+    "org/gnome/shell/extensions/clipboard-indicator" = {
+      toggle-menu = [ "<Super><Shift>v" ];
+      history-size = 50;
+    };
+
+    # Caffeine: icon always shown, toggle with Super+Alt+C (Super+Shift+C is PaperWM's).
+    "org/gnome/shell/extensions/caffeine" = {
+      show-indicator = "always";
+      toggle-shortcut = [ "<Super><Alt>c" ];
+    };
+
+    # App tray icons on the left, so they can come and go without shifting
+    # Vitals, Clipboard and the system menu on the right.
+    "org/gnome/shell/extensions/appindicator" = {
+      tray-pos = "left";
+    };
+
+    # Dock along the left edge, like the Ubuntu Dock.
+    "org/gnome/shell/extensions/dash-to-dock" = {
+      dock-position = "LEFT";
+      extend-height = true;
+      dock-fixed = true;
+      autohide = true;
+      intellihide = true;
+      intellihide-mode = "ALL_WINDOWS";
+    };
+
+    # Dark style, like Ubuntu's default.
+    "org/gnome/desktop/interface" = {
+      color-scheme = "prefer-dark";
+    };
+
+    # Vitals: the sensors shown in the top bar (as picked on Ubuntu), GPU included.
+    "org/gnome/shell/extensions/vitals" = {
+      show-gpu = true;
+      hot-sensors = [
+        "_system_load_1m_"
+        "_memory_usage_"
+        "_memory_free_"
+        "_processor_usage_"
+        "_gpu#1_memory_free_"
+      ];
+    };
+
+    # Screen blanks after 10 minutes idle (Caffeine overrides it on demand).
+    "org/gnome/desktop/session" = {
+      idle-delay = mkUint32 600;
+    };
+  };
+}

@@ -1,0 +1,46 @@
+# NixOS (trial)
+
+The same machine setup as the Ubuntu scripts, written as a NixOS config:
+`flake.nix` plus `nix/`. Dotfiles in `dotfiles/` are shared by both.
+
+| Ubuntu | NixOS |
+|---|---|
+| `install.sh`, `dm update` | `sudo nixos-rebuild switch --flake ~/repos/shpeedle/dev-machines#desktop` |
+| `dm upgrade` | `nix flake update`, then the switch command (commit `flake.lock`) |
+| apt / mise / vendor repos | `nix/modules/*.nix` (`environment.systemPackages`) |
+| Flatpaks | nixpkgs apps in `nix/modules/desktop.nix`; Flatpak still enabled |
+| gsettings in `modules/desktop.sh` | `nix/home/gnome.nix` (home-manager `dconf.settings`) |
+| dotfile symlinks | `nix/home/shpeedle.nix` |
+| a bad update | pick the previous generation in the boot menu |
+
+## Test it in a VM (on Ubuntu, with Nix installed)
+
+```bash
+cd ~/repos/shpeedle/dev-machines
+nixos-rebuild build-vm --flake .#desktop   # or: nix build .#nixosConfigurations.desktop.config.system.build.vm
+./result/bin/run-shpeedle-AMD-vm
+```
+
+Log in as `shpeedle`, password `test`. The VM's disk is
+`shpeedle-AMD.qcow2` in the current folder; delete it to start fresh.
+Files must be tracked by git (`git add`) before a flake build sees them.
+
+The VM uses the generic display driver, so it can't test the NVIDIA setup.
+
+## Differences from Ubuntu
+
+- **GNOME 51** (NixOS 26.11) instead of 50. PaperWM comes from its GitHub
+  release (`nix/pkgs/paperwm.nix`) because extensions.gnome.org only has
+  its GNOME 50 version so far.
+- **Another Window Session Manager** is left out: no GNOME 51 version yet.
+- **Dash to Dock** and **AppIndicator** stand in for Ubuntu's own dock and
+  tray-icon extensions, with the same settings.
+- **Executor**'s sample commands aren't removed yet.
+- **Node, Go, Rust, Python** come from nixpkgs instead of nvm, tarballs and
+  rustup's installer (`rustup` itself is included). Prebuilt binaries in
+  `~/.local/bin` run through `nix-ld`.
+- **GNOME settings in `nix/home/gnome.nix` win**: one changed in a settings
+  window goes back at the next rebuild unless it's changed there too.
+- Not set up yet: Secure Boot (lanzaboote), a bootable USB image for testing
+  the real hardware, and `hardware-configuration.nix` (a placeholder until
+  the real install generates it).
