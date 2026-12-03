@@ -27,7 +27,7 @@
     # Cloud and git hosting
     awscli2 opentofu terraform kubectl gh glab
 
-    # AI coding
-    claude-code
+    # AI coding: Claude Code, and herdr (terminal workspaces for coding agents)
+    claude-code herdr
   ];
 }
