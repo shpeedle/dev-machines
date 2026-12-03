@@ -51,9 +51,9 @@ in
     gnomeExtensions.dash-to-dock # stands in for the Ubuntu Dock
     # another-window-session-manager: no GNOME 51 version yet
 
-    # Wallpaper for GNOME and niri (nix/home/gnome.nix, nix/modules/niri.nix),
-    # at /run/current-system/sw/share/backgrounds/nixos/
-    nixos-artwork.wallpapers.nineish-solarized-dark
+    # Wallpaper for GNOME and niri (nix/home/gnome.nix, nix/modules/niri.nix):
+    # the Ubuntu mountain photo (nix/pkgs/wallpaper.nix)
+    (callPackage ../pkgs/wallpaper.nix { })
   ];
 
   # Pick up share/backgrounds from the packages above

@@ -5,7 +5,7 @@
 { lib, ... }:
 let
   inherit (lib.hm.gvariant) mkUint32;
-  wallpaper = "file:///run/current-system/sw/share/backgrounds/nixos/nix-wallpaper-nineish-solarized-dark.png";
+  wallpaper = "file:///run/current-system/sw/share/backgrounds/dev-machines/wallpaper.jpg";
 in
 {
   dconf.settings = {
@@ -74,12 +74,12 @@ in
       intellihide-mode = "ALL_WINDOWS";
     };
 
-    # Dark style with a teal accent, and the NixOS snowflake wallpaper
-    # (solarized dark) on the desktop and lock screen. niri's Dux Shell uses
-    # the same wallpaper with its cyan theme (nix/modules/niri.nix).
+    # Dark style with a blue accent and the mountain photo wallpaper on the
+    # desktop and lock screen, as on Ubuntu. niri's Dux Shell uses the same
+    # wallpaper with its blue theme (nix/modules/niri.nix).
     "org/gnome/desktop/interface" = {
       color-scheme = "prefer-dark";
-      accent-color = "teal";
+      accent-color = "blue";
     };
     "org/gnome/desktop/background" = {
       picture-uri = wallpaper;
