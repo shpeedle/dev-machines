@@ -32,6 +32,7 @@ checks=(
   "zoxide|zoxide --version"
   "lazygit|lazygit --version | grep -oE 'version=[^,]+'"
   "delta|delta --version"
+  "herdr|herdr --version"
   "mise|mise --version"
   "tmux-resurrect|git -C $HOME/.local/share/tmux/plugins/tmux-resurrect describe --tags --always"
   "starship|starship --version"
