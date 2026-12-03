@@ -27,11 +27,21 @@ Files must be tracked by git (`git add`) before a flake build sees them.
 
 The VM uses the generic display driver, so it can't test the NVIDIA setup.
 
+**Super key in the VM:** Ubuntu's GNOME catches Super first. Click into
+the VM window and press **Ctrl+Alt+G** (or the window's View menu → Grab
+Input); if GNOME asks to let the app inhibit shortcuts, allow it. Super and
+its shortcuts then go to the VM until you press Ctrl+Alt+G again.
+
 ## Differences from Ubuntu
 
 - **GNOME 51** (NixOS 26.11) instead of 50. PaperWM comes from its GitHub
   release (`nix/pkgs/paperwm.nix`) because extensions.gnome.org only has
   its GNOME 50 version so far.
+- **niri** is installed next to GNOME: pick "Niri" or "GNOME" on the login
+  screen (gear icon). Dux Shell (formerly DankMaterialShell) is its top bar,
+  launcher and lock screen; keys follow PaperWM's
+  ([hotkeys/niri.md](hotkeys/niri.md)). Config: `nix/modules/niri.nix`,
+  `nix/home/niri.kdl`.
 - **Another Window Session Manager** is left out: no GNOME 51 version yet.
 - **Dash to Dock** and **AppIndicator** stand in for Ubuntu's own dock and
   tray-icon extensions, with the same settings.

@@ -9,6 +9,7 @@ To search: `rg -i '<task words>' docs/hotkeys/`
 | File | Covers | Keywords |
 |---|---|---|
 | [paperwm.md](paperwm.md) | Window tiling: focus, move, resize, workspaces | PaperWM, windows, workspaces, Super |
+| [niri.md](niri.md) | NixOS only: the niri desktop (scrolling tiling, launcher, clipboard, lock), keys matching PaperWM | niri, Dux Shell, DankMaterialShell, windows, workspaces, Super |
 | [gnome.md](gnome.md) | Desktop: app launching, screenshots, lock, clipboard history, emoji, top-bar extensions | GNOME, Ubuntu, screenshot, clipboard, Clipboard Indicator, Caffeine, Vitals, Executor, widgets, dock |
 | [extensions.md](extensions.md) | What each GNOME extension does and how to use it: clipboard history, system stats, keep awake, script output in top bar (custom widgets), hiding UI, blur | Clipboard Indicator, Vitals, Caffeine, Executor, Just Perfection, Blur my Shell, widget |
 | [shell.md](shell.md) | zsh line editing, history search, fuzzy finding, jumping to folders, aliases | zsh, fzf, zoxide, autosuggestions, ll, cat, bat, eza |
