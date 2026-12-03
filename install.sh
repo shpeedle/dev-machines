@@ -6,13 +6,15 @@ DM_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export DM_ROOT
 # shellcheck source=lib/common.sh
 source "$DM_ROOT/lib/common.sh"
-
-# Run order matters: base installs git/curl/jq/build tools the rest rely on.
-MODULES=(base security gpu python node go rust podman qemu awscli opentofu terraform gh glab mise tmux desktop shell)
+# shellcheck source=lib/modules.sh
+source "$DM_ROOT/lib/modules.sh"   # MODULES (run order) and this machine's selection
 
 usage() {
   cat <<USAGE
 Usage: ./install.sh [--only a,b] [--skip a,b] [--desktop|--headless] [--upgrade]
+
+Runs the modules chosen for this machine (dm select; all if none chosen).
+--only runs just those modules this time, chosen or not.
 
 Modules: ${MODULES[*]}
 USAGE
@@ -47,15 +49,22 @@ log "dev-machines: profile=$profile log=$log_file"
 sudo -v
 ( while kill -0 "$$" 2>/dev/null; do sudo -n true; sleep 50; done ) 2>/dev/null &
 
+mapfile -t chosen < <(selected_modules)
 failed=()
 for m in "${MODULES[@]}"; do
-  [[ -z $only || ",$only," == *",$m,"* ]] || continue
+  if [[ -n $only ]]; then
+    [[ ",$only," == *",$m,"* ]] || continue
+  else
+    [[ " ${chosen[*]} " == *" $m "* ]] || continue
+  fi
   [[ ",$skip," != *",$m,"* ]] || continue
   printf '\n'; log "── $m ──"
   load_env
   if ! bash "$DM_ROOT/modules/$m.sh"; then
     [[ $m != base ]] || die "base module failed; stopping."
     failed+=("$m"); warn "module '$m' failed"
+  else
+    mark_installed "$m"
   fi
 done
 

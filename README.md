@@ -6,18 +6,33 @@ One command to turn a fresh Ubuntu install, desktop or VM, into my dev machine.
 curl -fsSL https://raw.githubusercontent.com/shpeedle/dev-machines/main/bootstrap.sh | bash
 ```
 
-That clones this repo to `~/repos/shpeedle/dev-machines` and runs `./install.sh`.
-You'll be asked for your sudo password once. Built for Ubuntu 24.04 and 26.04 LTS (both tested in CI).
+That clones this repo to `~/repos/shpeedle/dev-machines`, shows a checklist of
+modules (everything ticked; untick what this machine doesn't need), then runs
+`./install.sh`. You'll be asked for your sudo password once. Built for Ubuntu 24.04 and 26.04 LTS (both tested in CI).
 
 ## Updating machines
 
-Change the repo, push, then on each machine run:
+Run **`dm`** for a menu: status, update, upgrade, choose modules, versions,
+hotkey cheat sheets. Every item is also a command:
 
 ```bash
-dm update     # git pull + re-run the installer (installs anything new)
-dm upgrade    # same, and moves tools to their latest versions
-dm verify     # show installed versions
+dm status       # new commits on GitHub, modules, outdated tools, last run
+dm update       # git pull + install/configure this machine's modules
+dm upgrade      # same, and moves tools to their latest versions
+dm select       # checklist of modules for this machine, then install
+dm add go rust  # add modules and install them now
+dm drop qemu    # stop managing a module (doesn't uninstall it)
+dm list         # modules: chosen / installed
+dm verify       # installed versions
+dm keys split   # search the hotkey cheat sheets
 ```
+
+Each machine's module choice is saved in `~/.config/dev-machines/modules`
+(no file = every module). New modules added to the repo later show up in
+`dm status` as available; they're installed only after `dm add` or
+`dm select`.
+
+Change the repo, push, then run `dm update` on each machine.
 
 Shell config (`dotfiles/`) is symlinked into `~/.config/dev-machines/`, so
 changes to it reach every machine as soon as it pulls.
@@ -60,6 +75,9 @@ as a desktop.
   the OS. Add it to `packages/apt-base.txt`.
 - **GUI app:** add its Flathub ID to `packages/flatpak.txt` (verify.sh checks it automatically).
 - **GNOME extension:** add its UUID to `packages/gnome-extensions.txt`.
+- **New module:** add `modules/<name>.sh` and a row (name, one-line
+  description, flags) to `lib/modules.sh`, in run order. Machines with a saved
+  module choice see it in `dm status` and opt in with `dm add <name>`.
 - **Anything else:** add `modules/<name>.sh`, list it in `MODULES` in
   `install.sh`, and add a check in `verify.sh`. Modules must be safe to re-run.
 
@@ -67,9 +85,10 @@ as a desktop.
 
 ```
 bootstrap.sh     curl | bash entry: install git, clone, run install.sh
-install.sh       runs modules/ in order
+install.sh       runs this machine's chosen modules, in order
+lib/modules.sh   module list: order, descriptions, required/desktop-only
 verify.sh        version table for every tool
-bin/dm           update / upgrade / verify (linked to ~/.local/bin/dm)
+bin/dm           menu (TUI) + commands: status, update, select, add… (linked to ~/.local/bin/dm)
 modules/         one script per tool group
 packages/        apt package lists
 dotfiles/        shared shell and git config (symlinked)
