@@ -50,7 +50,7 @@ changes to it reach every machine as soon as it pulls.
 | Containers / cloud | podman, podman-compose, AWS CLI v2, OpenTofu, Terraform, gh, glab |
 | Sessions | tmux with tmux-resurrect/continuum (terminal sessions survive reboots; `t` attaches) |
 | GNOME (desktop) | PaperWM scrolling tiling, Clipboard Indicator (clipboard history, Super+Shift+V), Vitals, Caffeine, Just Perfection, Blur my Shell, Executor (script output in the top bar), Another Window Session Manager (restores apps, windows, workspaces at login; waiting on a GNOME 50 version) |
-| Desktop apps | VS Code, Chrome, Slack, Discord, DBeaver, Podman Desktop, OBS, VLC, Flameshot, Steam, Lutris (WoW), GNOME Tweaks, Extension Manager |
+| Desktop apps | VS Code, Chrome, Chromium, Brave, Slack, Discord, DBeaver, Podman Desktop, OBS, VLC, Flameshot, Steam, Lutris (WoW), GNOME Tweaks, Extension Manager |
 
 zsh becomes the login shell. `~/.zshrc` is yours: it just sources the shared
 config. [docs/decisions.md](docs/decisions.md) explains how each tool is installed.

@@ -62,6 +62,7 @@ checks=(
   "desktop:wl-copy|wl-copy --version"
   "desktop:code|code --version"
   "desktop:chrome|google-chrome-stable --version"
+  "desktop:brave|brave-browser --version"
   "desktop:flatpak|flatpak --version"
 )
 

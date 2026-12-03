@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# GUI desktop apps: apt packages, VS Code, Google Chrome, and Flathub apps.
+# GUI desktop apps: apt packages, VS Code, Google Chrome, Brave, and Flathub apps.
 source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
 
 new_flatpak=0; have flatpak || new_flatpak=1
@@ -30,6 +30,17 @@ if [[ $(deb_arch) == amd64 ]]; then
 else
   warn "Skipping Google Chrome: not available for $(deb_arch)"
 fi
+
+# Brave from Brave's signed apt repo (amd64 and arm64). Like Chrome's, its
+# package would add a second, conflicting repo entry; the defaults file
+# stops that.
+printf 'repo_add_once="false"\nrepo_reenable_on_distupgrade="false"\n' |
+  sudo tee /etc/default/brave-browser >/dev/null
+add_apt_repo brave-browser \
+  "deb [arch=$(deb_arch) signed-by=@KEYRINGS@] https://brave-browser-apt-release.s3.brave.com/ stable main" \
+  https://brave-browser-apt-release.s3.brave.com/brave-browser-archive-keyring.gpg
+log "Installing Brave"
+apt_install brave-browser
 
 # Flathub apps (system-wide). `flatpak update` also pulls in the GL runtime
 # that matches the NVIDIA driver, which games and GPU apps need.

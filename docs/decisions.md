@@ -81,6 +81,8 @@ change how one is installed.
 | xclip, wl-clipboard | apt, desktop profile only | Ubuntu 24.04 GNOME runs on Wayland by default (`wl-copy`/`wl-paste`). xclip covers X11 apps and sessions. |
 | VS Code | Microsoft apt repo, desktop profile only | Updates through apt. A debconf preseed stops the package from adding a duplicate repo entry. |
 | GUI apps | Flathub, desktop profile only | One list file (`packages/flatpak.txt`), sandboxed, auto-updating, and nearly every app is there. `flatpak update` also installs the GL runtime matching the NVIDIA driver. |
+| Chromium | Flathub | Ubuntu's apt package only installs the snap. Flathub's build is current and also covers arm64, where Chrome isn't available. |
+| Brave | Brave's signed apt repo | Brave's official Linux install; the Flathub build isn't Brave's. amd64 and arm64. `/etc/default/brave-browser` stops the package from adding its own, conflicting repo entry (same mechanism as Chrome). |
 | Google Chrome | Google's signed apt repo | apt verifies every package. `/etc/default/google-chrome` stops the package from rewriting the repo entry. The Flathub build is unofficial. amd64 only. |
 | WoW / Battle.net | Lutris (Flathub) | Lutris has a Battle.net installer and manages Wine versions, so Wine isn't installed separately. |
 | zsh | apt + `usermod -s` + starter `~/.zshrc` | Minimal config with no framework: history, completion, a git branch prompt and fzf keybindings. Opt out with `DM_ZSH_DEFAULT=0`. |
