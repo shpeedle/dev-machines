@@ -5,7 +5,7 @@ The same machine setup as the Ubuntu scripts, written as a NixOS config:
 
 | Ubuntu | NixOS |
 |---|---|
-| `install.sh`, `dm update` | `sudo nixos-rebuild switch --flake ~/repos/shpeedle/dev-machines#desktop` |
+| `install.sh`, `dm update` | `nixos-rebuild switch --flake ~/repos/shpeedle/dev-machines#desktop --sudo` (`#laptop` on the laptop) |
 | `dm upgrade` | `nix flake update`, then the switch command (commit `flake.lock`) |
 | apt / mise / vendor repos | `nix/modules/*.nix` (`environment.systemPackages`) |
 | Flatpaks | nixpkgs apps in `nix/modules/desktop.nix`; Flatpak still enabled |
@@ -35,6 +35,49 @@ The VM uses the generic display driver, so it can't test the NVIDIA setup.
 the VM window and press **Ctrl+Alt+G** (or the window's View menu → Grab
 Input); if GNOME asks to let the app inhibit shortcuts, allow it. Super and
 its shortcuts then go to the VM until you press Ctrl+Alt+G again.
+
+## Install on a laptop (test drive)
+
+`nix/hosts/laptop` is the same setup minus the desktop's NVIDIA driver
+(Intel or AMD graphics need nothing extra), plus firmware updates. This
+**erases the laptop's disk**.
+
+1. **Make the installer USB** (on Ubuntu):
+   ```bash
+   cd ~/Downloads
+   curl -LO https://channels.nixos.org/nixos-26.11/latest-nixos-graphical-x86_64-linux.iso
+   curl -L https://channels.nixos.org/nixos-26.11/latest-nixos-graphical-x86_64-linux.iso.sha256 | awk '{print $1}'
+   sha256sum latest-nixos-graphical-x86_64-linux.iso   # must match the line above
+   ```
+   Write it to a USB stick with Disks (the stick's ⋮ menu → Restore Disk
+   Image) or Startup Disk Creator.
+2. **Boot the laptop from the USB** (usually F12, F10 or Esc at power-on).
+   Turn Secure Boot off in its firmware settings first: the installer isn't
+   signed for it.
+3. **Run the installer** (it opens by itself): pick your time zone and
+   keyboard, create the user **`shpeedle`** (same name as here, so the
+   config's home files land in the right place), choose **GNOME**, tick
+   "Allow unfree software", and choose **Erase disk**. Reboot when it's done
+   and log in.
+4. **Switch to this config.** In a terminal:
+   ```bash
+   nix-shell -p git --run 'git clone -b nixos https://github.com/shpeedle/dev-machines ~/repos/shpeedle/dev-machines'
+   cd ~/repos/shpeedle/dev-machines
+   cp /etc/nixos/hardware-configuration.nix nix/hosts/laptop/
+   git add nix/hosts/laptop/hardware-configuration.nix
+   nixos-rebuild switch --flake .#laptop --sudo --option experimental-features 'nix-command flakes'
+   ```
+   The first switch downloads a few GB. Then reboot, and pick **GNOME** or
+   **Niri** on the login screen (gear icon).
+5. **Updating later:** `git pull`, then
+   `nixos-rebuild switch --flake .#laptop --sudo`. If an update misbehaves,
+   pick the previous entry in the boot menu.
+
+Commit the laptop's `hardware-configuration.nix` when you're happy with it,
+so a reinstall can use it.
+
+If the laptop has an **NVIDIA** GPU, it needs extra settings (PRIME, for
+switching between its two GPUs); add them before step 4.
 
 ## Differences from Ubuntu
 

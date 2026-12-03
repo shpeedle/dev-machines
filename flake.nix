@@ -14,13 +14,17 @@
     };
   };
 
-  outputs = { nixpkgs, home-manager, ... }: {
-    nixosConfigurations.desktop = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux";
-      modules = [
-        home-manager.nixosModules.home-manager
-        ./nix/hosts/desktop
-      ];
+  outputs = { nixpkgs, home-manager, ... }:
+    let
+      host = dir: nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        modules = [ home-manager.nixosModules.home-manager dir ];
+      };
+    in
+    {
+      nixosConfigurations = {
+        desktop = host ./nix/hosts/desktop; # AMD + RTX 5070 desktop
+        laptop = host ./nix/hosts/laptop; # test-drive laptop (no NVIDIA)
+      };
     };
-  };
 }
