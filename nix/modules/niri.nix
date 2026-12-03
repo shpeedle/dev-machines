@@ -11,6 +11,22 @@ let
     [ "$1" = "-e" ] && shift
     exec ${pkgs.ptyxis}/bin/ptyxis -x "$(printf '%q ' "$@")"
   '';
+
+  # First niri login: give Dux Shell the cyan theme and the NixOS wallpaper
+  # GNOME uses (nix/home/gnome.nix). Runs once per user (marker file), so a
+  # theme or wallpaper picked later in Dux Shell's settings is kept. Bump the
+  # marker's number to apply new defaults again.
+  dms-defaults = pkgs.writeShellScriptBin "dms-defaults" ''
+    marker="$HOME/.local/state/dev-machines/dms-defaults-1"
+    [ -e "$marker" ] && exit 0
+    # Wait for Dux Shell to start answering
+    for _ in $(seq 1 60); do
+      dms ipc call settings set currentThemeName cyan >/dev/null 2>&1 && break
+      sleep 1
+    done
+    dms ipc call wallpaper set /run/current-system/sw/share/backgrounds/nixos/nix-wallpaper-nineish-solarized-dark.png >/dev/null &&
+      mkdir -p "$(dirname "$marker")" && touch "$marker"
+  '';
 in
 {
   programs.niri.enable = true;
@@ -33,5 +49,6 @@ in
     ptyxis # the terminal Super+Enter opens (GNOME's, so the same in both)
     ptyxis-term
     satty # screenshot annotation (Super+Shift+S)
+    dms-defaults # run by niri at startup (nix/home/niri.kdl)
   ];
 }

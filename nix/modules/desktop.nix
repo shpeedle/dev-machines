@@ -50,5 +50,12 @@ in
     gnomeExtensions.appindicator # tray icons (Ubuntu ships its own copy)
     gnomeExtensions.dash-to-dock # stands in for the Ubuntu Dock
     # another-window-session-manager: no GNOME 51 version yet
+
+    # Wallpaper for GNOME and niri (nix/home/gnome.nix, nix/modules/niri.nix),
+    # at /run/current-system/sw/share/backgrounds/nixos/
+    nixos-artwork.wallpapers.nineish-solarized-dark
   ];
+
+  # Pick up share/backgrounds from the packages above
+  environment.pathsToLink = [ "/share/backgrounds" ];
 }

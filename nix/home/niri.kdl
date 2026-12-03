@@ -32,13 +32,17 @@ layout {
     default-column-width { proportion 0.5; }
     focus-ring {
         width 3
-        active-color "#7fc8ff"
+        active-color "#00bcd4" // Dux Shell's cyan theme
         inactive-color "#505050"
     }
     border {
         off
     }
 }
+
+// First login only: Dux Shell's cyan theme and the NixOS wallpaper
+// (nix/modules/niri.nix)
+spawn-at-startup "dms-defaults"
 
 // Apps draw no title bars of their own where they can avoid it
 prefer-no-csd
