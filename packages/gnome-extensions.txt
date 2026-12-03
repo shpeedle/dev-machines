@@ -6,7 +6,6 @@ paperwm@paperwm.github.com                  # scrolling tiling: windows in a row
 clipboard-indicator@tudmotu.com             # clipboard history in the top bar (Super+Shift+V)
 Vitals@CoreCoding.com                       # CPU, memory, temperature, network in the top bar
 caffeine@patapon.info                       # keep-screen-awake toggle (Super+Alt+C)
-azclock@azclock.gitlab.com                  # Desktop Widgets: clocks, calendar, weather on the desktop
 just-perfection-desktop@just-perfection     # hide/tune GNOME UI (top bar, animations, dock)
 blur-my-shell@aunetx                        # blurred top bar and overview
 executor@raujonas.github.io                 # show a command's output in the top bar (custom widgets)
@@ -15,4 +14,5 @@ another-window-session-manager@gmail.com    # save/restore apps, windows, worksp
 # Extensions to switch off
 !tiling-assistant@ubuntu.com                # Ubuntu's snap-tiling; conflicts with PaperWM
 !tilingshell@ferrarodomenico.com            # tried first; fixed layouts, new windows float once full
+!azclock@azclock.gitlab.com                  # Desktop Widgets: tried; its desktop clock looked out of place
 !forge@jmmaranan.com                        # no GNOME 50 release yet

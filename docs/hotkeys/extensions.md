@@ -1,8 +1,8 @@
 # GNOME extensions: what each does and how to use it
 
 Keywords: extensions, Clipboard Indicator, clipboard history, Vitals, system
-monitor, CPU, memory, temperature, Caffeine, keep awake, sleep, Desktop
-Widgets, azclock, clock, weather, widget, Executor, script in top bar,
+monitor, CPU, memory, temperature, Caffeine, keep awake, sleep, widget,
+Executor, script in top bar,
 custom widget, Just Perfection, hide top bar, animations, Blur my Shell,
 blur, transparency.
 
@@ -70,23 +70,6 @@ builds, long downloads, talks or watching something.
 | Turn on for 15 / 30 / 60 min | Arrow on the Caffeine tile → pick a duration |
 | Automatic | Already on whenever an app is fullscreen (video, games, slides) |
 | Always on for certain apps | Settings → Apps → add the app |
-
-## Desktop Widgets: clocks, weather, calendar on the desktop
-
-Places widgets on the desktop background (behind windows). A widget holds
-one or more elements: digital or analog clock, date, weather, text, image,
-or the output of a **command** (a way to build your own widget).
-
-| Task | How |
-|---|---|
-| Add a widget | Settings → Add widget → add elements to it |
-| Move a widget | Drag it on the desktop (unlock it first if locked) |
-| Style it (font, colour, background) | Settings → the widget → element |
-| Show a command's output | Add element → Command; set the command and refresh interval |
-| Weather | Add element → Weather; set the location in the element |
-
-Widgets sit on the desktop, so they're only visible where no window covers
-them (with PaperWM: scroll or switch to an empty workspace).
 
 ## Executor: script output in the top bar
 

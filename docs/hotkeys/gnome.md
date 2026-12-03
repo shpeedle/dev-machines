@@ -32,7 +32,7 @@ History is kept on disk (50 items). Pin items to keep them across clears.
 
 ## Top bar and desktop extensions
 
-Vitals, Caffeine, Desktop Widgets, Executor, Just Perfection, Blur my Shell
+Vitals, Caffeine, Executor, Just Perfection, Blur my Shell
 and Clipboard Indicator: how to use each is in [extensions.md](extensions.md).
 
 ## Screenshots and recording
