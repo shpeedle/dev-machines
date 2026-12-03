@@ -28,8 +28,13 @@
       cores = 6;
       diskSize = 20480;
       resolution = { x = 1920; y = 1080; };
-      qemu.options = [ "-vga virtio" "-display gtk,zoom-to-fit=on" ];
+      # 3D-accelerated virtual GPU (virgl): niri needs one, and GNOME runs
+      # smoother with it.
+      qemu.options = [ "-device virtio-vga-gl" "-display gtk,gl=on,zoom-to-fit=on" ];
+      # SSH into the VM from this machine only: ssh -p 2222 shpeedle@localhost
+      forwardPorts = [{ from = "host"; host.address = "127.0.0.1"; host.port = 2222; guest.port = 22; }];
     };
+    services.openssh.enable = true;
   };
 
   # The NixOS release this machine was first installed with. Leave it alone

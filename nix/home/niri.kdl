@@ -43,6 +43,12 @@ layout {
 // Apps draw no title bars of their own where they can avoid it
 prefer-no-csd
 
+// GNOME's mouse pointers (niri has no default theme)
+cursor {
+    xcursor-theme "Adwaita"
+    xcursor-size 24
+}
+
 screenshot-path "~/Pictures/Screenshots/Screenshot from %Y-%m-%d %H-%M-%S.png"
 
 hotkey-overlay {

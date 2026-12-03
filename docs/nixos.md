@@ -17,11 +17,15 @@ The same machine setup as the Ubuntu scripts, written as a NixOS config:
 
 ```bash
 cd ~/repos/shpeedle/dev-machines
-nixos-rebuild build-vm --flake .#desktop   # or: nix build .#nixosConfigurations.desktop.config.system.build.vm
-./result/bin/run-shpeedle-AMD-vm
+./nix/run-vm.sh   # builds the VM, then starts it
 ```
 
-Log in as `shpeedle`, password `test`. The VM's disk is
+`nix/run-vm.sh` starts the VM with Ubuntu's QEMU rather than Nix's, so its
+3D graphics (which niri needs) can use the NVIDIA driver; a Nix-built QEMU
+can't load Ubuntu's graphics libraries.
+
+Log in as `shpeedle`, password `test`. From this machine,
+`ssh -p 2222 shpeedle@localhost` gets a shell in the VM (localhost only). The VM's disk is
 `shpeedle-AMD.qcow2` in the current folder; delete it to start fresh.
 Files must be tracked by git (`git add`) before a flake build sees them.
 
