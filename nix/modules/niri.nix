@@ -14,7 +14,12 @@ let
 in
 {
   programs.niri.enable = true;
-  environment.sessionVariables.TERMINAL = "ptyxis-term";
+  environment.sessionVariables = {
+    TERMINAL = "ptyxis-term";
+    # Super+Shift+S: Dux Shell takes a niri screenshot and opens it in Satty
+    # to annotate (arrows, boxes, text, blur), like Flameshot did.
+    DMS_SCREENSHOT_EDITOR = "satty";
+  };
 
   programs.dux-shell = {
     enable = true;
@@ -27,5 +32,6 @@ in
     xwayland-satellite # X11 apps (Steam, some games) in niri; niri starts it
     ptyxis # the terminal Super+Enter opens (GNOME's, so the same in both)
     ptyxis-term
+    satty # screenshot annotation (Super+Shift+S)
   ];
 }

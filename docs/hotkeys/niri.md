@@ -69,6 +69,7 @@ New windows open at half width, so two fill the screen.
 
 | Keys | Does |
 |---|---|
-| Print / Ctrl+Print / Alt+Print | Screenshot: pick an area / whole screen / window |
+| Super+Shift+S | Screenshot an area and annotate it in Satty (arrows, boxes, text, blur); Ctrl+C copies, Ctrl+S saves |
+| Print / Ctrl+Print / Alt+Print | Screenshot: pick an area / whole screen / window (saved to ~/Pictures/Screenshots and copied) |
 | Super+Ctrl+Escape | Let a VM or game window take every key (press again to undo) |
 | Super+Shift+E | Log out of niri |

@@ -46,6 +46,17 @@ in
       toggle-shortcut = [ "<Super><Alt>c" ];
     };
 
+    # Super+Shift+S: screenshot an area and annotate it in Gradia (arrows,
+    # text, highlights, blur). Plain Print is GNOME's own screenshot.
+    "org/gnome/settings-daemon/plugins/media-keys" = {
+      custom-keybindings = [ "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gradia/" ];
+    };
+    "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gradia" = {
+      name = "Screenshot and annotate (Gradia)";
+      command = "gradia --screenshot";
+      binding = "<Super><Shift>s";
+    };
+
     # App tray icons on the left, so they can come and go without shifting
     # Vitals, Clipboard and the system menu on the right.
     "org/gnome/shell/extensions/appindicator" = {

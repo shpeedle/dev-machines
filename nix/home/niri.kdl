@@ -163,7 +163,8 @@ binds {
     Mod+Escape       { toggle-window-floating; }
     Mod+Shift+Escape { switch-focus-between-floating-and-tiling; }
 
-    // Screenshots
+    // Screenshots (saved to ~/Pictures/Screenshots and copied to the clipboard)
+    Mod+Shift+S hotkey-overlay-title="Screenshot and annotate (Satty)" { spawn "dms" "ipc" "call" "niri" "screenshot"; }
     Print      { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print  { screenshot-window; }

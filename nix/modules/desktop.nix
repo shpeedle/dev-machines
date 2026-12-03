@@ -32,7 +32,8 @@ in
 
     # Desktop utilities
     gnome-tweaks gnome-extension-manager
-    flameshot vlc obs-studio
+    gradia # screenshots + annotation (Super+Shift+S in GNOME); replaces Flameshot, which fails on Wayland
+    vlc obs-studio
     wl-clipboard xclip
 
     # Gaming: Lutris runs Battle.net/WoW (manages Wine for you)

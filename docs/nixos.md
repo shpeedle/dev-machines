@@ -46,6 +46,10 @@ its shortcuts then go to the VM until you press Ctrl+Alt+G again.
   launcher and lock screen; keys follow PaperWM's
   ([hotkeys/niri.md](hotkeys/niri.md)). Config: `nix/modules/niri.nix`,
   `nix/home/niri.kdl`.
+- **Screenshots:** Flameshot is replaced; it can't capture under niri and
+  is unreliable on Wayland generally. **Super+Shift+S** screenshots an area
+  and opens it for annotation: Gradia in GNOME, Satty in niri. Plain Print
+  is each desktop's own screenshot tool.
 - **Another Window Session Manager** is left out: no GNOME 51 version yet.
 - **Dash to Dock** and **AppIndicator** stand in for Ubuntu's own dock and
   tray-icon extensions, with the same settings.
