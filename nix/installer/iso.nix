@@ -14,9 +14,9 @@ in
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  # Wi-Fi with NetworkManager (nmtui) instead of the minimal ISO's wpa_supplicant
-  networking.networkmanager.enable = true;
-  networking.wireless.enable = lib.mkForce false;
+  # Wi-Fi: the installer profile already runs NetworkManager (nmtui), which
+  # drives wpa_supplicant itself. Don't turn networking.wireless off: that
+  # removes wpa_supplicant and with it every Wi-Fi device.
 
   # Installs unpack and compile faster on full CPU power
   services.power-profiles-daemon.enable = true;
