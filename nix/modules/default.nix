@@ -22,6 +22,7 @@ in
     ./niri.nix
     ./nvidia.nix
     ./laptop.nix
+    ./settings-app.nix
     ./home.nix
   ];
 
@@ -69,18 +70,40 @@ in
       niri = bool true "niri (scrolling tiling) with Dux Shell, as a second login session.";
     };
 
+    # Apps that need system setup or belong on the command line. Other GUI
+    # apps come from Flathub (GNOME Software, or `flatpaks` below), which
+    # needs no rebuild; chat, media and devGui are for machines that prefer
+    # nixpkgs copies.
     apps = {
-      dev = bool true "Languages, build tools, Podman, QEMU, VS Code, DBeaver, Claude Code, herdr.";
+      dev = bool true "Command-line dev tools: languages, build tools, Podman, QEMU, Claude Code, herdr.";
+      devGui = bool false "VS Code, DBeaver and Podman Desktop from nixpkgs (or get them from Flathub).";
       cloud = bool false "AWS CLI, OpenTofu, kubectl, gh, glab.";
       gaming = bool false "Steam, Lutris, GameMode.";
-      chat = bool false "Slack, Discord, Thunderbird.";
-      media = bool false "VLC and OBS Studio.";
+      chat = bool false "Slack, Discord, Thunderbird from nixpkgs.";
+      media = bool false "VLC and OBS Studio from nixpkgs.";
       browsers = mkOption {
         type = types.listOf (types.enum [ "firefox" "chrome" "chromium" "brave" ]);
         default = [ "firefox" ];
         description = "Web browsers to install.";
       };
     };
+
+    flatpaks = mkOption {
+      type = types.listOf types.str;
+      default = [ ];
+      example = [ "com.slack.Slack" "com.spotify.Client" ];
+      description = ''
+        Flathub apps installed in the background at startup when missing (the
+        installer's "Get apps" picks). Removing one here doesn't uninstall it;
+        use GNOME Software for that.
+      '';
+    };
+
+    settingsApp = bool true ''
+      The "Dev Machines" app: checkboxes for desktops, tool groups and theme
+      that edit /etc/nixos/settings.json and rebuild. For machines set up by
+      the installer; off for machines configured from a repo.
+    '';
 
     theme = {
       accent = mkOption {

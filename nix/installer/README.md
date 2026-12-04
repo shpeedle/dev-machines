@@ -24,7 +24,7 @@ computer from it with Secure Boot off.
 |---|---|
 | Checks | UEFI boot, internet (offers Wi-Fi setup, `nmtui`), switches to performance power mode, warns when a laptop is on battery |
 | Detects | laptop or desktop; graphics: Intel, AMD, NVIDIA (open driver, GTX 16xx / RTX 20xx and newer), and PRIME offload with bus IDs on laptops with two GPUs |
-| Asks | name, username, password, computer name, time zone, keyboard; desktops (GNOME, niri); accent color, dark or light; app groups (development, cloud, gaming, chat, media) and browsers; disk, and whether to encrypt it |
+| Asks | name, username, password, computer name, time zone, keyboard; desktops (GNOME, niri); accent color, dark or light; tool groups (development command-line tools, cloud, gaming); apps from Flathub to install after the first start; disk, and whether to encrypt it |
 | Installs | erases the disk (1 GiB EFI partition + ext4, optionally LUKS-encrypted), writes `/etc/nixos`, checks the config, `nixos-install`, sets the password |
 
 Each installed machine gets its own small config in `/etc/nixos`:
@@ -36,8 +36,14 @@ Each installed machine gets its own small config in `/etc/nixos`:
 | `configuration.nix` | the user's own NixOS additions |
 | `hardware-configuration.nix` | disks and drivers, from `nixos-generate-config` |
 
-Afterwards: change `settings.json` and `sudo nixos-rebuild switch`; get
-updates with `sudo nix flake update --flake /etc/nixos`, then switch.
+Afterwards:
+
+- **Apps:** GNOME Software (Flathub is added automatically), one click
+  each, no rebuild. Firefox is always installed.
+- **Desktops, tool groups, theme:** the **Dev Machines** app (checkboxes;
+  it edits `settings.json` and rebuilds, and puts the old settings back if
+  the rebuild fails). Or edit `settings.json` and `sudo nixos-rebuild switch`.
+- **Updates:** `sudo nix flake update --flake /etc/nixos`, then switch.
 
 ## Answers file (no questions)
 
@@ -66,4 +72,5 @@ it on a USB stick.
 - Installing next to Windows (it erases the whole disk)
 - NVIDIA cards older than GTX 16xx / RTX 20xx (they get the nouveau driver)
 - Automated tests in GitHub Actions, and release builds
-- `dm configure` to rerun the questions on an installed machine
+- Checking the Dev Machines app's windows in a test (its rebuild helper,
+  `dm-apply`, is tested)

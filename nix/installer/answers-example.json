@@ -4,12 +4,28 @@
   "diskPassphrase": "",
   "password": "test",
   "settings": {
-    "user": { "name": "tester", "fullName": "Test User" },
+    "user": {
+      "name": "tester",
+      "fullName": "Test User"
+    },
     "hostName": "tester-vm",
     "timeZone": "America/Denver",
     "keyboardLayout": "us",
-    "desktops": { "gnome": true, "niri": true },
-    "apps": { "dev": false, "cloud": false, "gaming": false, "chat": false, "media": false, "browsers": ["firefox"] },
-    "theme": { "accent": "teal", "dark": true }
+    "desktops": {
+      "gnome": true,
+      "niri": true
+    },
+    "apps": {
+      "dev": false,
+      "cloud": false,
+      "gaming": false
+    },
+    "theme": {
+      "accent": "teal",
+      "dark": true
+    },
+    "flatpaks": [
+      "org.videolan.VLC"
+    ]
   }
 }

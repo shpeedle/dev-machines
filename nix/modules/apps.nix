@@ -26,7 +26,11 @@ lib.mkMerge [
       podman-compose qemu OVMF
       # AI coding: Claude Code, and herdr (terminal workspaces for coding agents)
       claude-code herdr
-    ] ++ lib.optionals desktop [ vscode dbeaver-bin podman-desktop ];
+    ];
+  })
+
+  (lib.mkIf (cfg.devGui && desktop) {
+    environment.systemPackages = with pkgs; [ vscode dbeaver-bin podman-desktop ];
   })
 
   (lib.mkIf cfg.cloud {

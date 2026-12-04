@@ -41,13 +41,18 @@ fi
 # ---------------------------------------------------------------- helpers
 
 BLUE=39
-title() { echo; gum style --foreground "$BLUE" --bold "▌ $*"; }
-note() { gum style --faint "  $*"; }
-ok() { gum style --foreground 42 "  ✓ $*"; }
-warn() { gum style --foreground 214 "  ! $*"; }
+# Plain ASCII marks: the Linux console's font lacks ✓ and rounded corners
+title() { echo; gum style --foreground "$BLUE" --bold "== $*"; }
+note() { gum style --faint "   $*"; }
+ok() { gum style --foreground 42 "   ok  $*"; }
+warn() { gum style --foreground 214 "   !!  $*"; }
 die() {
-  gum style --foreground 196 --bold "  ✗ $*" >&2
+  gum style --foreground 196 --bold "   error: $*" >&2
   exit 1
+}
+# Multiple choice with [x] boxes (x or space toggles)
+choose_many() {
+  gum choose --no-limit --cursor-prefix "[ ] " --selected-prefix "[x] " --unselected-prefix "[ ] " "$@"
 }
 ask() { [[ -z $answers ]]; } # true when asking interactively
 answer() { jq -er "$1" "$answers"; }
@@ -85,7 +90,7 @@ partition() {
 
 : >"$LOG"
 clear || true
-gum style --border rounded --border-foreground "$BLUE" --padding "1 3" --margin "1 0" \
+gum style --border normal --border-foreground "$BLUE" --padding "1 3" --margin "1 0" \
   "$(gum style --bold --foreground "$BLUE" "dev-machines installer")" \
   "NixOS $RELEASE · GNOME with PaperWM · niri" \
   "" \
@@ -156,13 +161,45 @@ fi
 
 # ---------------------------------------------------------------- questions
 
+# "Get apps" choices: Flathub ID, then the name shown
+flathub_picks() {
+  cat <<'APPS'
+com.google.Chrome Google Chrome
+com.brave.Browser Brave
+org.chromium.Chromium Chromium
+com.visualstudio.code Visual Studio Code
+io.dbeaver.DBeaverCommunity DBeaver (databases)
+io.podman_desktop.PodmanDesktop Podman Desktop
+com.slack.Slack Slack
+com.discordapp.Discord Discord
+org.mozilla.Thunderbird Thunderbird (mail)
+com.spotify.Client Spotify
+org.videolan.VLC VLC
+com.obsproject.Studio OBS Studio
+org.gimp.GIMP GIMP
+md.obsidian.Obsidian Obsidian
+com.bitwarden.desktop Bitwarden
+APPS
+}
+# Picked names (one per line) -> JSON list of Flathub IDs
+flathub_ids() {
+  local name ids=()
+  while IFS= read -r name; do
+    if [[ -n $name ]]; then
+      ids+=("$(flathub_picks | awk -v n="$name" 'substr($0, index($0, " ") + 1) == n { print $1 }')")
+    fi
+  done <<<"$1"
+  jq -nc '$ARGS.positional' --args "${ids[@]}"
+}
+
 disk_choices() {
   local boot_disk="" src
   src=$(findmnt -no SOURCE /iso 2>/dev/null || true)
   if [[ -n $src ]]; then boot_disk=$(lsblk -npo PKNAME "$src" 2>/dev/null | head -n1 || true); fi
   lsblk -dpnr -o NAME,TYPE,SIZE,MODEL | while read -r name type size model; do
     [[ $type == disk && $name != /dev/zram* && $name != "$boot_disk" ]] || continue
-    printf '%s  %s  %s\n' "$name" "$size" "${model//\\x20/ }"
+    model=${model//\\x20/ }
+    printf '%s  %s%s\n' "$name" "$size" "${model:+  $model}"
   done
 }
 
@@ -194,7 +231,7 @@ if ask; then
   title "Desktop"
   note "Both can be installed; pick one at the login screen (gear icon)."
   while :; do
-    desktops=$(gum choose --no-limit --header "Desktops (space to select, Enter to continue)" \
+    desktops=$(choose_many --header "Desktops (x to tick or untick, Enter to continue)" \
       --selected "GNOME with PaperWM,niri with Dux Shell" "GNOME with PaperWM" "niri with Dux Shell")
     [[ -n $desktops ]] && break
     warn "Pick at least one."
@@ -202,15 +239,19 @@ if ask; then
   accent=$(gum choose --header "Accent color" blue teal green yellow orange red pink purple)
   style=$(gum choose --header "Style" Dark Light)
 
-  title "Apps"
-  apps=$(gum choose --no-limit --header "App groups (space to select, Enter to continue)" \
-    --selected "Development: languages, Podman, QEMU, VS Code, DBeaver, Claude Code" \
-    "Development: languages, Podman, QEMU, VS Code, DBeaver, Claude Code" \
+  title "Tools"
+  note "Firefox is always there. Change these later in the Dev Machines app."
+  apps=$(choose_many --header "Tool groups (x to tick or untick, Enter to continue)" \
+    --selected "Development (command line): languages, Podman, QEMU, Claude Code" \
+    "Development (command line): languages, Podman, QEMU, Claude Code" \
     "Cloud: AWS CLI, OpenTofu, kubectl, gh, glab" \
-    "Gaming: Steam, Lutris, GameMode" \
-    "Chat: Slack, Discord, Thunderbird" \
-    "Media: VLC, OBS Studio")
-  browsers=$(gum choose --no-limit --header "Web browsers" --selected Firefox Firefox Chrome Chromium Brave)
+    "Gaming: Steam, Lutris, GameMode")
+
+  title "Get apps"
+  note "Installed from Flathub in the background after the first start (they show up"
+  note "in the app menu when ready). Everything else: GNOME Software, one click each."
+  flatpaks=$(flathub_picks | cut -d' ' -f2- | choose_many --height 17 \
+    --header "Apps (x to tick, Enter to continue; none is fine)" || true)
 
   title "Disk"
   mapfile -t disks < <(disk_choices)
@@ -237,13 +278,12 @@ if ask; then
     --argjson laptop "$laptop" \
     --argjson gnome "$(has "$desktops" GNOME)" --argjson niri "$(has "$desktops" niri)" \
     --argjson dev "$(has "$apps" Development)" --argjson cloud "$(has "$apps" Cloud)" \
-    --argjson gaming "$(has "$apps" Gaming)" --argjson chat "$(has "$apps" Chat)" \
-    --argjson media "$(has "$apps" Media)" \
-    --arg browsers "$browsers" \
+    --argjson gaming "$(has "$apps" Gaming)" \
+    --argjson flatpaks "$(flathub_ids "$flatpaks")" \
     '{user: {name: $name, fullName: $full}, hostName: $host, timeZone: $tz, keyboardLayout: $kb,
       laptop: $laptop, desktops: {gnome: $gnome, niri: $niri},
-      apps: {dev: $dev, cloud: $cloud, gaming: $gaming, chat: $chat, media: $media,
-             browsers: ($browsers | ascii_downcase | split("\n") | map(select(. != "")))},
+      apps: {dev: $dev, cloud: $cloud, gaming: $gaming},
+      flatpaks: $flatpaks,
       theme: {accent: $accent, dark: $dark}}')
 else
   settings=$(jq -e '.settings' "$answers")
@@ -277,8 +317,8 @@ jq -r '
   "  Region:    \(.timeZone // "America/Denver"), keyboard \(.keyboardLayout // "us")",
   "  Desktops:  \([if .desktops.gnome != false then "GNOME" else empty end, if .desktops.niri != false then "niri" else empty end] | join(", "))",
   "  Look:      \(.theme.accent // "blue"), \(if .theme.dark == false then "light" else "dark" end)",
-  "  Apps:      \(.apps | to_entries | map(select(.value == true) | .key) | join(", "))",
-  "  Browsers:  \(.apps.browsers // ["firefox"] | join(", "))",
+  "  Tools:     \(.apps | to_entries | map(select(.value == true) | .key) | join(", ") | if . == "" then "none" else . end)",
+  "  Apps:      \((.flatpaks // []) | map(split(".") | last) | join(", ") | if . == "" then "none" else . end)",
   "  NVIDIA:    \(if .gpu.nvidia.enable then "yes" + (if .gpu.nvidia.prime.enable then ", PRIME offload" else "" end) else "no" end)"
 ' <<<"$settings"
 echo "  Disk:      $disk_line$([[ $encrypt == true ]] && echo ", encrypted")"
@@ -384,10 +424,12 @@ umount -R "$MNT"
 if [[ $encrypt == true ]]; then cryptsetup close cryptroot; fi
 
 echo
-gum style --border rounded --border-foreground 42 --padding "1 3" \
+gum style --border normal --border-foreground 42 --padding "1 3" \
   "$(gum style --bold --foreground 42 "Done!")" \
   "" \
   "Remove the USB stick and restart. Log in as $username." \
+  "Apps you picked install in the background after the first start." \
+  "More apps: GNOME Software. Desktops, tools, theme: the Dev Machines app." \
   "Your config is in /etc/nixos (settings.json); after changing it run:" \
   "  sudo nixos-rebuild switch"
 if ask; then

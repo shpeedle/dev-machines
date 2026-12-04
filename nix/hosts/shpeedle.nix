@@ -8,6 +8,7 @@
     timeZone = "America/Denver";
     apps = {
       dev = true;
+      devGui = true;
       cloud = true;
       gaming = true;
       chat = true;
@@ -15,6 +16,7 @@
       browsers = [ "firefox" "chrome" "chromium" "brave" ];
     };
     theme = { accent = "blue"; dark = true; };
+    settingsApp = false; # configured from this repo, not /etc/nixos/settings.json
   };
 
   # Extras on top of the app groups

@@ -16,6 +16,30 @@ lib.mkIf (cfg.gnome || cfg.niri) {
   # lacks: `flatpak install flathub <id>`.
   services.flatpak.enable = true;
 
+  # Flathub in GNOME Software, so most apps are a click away, plus the apps
+  # in devMachines.flatpaks (the installer's "Get apps" picks), installed in
+  # the background when missing. Retries every few minutes until online.
+  systemd.services.dev-machines-flathub = {
+    description = "Add Flathub and install devMachines.flatpaks";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    path = [ pkgs.flatpak ];
+    startLimitIntervalSec = 0;
+    serviceConfig = { Type = "oneshot"; Restart = "on-failure"; RestartSec = "3min"; };
+    script = ''
+      flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    '' + lib.optionalString (config.devMachines.flatpaks != [ ]) ''
+      missing=()
+      for app in ${lib.escapeShellArgs config.devMachines.flatpaks}; do
+        flatpak info --system "$app" >/dev/null 2>&1 || missing+=("$app")
+      done
+      if ((''${#missing[@]})); then
+        flatpak install --system --noninteractive flathub "''${missing[@]}"
+      fi
+    '';
+  };
+
   environment.systemPackages = with pkgs; [
     wl-clipboard xclip
     # The mountain photo used as the wallpaper in GNOME and niri (nix/pkgs/wallpaper.nix)
