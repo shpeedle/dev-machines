@@ -11,7 +11,7 @@
     { "key": "podman", "group": "Containers and VMs", "name": "Podman", "description": "Docker-compatible containers, with podman-compose", "packages": ["podman-compose"] },
     { "key": "qemu", "group": "Containers and VMs", "name": "QEMU", "description": "Virtual machines, with UEFI firmware", "packages": ["qemu", "OVMF"] },
 
-    { "key": "claude-code", "group": "AI coding", "name": "Claude Code", "description": "Anthropic's coding agent, in the terminal", "packages": ["claude-code"] },
+    { "key": "claude-code", "group": "AI coding", "name": "Claude Code", "description": "Anthropic's coding agent, in the terminal (about 400 MB, built during the install)", "packages": ["claude-code"] },
     { "key": "herdr", "group": "AI coding", "name": "herdr", "description": "Terminal workspaces for coding agents", "packages": ["herdr"] },
 
     { "key": "gh", "group": "Cloud", "name": "GitHub CLI", "description": "gh", "packages": ["gh"] },
@@ -31,7 +31,7 @@
     { "name": "Cloud", "tools": ["aws", "opentofu", "kubectl", "gh"] },
     { "name": "Gaming", "tools": ["steam", "lutris"] }
   ],
-  "default": ["python", "node", "gh", "claude-code"],
+  "default": ["python", "node", "gh"],
   "desktopOnly": ["steam", "lutris"],
   "legacy": {
     "dev": ["python", "node", "go", "rust", "build", "podman", "qemu", "claude-code", "herdr"],
