@@ -49,6 +49,15 @@ fi
 BLUE=39
 # Plain ASCII marks: the Linux console's font lacks ✓ and rounded corners
 title() { echo; gum style --foreground "$BLUE" --bold "== $*"; }
+
+# How long each install step takes, shown at the end and kept in the log
+timings=() phase_name="" phase_start=0
+phase() {
+  if [[ -n $phase_name ]]; then
+    timings+=("$(printf '%-22s %3dm %02ds' "$phase_name" $(((SECONDS - phase_start) / 60)) $(((SECONDS - phase_start) % 60)))")
+  fi
+  phase_name=${1-} phase_start=$SECONDS
+}
 note() { gum style --faint "   $*"; }
 ok() { gum style --foreground 42 "   ok  $*"; }
 warn() { gum style --foreground 214 "   !!  $*"; }
@@ -272,11 +281,14 @@ if ask; then
 
   title "Tools"
   note "Only what you pick downloads. Add more any time in the Dev Machines app."
-  note "Firefox is always there."
   mapfile -t tool_names < <(jq -r '.tools[].name' "$TOOLS")
   picked_tools=$(choose_many --height 20 --header "Tools (x to tick or untick, Enter to continue)" \
     --selected "$(jq -r '.default as $d | [.tools[] | select(.key | IN($d[])) | .name] | join(",")' "$TOOLS")" \
     "${tool_names[@]}" || true)
+
+  title "Web browser"
+  firefox=true
+  if ! gum confirm "Install Firefox?" --affirmative "Yes" --negative "No"; then firefox=false; fi
 
   title "Get apps"
   note "Installed from Flathub in the background after the first start (they show up"
@@ -311,9 +323,10 @@ if ask; then
     --argjson tools "$(jq -c --arg picked "$picked_tools" \
       '($picked | split("\n")) as $p | [.tools[] | select(.name | IN($p[])) | .key]' "$TOOLS")" \
     --argjson flatpaks "$(flathub_ids "$flatpaks")" \
+    --argjson browsers "$([[ $firefox == true ]] && echo '["firefox"]' || echo '[]')" \
     '{user: {name: $name, fullName: $full}, hostName: $host, timeZone: $tz, keyboardLayout: $kb,
       laptop: $laptop, desktops: {gnome: $gnome, niri: $niri},
-      tools: $tools,
+      tools: $tools, apps: {browsers: $browsers},
       flatpaks: $flatpaks,
       theme: {accent: $accent, dark: $dark}}')
 else
@@ -350,7 +363,7 @@ jq -r --slurpfile c "$TOOLS" '
   "  Desktops:  \([if .desktops.gnome != false then "GNOME" else empty end, if .desktops.niri != false then "niri" else empty end] | join(", "))",
   "  Look:      \(.theme.accent // "blue"), \(if .theme.dark == false then "light" else "dark" end)",
   "  Tools:     \([$c[0].tools[] | select(.key | IN($t[])) | .name] | join(", ") | if . == "" then "none" else . end)",
-  "  Apps:      \((.flatpaks // []) | map(split(".") | last) | join(", ") | if . == "" then "none" else . end)",
+  "  Apps:      \(((if (.apps.browsers // ["firefox"]) | index("firefox") then ["Firefox"] else [] end) + ((.flatpaks // []) | map(split(".") | last))) | join(", ") | if . == "" then "none" else . end)",
   "  NVIDIA:    \(if .gpu.nvidia.enable then "yes" + (if .gpu.nvidia.prime.enable then ", PRIME offload" else "" end) else "no" end)"
 ' <<<"$settings"
 echo "  Disk:      $disk_line$([[ $encrypt == true ]] && echo ", encrypted")"
@@ -361,6 +374,8 @@ fi
 
 # ---------------------------------------------------------------- disk
 
+install_start=$SECONDS
+phase "Disk setup"
 title "Preparing $disk"
 umount -R "$MNT" 2>/dev/null || true
 cryptsetup close cryptroot 2>/dev/null || true
@@ -390,6 +405,7 @@ ok "Partitioned and formatted"
 
 # ---------------------------------------------------------------- config
 
+phase "Config and check"
 title "Writing this computer's config (/etc/nixos)"
 run nixos-generate-config --root "$MNT"
 rm -f "$CONFIG/configuration.nix"
@@ -445,10 +461,18 @@ ok "Config checks out"
 
 # ---------------------------------------------------------------- install
 
+phase "Download and install"
 title "Installing (downloads several GB; this is the long part)"
 run nixos-install --flake "$CONFIG#$hostname" --no-root-passwd --no-channel-copy
 printf '%s:%s\n' "$username" "$password" | nixos-enter --root "$MNT" -c 'chpasswd' >/dev/null
 ok "Password set for $username"
+phase ""
+
+title "Time taken"
+{
+  printf '   %s\n' "${timings[@]}"
+  printf '   %-22s %3dm %02ds\n' "Total" $(((SECONDS - install_start) / 60)) $(((SECONDS - install_start) % 60))
+} | tee -a "$LOG"
 
 cp "$LOG" "$MNT/var/log/dm-install.log"
 sync

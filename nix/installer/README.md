@@ -60,7 +60,7 @@ Each installed machine gets its own small config in `/etc/nixos`:
 Afterwards:
 
 - **Apps:** GNOME Software (Flathub is added automatically), one click
-  each, no rebuild. Firefox is always installed.
+  each, no rebuild. Firefox is ticked by default in the installer.
 - **Desktops, tools, theme:** the **Dev Machines** app (checkboxes;
   it edits `settings.json` and rebuilds, and puts the old settings back if
   the rebuild fails). Or edit `settings.json` and `sudo nixos-rebuild switch`.

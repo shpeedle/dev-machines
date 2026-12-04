@@ -459,8 +459,7 @@ class Tools(Page):
 
     def build(self):
         quick = group("Pick what you need", "Only what you pick downloads. Add more any time in the "
-                                            "Dev Machines app: it only fetches the new tool. Firefox is always "
-                                            "installed.")
+                                            "Dev Machines app: it only fetches the new tool.")
         wrap = Adw.WrapBox(child_spacing=8, line_spacing=8, margin_top=4)
         for preset in CATALOG["presets"]:
             b = Gtk.Button(label=f"+ {preset['name']}", css_classes=["pill", "small-pill"],
@@ -504,6 +503,9 @@ class Apps(Page):
     title = "Apps"
 
     def build(self):
+        b = group("Web browser", "Installed with the system. Other browsers are below, from Flathub.")
+        self.firefox = Adw.SwitchRow(title="Firefox", subtitle="Web browser", active=True)
+        b.add(self.firefox)
         g = group("Apps from Flathub", "Installed in the background after the first start; they appear in the "
                                        "app menu when ready. Find more any time in GNOME Software.")
         self.rows = {}
@@ -511,10 +513,13 @@ class Apps(Page):
             row = Adw.SwitchRow(title=name, subtitle=what)
             self.rows[app_id] = row
             g.add(row)
-        return page_of(g)
+        return page_of(b, g)
 
     def values(self):
         return [i for i, r in self.rows.items() if r.get_active()]
+
+    def browsers(self):
+        return ["firefox"] if self.firefox.get_active() else []
 
 
 class Disk(Page):
@@ -593,7 +598,7 @@ class Summary(Page):
         you, region, look, tools, apps, disk = (w.pages[k] for k in ("you", "region", "look", "tools", "apps", "disk"))
         tz, kb = region.values()
         tool_names = [Tools.name_of(k) for k in tools.values()]
-        app_names = [n for i, n, _ in FLATHUB if i in apps.values()]
+        app_names = (["Firefox"] if apps.browsers() else []) + [n for i, n, _ in FLATHUB if i in apps.values()]
         g = group("Summary")
         rows = [
             ("You", f"{you.name.get_text().strip()} ({you.user.get_text()})"),
@@ -635,6 +640,7 @@ class Summary(Page):
                 "keyboardLayout": kb,
                 "desktops": {"gnome": look.gnome.get_active(), "niri": look.niri.get_active()},
                 "tools": tools.values(),
+                "apps": {"browsers": apps.browsers()},
                 "flatpaks": apps.values(),
                 "theme": {"accent": look.accent, "dark": look.dark()},
             },
