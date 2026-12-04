@@ -6,3 +6,4 @@ result
 result-*
 *.qcow2
 .installer-test/
+__pycache__/
