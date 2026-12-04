@@ -50,6 +50,7 @@
         iso = self.nixosConfigurations.installer.config.system.build.isoImage;
         iso-test = self.nixosConfigurations.installer-test.config.system.build.isoImage;
         dm-install = pkgs.callPackage ./nix/installer/dm-install.nix { };
+        installer-gui = pkgs.callPackage ./nix/installer/gui { inherit (self.packages.${system}) dm-install; };
       };
     };
 }

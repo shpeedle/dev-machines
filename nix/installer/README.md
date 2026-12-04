@@ -12,11 +12,32 @@ repo for the first release.
 
 ```bash
 nix build .#iso
-ls result/iso/   # dev-machines-installer-26.11.iso, about 1.5 GB
+ls result/iso/   # dev-machines-installer-26.11.iso, about 1.8 GB
 ```
 
 Write it with balenaEtcher or GNOME Disks (Restore Disk Image). Boot the
 computer from it with Secure Boot off.
+
+## The installer
+
+It starts by itself: a full-screen GNOME-style app (GTK 4 + libadwaita, in
+the `cage` kiosk) that walks through Welcome, Internet (Wi-Fi list and
+password), About you, Region, Desktop and look (live accent preview), Tools,
+Apps, Disk, and a summary with an erase confirmation, then shows the
+install's progress. Mouse or keyboard (Alt+N next, Alt+B back).
+
+Behind it is the text wizard, `dm-install`: the app asks the questions,
+then runs `dm-install --answers` and reads hardware from `dm-install
+--detect`. The text wizard is the fallback for screens the app can't drive:
+pick **Text installer** in the USB's boot menu, or press Ctrl+Alt+F2 and run
+`sudo dm-install`.
+
+| File | |
+|---|---|
+| `gui/dev-machines-installer.py` | the graphical installer |
+| `gui/session.sh` | started by cage: sets the display scale on HiDPI screens, starts the app |
+| `dm-install.sh` | the text wizard and the install itself |
+| `iso.nix` | the USB image |
 
 ## What the wizard does
 
@@ -63,6 +84,9 @@ ssh -p 2223 nixos@localhost         # password: test
 nix/installer/test-vm.sh disk       # boot the installed system
 nix/installer/test-vm.sh shot a.png # screenshot of the VM
 ```
+
+In the test image the graphical installer installs the served working tree
+(`serve` must be running), so a click-through tests uncommitted changes.
 
 The test image (`installer-test`) adds SSH with a known password: never put
 it on a USB stick.

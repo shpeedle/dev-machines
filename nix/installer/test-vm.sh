@@ -70,6 +70,7 @@ args=(
   -device virtio-blk-pci,drive=hd,bootindex=1
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:2223-:22
   -vga virtio
+  -device qemu-xhci -device usb-tablet # absolute mouse, so clicks land where screenshots show
   -monitor "unix:$dir/monitor,server,nowait"
 )
 if [[ ${DM_TEST_WINDOW-} == 1 ]]; then args+=(-display gtk,zoom-to-fit=on); else args+=(-display none); fi

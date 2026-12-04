@@ -6,6 +6,8 @@
 #   sudo dm-install                  ask everything
 #   sudo dm-install --answers FILE   no questions: answers from a JSON file
 #                                    (see nix/installer/README.md)
+#   dm-install --detect              print the detected hardware and disks as
+#                                    JSON (used by the graphical installer)
 #
 # DM_FLAKE overrides the flake new machines follow (default: @flake@).
 
@@ -17,24 +19,27 @@ CONFIG=$MNT/etc/nixos
 
 usage() {
   cat <<EOF
-Usage: sudo dm-install [--answers FILE]
+Usage: sudo dm-install [--answers FILE] | dm-install --detect
 
 Installs NixOS with dev-machines on a disk of this computer, erasing it.
   --answers FILE  take every answer from FILE (JSON) instead of asking
+  --detect        print the detected hardware and disks as JSON, and exit
 EOF
 }
 
 args=("$@")
 answers=""
+detect_only=false
 while (($#)); do
   case $1 in
     --answers) answers=${2:?--answers needs a file}; shift 2 ;;
+    --detect) detect_only=true; shift ;;
     -h | --help) usage; exit 0 ;;
     *) echo "dm-install: unknown option: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
 
-if ((EUID != 0)); then
+if ((EUID != 0)) && [[ $detect_only == false ]]; then
   exec sudo --preserve-env=DM_FLAKE "$0" "${args[@]}"
 fi
 
@@ -86,6 +91,71 @@ partition() {
   if [[ $1 =~ [0-9]$ ]]; then echo "${1}p$2"; else echo "$1$2"; fi
 }
 
+# Sets laptop, on_ac, gpus, intel_bus, amd_bus, nvidia_bus, nvidia_old,
+# nvidia and prime. Prints nothing.
+detect_hardware() {
+  # Laptop: a battery, or a portable chassis type
+  laptop=false on_ac=""
+  local chassis batteries slot class vendor device
+  chassis=$(cat /sys/class/dmi/id/chassis_type 2>/dev/null || echo 0)
+  batteries=(/sys/class/power_supply/BAT*)
+  if [[ -e ${batteries[0]} || " 8 9 10 11 14 30 31 32 " == *" $chassis "* ]]; then
+    laptop=true
+    on_ac=$(cat /sys/class/power_supply/{AC,ACAD,ADP1}*/online 2>/dev/null | head -n1 || true)
+  fi
+
+  # Graphics
+  gpus=()
+  intel_bus="" amd_bus="" nvidia_bus="" nvidia_old=""
+  while read -r slot class vendor device _; do
+    case $class in 0300 | 0302 | 0380) ;; *) continue ;; esac
+    gpus+=("$(lspci -s "$slot" | sed -E 's/^[^ ]+ [^:]+: //')")
+    case $vendor in
+      8086) intel_bus=$(pci_bus_id "$slot") ;;
+      1002) amd_bus=$(pci_bus_id "$slot") ;;
+      10de)
+        # The open NVIDIA driver supports Turing (device IDs from 0x1e00:
+        # GTX 16xx, RTX 20xx) and newer
+        if ((16#$device >= 16#1e00)); then nvidia_bus=$(pci_bus_id "$slot"); else nvidia_old=${gpus[-1]}; fi
+        ;;
+    esac
+  done < <(lspci -Dmmn | tr -d '"')
+
+  nvidia=false prime=false
+  if [[ -n $nvidia_bus ]]; then nvidia=true; fi
+  # Two GPUs in a laptop: the built-in one runs the desktop, NVIDIA on demand.
+  # (A desktop with its monitor on the NVIDIA card needs no PRIME.)
+  if [[ $nvidia == true && $laptop == true && -n $intel_bus$amd_bus ]]; then prime=true; fi
+}
+
+# Disks to offer, one per line: NAME  SIZE  MODEL (the USB stick left out)
+disk_choices() {
+  local boot_disk="" src name type size model
+  src=$(findmnt -no SOURCE /iso 2>/dev/null || true)
+  if [[ -n $src ]]; then boot_disk=$(lsblk -npo PKNAME "$src" 2>/dev/null | head -n1 || true); fi
+  lsblk -dpnr -o NAME,TYPE,SIZE,MODEL | while read -r name type size model; do
+    [[ $type == disk && $name != /dev/zram* && $name != "$boot_disk" ]] || continue
+    model=${model//\\x20/ }
+    printf '%s  %s%s\n' "$name" "$size" "${model:+  $model}"
+  done
+}
+
+if [[ $detect_only == true ]]; then
+  trap - ERR
+  detect_hardware
+  disk_choices | jq -R 'split("  ") | {name: .[0], size: .[1], model: (.[2] // "")}' | jq -s \
+    --argjson uefi "$([[ -d /sys/firmware/efi ]] && echo true || echo false)" \
+    --argjson laptop "$laptop" --arg onAC "$on_ac" \
+    --argjson nvidia "$nvidia" --argjson prime "$prime" --arg nvidiaOld "$nvidia_old" \
+    --arg intel "$intel_bus" --arg amd "$amd_bus" --arg nv "$nvidia_bus" \
+    --arg release "$RELEASE" \
+    '{release: $release, uefi: $uefi, laptop: $laptop, onBattery: ($onAC == "0"),
+      gpus: $ARGS.positional, nvidia: $nvidia, prime: $prime, nvidiaOld: $nvidiaOld,
+      gpu: {nvidia: {enable: $nvidia, prime: {enable: $prime, intelBusId: $intel, amdgpuBusId: $amd, nvidiaBusId: $nv}}},
+      disks: .}' --args "${gpus[@]}"
+  exit 0
+fi
+
 # ---------------------------------------------------------------- start
 
 : >"$LOG"
@@ -117,39 +187,9 @@ ok "Internet connection"
 # Full CPU power: packages unpack and compile faster
 if powerprofilesctl set performance 2>/dev/null; then ok "Performance power mode"; fi
 
-# Laptop: a battery, or a portable chassis type
-laptop=false
-chassis=$(cat /sys/class/dmi/id/chassis_type 2>/dev/null || echo 0)
-batteries=(/sys/class/power_supply/BAT*)
-if [[ -e ${batteries[0]} || " 8 9 10 11 14 30 31 32 " == *" $chassis "* ]]; then
-  laptop=true
-  on_ac=$(cat /sys/class/power_supply/{AC,ACAD,ADP1}*/online 2>/dev/null | head -n1 || true)
-  if [[ $on_ac == 0 ]]; then warn "On battery: plug in the charger, the install can take a while."; fi
-fi
+detect_hardware
+if [[ $laptop == true && $on_ac == 0 ]]; then warn "On battery: plug in the charger, the install can take a while."; fi
 ok "$([[ $laptop == true ]] && echo Laptop || echo Desktop)"
-
-# Graphics
-gpus=()
-intel_bus="" amd_bus="" nvidia_bus="" nvidia_old=""
-while read -r slot class vendor device _; do
-  case $class in 0300 | 0302 | 0380) ;; *) continue ;; esac
-  gpus+=("$(lspci -s "$slot" | sed -E 's/^[^ ]+ [^:]+: //')")
-  case $vendor in
-    8086) intel_bus=$(pci_bus_id "$slot") ;;
-    1002) amd_bus=$(pci_bus_id "$slot") ;;
-    10de)
-      # The open NVIDIA driver supports Turing (device IDs from 0x1e00:
-      # GTX 16xx, RTX 20xx) and newer
-      if ((16#$device >= 16#1e00)); then nvidia_bus=$(pci_bus_id "$slot"); else nvidia_old=${gpus[-1]}; fi
-      ;;
-  esac
-done < <(lspci -Dmmn | tr -d '"')
-
-nvidia=false prime=false
-if [[ -n $nvidia_bus ]]; then nvidia=true; fi
-# Two GPUs in a laptop: the built-in one runs the desktop, NVIDIA on demand.
-# (A desktop with its monitor on the NVIDIA card needs no PRIME.)
-if [[ $nvidia == true && $laptop == true && -n $intel_bus$amd_bus ]]; then prime=true; fi
 for g in "${gpus[@]}"; do ok "Graphics: $g"; done
 if [[ $nvidia == true ]]; then
   note "NVIDIA driver: yes$([[ $prime == true ]] && echo ", with PRIME offload (NVIDIA wakes only for games and nvidia-offload)")"
@@ -192,16 +232,6 @@ flathub_ids() {
   jq -nc '$ARGS.positional' --args "${ids[@]}"
 }
 
-disk_choices() {
-  local boot_disk="" src
-  src=$(findmnt -no SOURCE /iso 2>/dev/null || true)
-  if [[ -n $src ]]; then boot_disk=$(lsblk -npo PKNAME "$src" 2>/dev/null | head -n1 || true); fi
-  lsblk -dpnr -o NAME,TYPE,SIZE,MODEL | while read -r name type size model; do
-    [[ $type == disk && $name != /dev/zram* && $name != "$boot_disk" ]] || continue
-    model=${model//\\x20/ }
-    printf '%s  %s%s\n' "$name" "$size" "${model:+  $model}"
-  done
-}
 
 if ask; then
   title "About you"

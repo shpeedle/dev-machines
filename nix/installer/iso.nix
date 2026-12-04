@@ -1,9 +1,19 @@
-# The dev-machines installer USB: NixOS's minimal (text-only) installer plus
-# the dm-install wizard, which starts by itself on the first screen. Packages
-# download during the install, so the image stays small (about 1.5 GB).
+# The dev-machines installer USB: NixOS's minimal installer that starts the
+# graphical installer (nix/installer/gui) full screen, in the cage kiosk.
+# Packages download during the install, so the image stays small.
+#
+# Fallbacks: the boot menu's "Text installer" entry starts the text wizard
+# (dm-install) instead, and Ctrl+Alt+F2 gives a shell where `sudo dm-install`
+# runs it, for screens the graphical one can't drive.
 { config, lib, pkgs, modulesPath, self, ... }:
 let
   dm-install = pkgs.callPackage ./dm-install.nix { };
+  installer = pkgs.callPackage ./gui { inherit dm-install; };
+  session = pkgs.writeShellApplication {
+    name = "dev-machines-installer-session";
+    runtimeInputs = [ pkgs.wlr-randr pkgs.jq installer ];
+    text = builtins.readFile ./gui/session.sh;
+  };
 in
 {
   imports = [ (modulesPath + "/installer/cd-dvd/installation-cd-minimal.nix") ];
@@ -14,30 +24,64 @@ in
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
-  # Wi-Fi: the installer profile already runs NetworkManager (nmtui), which
-  # drives wpa_supplicant itself. Don't turn networking.wireless off: that
-  # removes wpa_supplicant and with it every Wi-Fi device.
+  # Wi-Fi: the installer profile already runs NetworkManager, which drives
+  # wpa_supplicant itself. Don't turn networking.wireless off: that removes
+  # wpa_supplicant and with it every Wi-Fi device.
 
   # Installs unpack and compile faster on full CPU power
   services.power-profiles-daemon.enable = true;
 
-  # A larger console font, readable on laptop screens
+  # A larger console font, readable on laptop screens (text installer)
   console = {
     earlySetup = true;
     packages = [ pkgs.terminus_font ];
     font = "ter-v24n";
   };
 
-  environment.systemPackages = [ dm-install ];
+  environment.systemPackages = [ dm-install installer pkgs.adwaita-icon-theme ];
 
   # This flake's source, for reference (`ls /etc/dev-machines`). Installs use
   # the published flake (DM_FLAKE in dm-install), not this copy.
   environment.etc."dev-machines".source = self;
 
-  # Start the wizard on the first screen after the automatic login. Quitting
-  # it leaves a shell there; `sudo dm-install` starts it again.
+  # The graphical installer, full screen on the first screen
+  services.cage = {
+    enable = true;
+    user = "nixos";
+    program = lib.getExe session;
+    # -s: Ctrl+Alt+F2 still reaches a text console
+    extraArguments = [ "-s" ];
+    environment = {
+      # Software rendering when the GPU has no driver here (VMs, brand-new cards)
+      WLR_RENDERER_ALLOW_SOFTWARE = "1";
+      WLR_NO_HARDWARE_CURSORS = "1";
+    };
+  };
+  systemd.defaultUnit = "graphical.target";
+  hardware.graphics.enable = true;
+  # The minimal installer turns fonts and icon themes off; the GUI needs them
+  xdg.icons.enable = true;
+  fonts = {
+    fontconfig.enable = lib.mkForce true;
+    packages = [ pkgs.adwaita-fonts ];
+    fontconfig.defaultFonts = {
+      sansSerif = [ "Adwaita Sans" ];
+      monospace = [ "Adwaita Mono" ];
+    };
+  };
+
+  # Boot menu entry: the text installer, for screens the graphical one can't drive
+  specialisation.text-installer.configuration = {
+    system.nixos.tags = [ "text-installer" ];
+    services.cage.enable = lib.mkForce false;
+    systemd.defaultUnit = lib.mkForce "multi-user.target";
+    environment.etc."dm-install-text-autostart".text = "";
+  };
+
+  # Text installer: start the wizard on the first screen after the automatic
+  # login (the "Text installer" boot entry). Quitting leaves a shell there.
   programs.bash.interactiveShellInit = ''
-    if [ "$(tty)" = /dev/tty1 ] && [ -z "''${DM_INSTALL_STARTED-}" ] && [ ! -e /etc/dm-install-no-autostart ]; then
+    if [ "$(tty)" = /dev/tty1 ] && [ -z "''${DM_INSTALL_STARTED-}" ] && [ -e /etc/dm-install-text-autostart ]; then
       export DM_INSTALL_STARTED=1
       sudo dm-install || true
       echo
@@ -47,7 +91,7 @@ in
 
   services.getty.helpLine = lib.mkForce ''
 
-    dev-machines installer. The setup wizard starts on the first screen
-    (Alt+F1); run `sudo dm-install` to start it again.
+    dev-machines installer. Run `sudo dm-install` for the text installer;
+    the graphical one is on the first screen (Ctrl+Alt+F1).
   '';
 }
