@@ -1,10 +1,13 @@
-# NVIDIA driver, shared by the desktop (RTX 5070) and the laptop (RTX 4050).
-# Uses NVIDIA's open kernel modules: Blackwell cards need them and NVIDIA
-# recommends them for every card since Turing. The desktop's monitor is on the
-# NVIDIA card, so no PRIME setup there; the laptop adds PRIME in its host file.
+# NVIDIA driver (devMachines.gpu.nvidia). Uses NVIDIA's open kernel
+# modules: Blackwell cards need them and NVIDIA recommends them for every
+# card since Turing (GTX 16xx / RTX 20xx); older cards aren't supported here.
+# Laptops with two GPUs add PRIME offload (devMachines.gpu.nvidia.prime).
 # (Ubuntu equivalent: modules/gpu.sh)
-{ config, ... }:
-{
+{ config, lib, ... }:
+let
+  cfg = config.devMachines.gpu.nvidia;
+in
+lib.mkIf cfg.enable {
   hardware.graphics.enable = true;
   services.xserver.videoDrivers = [ "nvidia" ];
 
@@ -13,6 +16,17 @@
     modesetting.enable = true; # needed for GNOME on Wayland
     nvidiaSettings = true;
     package = config.boot.kernelPackages.nvidiaPackages.stable;
+
+    # PRIME offload: the built-in graphics run the desktop and the NVIDIA card
+    # sleeps until an app asks for it (Steam does for games; anything else:
+    # `nvidia-offload app`), which saves battery.
+    prime = lib.mkIf cfg.prime.enable {
+      offload.enable = true;
+      offload.enableOffloadCmd = true;
+      inherit (cfg.prime) intelBusId amdgpuBusId nvidiaBusId;
+    };
+    powerManagement.enable = cfg.prime.enable;
+    powerManagement.finegrained = cfg.prime.enable; # power the NVIDIA card off when idle
   };
 
   # niri on NVIDIA: without this the driver holds on to freed video memory

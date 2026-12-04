@@ -1,4 +1,4 @@
-{ pkgs, lib, ... }:
+{ pkgs, lib, osConfig, ... }:
 let
   dotfiles = ../../dotfiles;
   tmuxPlugin = p: name: "${p}/share/tmux-plugins/${name}";
@@ -6,7 +6,7 @@ in
 {
   imports = [ ./gnome.nix ./niri.nix ];
 
-  home.stateVersion = "26.11";
+  home.stateVersion = osConfig.system.stateVersion;
 
   # Shared config: the same files as on Ubuntu, in the same places, so
   # ~/.zshrc and ~/.gitconfig work unchanged.

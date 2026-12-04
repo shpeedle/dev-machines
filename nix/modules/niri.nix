@@ -2,8 +2,13 @@
 # "GNOME" on the login screen (gear icon). Dux Shell (formerly
 # DankMaterialShell) provides the top bar, launcher, notifications,
 # clipboard history and lock screen. Keys: docs/hotkeys/niri.md.
-{ pkgs, ... }:
+{ config, lib, pkgs, ... }:
 let
+  theme = config.devMachines.theme;
+  # devMachines.theme.accent (GNOME's accent names) -> Dux Shell's theme name
+  duxTheme = { teal = "cyan"; yellow = "amber"; }.${theme.accent} or theme.accent;
+  mode = if theme.dark then "dark" else "light";
+
   # Dux Shell opens terminal apps (btop, htop, ...) as `$TERMINAL -e cmd args`
   # and falls back to xterm when $TERMINAL is unset. Ptyxis takes `-x
   # "cmd args"` instead (one new window per call), so translate.
@@ -12,23 +17,24 @@ let
     exec ${pkgs.ptyxis}/bin/ptyxis -x "$(printf '%q ' "$@")"
   '';
 
-  # First niri login: give Dux Shell the blue theme and the wallpaper
-  # GNOME uses (nix/home/gnome.nix). Runs once per user (marker file), so a
-  # theme or wallpaper picked later in Dux Shell's settings is kept. Bump the
-  # marker's number to apply new defaults again.
+  # niri login: give Dux Shell the configured theme and the wallpaper GNOME
+  # uses. Runs once per user and theme (marker file), so a theme or
+  # wallpaper picked later in Dux Shell's settings is kept until
+  # devMachines.theme changes.
   dms-defaults = pkgs.writeShellScriptBin "dms-defaults" ''
-    marker="$HOME/.local/state/dev-machines/dms-defaults-2"
+    marker="$HOME/.local/state/dev-machines/dms-defaults-${duxTheme}-${mode}"
     [ -e "$marker" ] && exit 0
     # Wait for Dux Shell to start answering
     for _ in $(seq 1 60); do
-      dms ipc call settings set currentThemeName blue >/dev/null 2>&1 && break
+      dms ipc call settings set currentThemeName ${duxTheme} >/dev/null 2>&1 && break
       sleep 1
     done
+    dms ipc call theme ${mode} >/dev/null &&
     dms ipc call wallpaper set /run/current-system/sw/share/backgrounds/dev-machines/wallpaper.jpg >/dev/null &&
       mkdir -p "$(dirname "$marker")" && touch "$marker"
   '';
 in
-{
+lib.mkIf config.devMachines.desktops.niri {
   programs.niri.enable = true;
   environment.sessionVariables = {
     TERMINAL = "ptyxis-term";

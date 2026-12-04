@@ -2,12 +2,13 @@
 # gsettings on Ubuntu. Applied on every `nixos-rebuild switch`, so a setting
 # changed in a settings window reverts at the next rebuild unless it's
 # changed here too.
-{ lib, ... }:
+{ lib, osConfig, ... }:
 let
   inherit (lib.hm.gvariant) mkUint32;
+  theme = osConfig.devMachines.theme;
   wallpaper = "file:///run/current-system/sw/share/backgrounds/dev-machines/wallpaper.jpg";
 in
-{
+lib.mkIf osConfig.devMachines.desktops.gnome {
   dconf.settings = {
     "org/gnome/shell" = {
       disable-user-extensions = false;
@@ -74,12 +75,12 @@ in
       intellihide-mode = "ALL_WINDOWS";
     };
 
-    # Dark style with a blue accent and the mountain photo wallpaper on the
-    # desktop and lock screen, as on Ubuntu. niri's Dux Shell uses the same
-    # wallpaper with its blue theme (nix/modules/niri.nix).
+    # Style and accent color from devMachines.theme, and the mountain photo
+    # wallpaper on the desktop and lock screen, as on Ubuntu. niri's Dux
+    # Shell uses the same theme and wallpaper (nix/modules/niri.nix).
     "org/gnome/desktop/interface" = {
-      color-scheme = "prefer-dark";
-      accent-color = "blue";
+      color-scheme = if theme.dark then "prefer-dark" else "default";
+      accent-color = theme.accent;
     };
     "org/gnome/desktop/background" = {
       picture-uri = wallpaper;

@@ -3,20 +3,12 @@
 # the SATA disk.
 { lib, ... }:
 {
-  imports = [
-    ./hardware-configuration.nix
-    ../../modules/base.nix
-    ../../modules/dev.nix
-    ../../modules/desktop.nix
-    ../../modules/niri.nix
-    ../../modules/nvidia.nix
-    ../../home
-  ];
+  imports = [ ./hardware-configuration.nix ../shpeedle.nix ];
 
-  networking.hostName = "shpeedle-AMD";
-
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
+  devMachines = {
+    hostName = "shpeedle-AMD";
+    gpu.nvidia.enable = true; # the monitor is on the NVIDIA card, so no PRIME
+  };
 
   # `nixos-rebuild build-vm` boots this same config in QEMU. The VM has no
   # NVIDIA card, so use the generic display driver and give it some room.

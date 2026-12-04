@@ -32,7 +32,7 @@ layout {
     default-column-width { proportion 0.5; }
     focus-ring {
         width 3
-        active-color "#42a5f5" // Dux Shell's blue theme
+        active-color "@accent@" // the accent color (filled in by nix/home/niri.nix)
         inactive-color "#505050"
     }
     border {

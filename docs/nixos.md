@@ -8,9 +8,20 @@ The same machine setup as the Ubuntu scripts, written as a NixOS config:
 | `install.sh`, `dm update` | `nixos-rebuild switch --flake ~/repos/shpeedle/dev-machines#desktop --sudo` (`#laptop` on the laptop) |
 | `dm upgrade` | `nix flake update`, then the switch command (commit `flake.lock`) |
 | apt / mise / vendor repos | `nix/modules/*.nix` (`environment.systemPackages`) |
-| Flatpaks | nixpkgs apps in `nix/modules/desktop.nix`; Flatpak still enabled |
+| Flatpaks | nixpkgs apps in `nix/modules/apps.nix`; Flatpak still enabled |
 | gsettings in `modules/desktop.sh` | `nix/home/gnome.nix` (home-manager `dconf.settings`) |
-| dotfile symlinks | `nix/home/shpeedle.nix` |
+| dotfile symlinks | `nix/home/user.nix` |
+
+## Layout
+
+`nix/modules` is one NixOS module with a few settings (`devMachines.*`,
+listed in `nix/modules/default.nix`): user, computer name, GPU, desktops
+(GNOME, niri), app groups (dev, cloud, gaming, chat, media, browsers) and
+theme (accent color, dark or light). `nix/hosts/shpeedle.nix` holds your own
+choices; `nix/hosts/desktop` and `nix/hosts/laptop` add each machine's
+hardware. Other people's machines use the same module through the
+installer USB ([nix/installer/README.md](../nix/installer/README.md)), each
+with its own settings in `/etc/nixos/settings.json`.
 | a bad update | pick the previous generation in the boot menu |
 
 ## Test it in a VM (on Ubuntu, with Nix installed)
@@ -38,9 +49,9 @@ its shortcuts then go to the VM until you press Ctrl+Alt+G again.
 
 ## Install on a laptop (test drive)
 
-`nix/hosts/laptop` is the same setup minus the desktop's NVIDIA driver
-(Intel or AMD graphics need nothing extra), plus firmware updates. This
-**erases the laptop's disk**.
+`nix/hosts/laptop` is the same setup with the laptop's GPUs and firmware
+updates. This **erases the laptop's disk**. (The installer USB in
+`nix/installer` does all of this by itself; these are the manual steps.)
 
 1. **Make the installer USB** (on Ubuntu):
    ```bash
@@ -80,8 +91,8 @@ The laptop host is set up for Intel graphics plus an NVIDIA RTX 4050 (PRIME
 offload: Intel runs the desktop, NVIDIA wakes for games or `nvidia-offload
 app`). Check the bus IDs in `nix/hosts/laptop/default.nix` match `lspci`
 (`nix-shell -p pciutils --run "lspci | grep -iE 'vga|3d'"`): `00:02.0` is
-`PCI:0:2:0`, `01:00.0` is `PCI:1:0:0`. Remove the PRIME block and the
-nvidia.nix import for a laptop with no NVIDIA card.
+`PCI:0:2:0`, `01:00.0` is `PCI:1:0:0`. For a laptop with no NVIDIA card,
+remove the `gpu.nvidia` lines.
 
 ## Differences from Ubuntu
 

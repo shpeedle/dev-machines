@@ -1,0 +1,15 @@
+{
+  "disk": "/dev/vda",
+  "encrypt": false,
+  "diskPassphrase": "",
+  "password": "test",
+  "settings": {
+    "user": { "name": "tester", "fullName": "Test User" },
+    "hostName": "tester-vm",
+    "timeZone": "America/Denver",
+    "keyboardLayout": "us",
+    "desktops": { "gnome": true, "niri": true },
+    "apps": { "dev": false, "cloud": false, "gaming": false, "chat": false, "media": false, "browsers": ["firefox"] },
+    "theme": { "accent": "teal", "dark": true }
+  }
+}

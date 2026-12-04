@@ -1,0 +1,69 @@
+# dev-machines installer (prototype)
+
+A USB installer that sets up a computer with this repo's NixOS desktop:
+GNOME with PaperWM, niri with Dux Shell, and the app groups you pick. It
+detects the hardware, asks a few questions and installs; no NixOS
+knowledge needed.
+
+Prototype: it lives here while it's being tested, and moves to its own
+repo for the first release.
+
+## Make the USB stick
+
+```bash
+nix build .#iso
+ls result/iso/   # dev-machines-installer-26.11.iso, about 1.5 GB
+```
+
+Write it with balenaEtcher or GNOME Disks (Restore Disk Image). Boot the
+computer from it with Secure Boot off.
+
+## What the wizard does
+
+| Step | |
+|---|---|
+| Checks | UEFI boot, internet (offers Wi-Fi setup, `nmtui`), switches to performance power mode, warns when a laptop is on battery |
+| Detects | laptop or desktop; graphics: Intel, AMD, NVIDIA (open driver, GTX 16xx / RTX 20xx and newer), and PRIME offload with bus IDs on laptops with two GPUs |
+| Asks | name, username, password, computer name, time zone, keyboard; desktops (GNOME, niri); accent color, dark or light; app groups (development, cloud, gaming, chat, media) and browsers; disk, and whether to encrypt it |
+| Installs | erases the disk (1 GiB EFI partition + ext4, optionally LUKS-encrypted), writes `/etc/nixos`, checks the config, `nixos-install`, sets the password |
+
+Each installed machine gets its own small config in `/etc/nixos`:
+
+| File | |
+|---|---|
+| `flake.nix` | follows this repo (`DM_FLAKE`, default `github:shpeedle/dev-machines/iso`) |
+| `settings.json` | the wizard's answers: the `devMachines` settings (nix/modules/default.nix) |
+| `configuration.nix` | the user's own NixOS additions |
+| `hardware-configuration.nix` | disks and drivers, from `nixos-generate-config` |
+
+Afterwards: change `settings.json` and `sudo nixos-rebuild switch`; get
+updates with `sudo nix flake update --flake /etc/nixos`, then switch.
+
+## Answers file (no questions)
+
+`sudo dm-install --answers FILE` takes everything from a JSON file instead
+of asking: [answers-example.json](answers-example.json). `settings` is the
+same as `settings.json`; hardware (laptop, GPU) is detected unless the file
+sets `laptop` or `gpu`. The file holds passwords in plain text: use it for
+tests and your own machines only.
+
+## Test it in a VM
+
+```bash
+nix/installer/test-vm.sh iso        # test installer, no window (DM_TEST_WINDOW=1 for one)
+nix/installer/test-vm.sh serve      # other terminal: lets the VM install this working tree
+ssh -p 2223 nixos@localhost         # password: test
+  sudo DM_FLAKE=http://10.0.2.2:8123/dev-machines.tar.gz dm-install --answers answers.json
+nix/installer/test-vm.sh disk       # boot the installed system
+nix/installer/test-vm.sh shot a.png # screenshot of the VM
+```
+
+The test image (`installer-test`) adds SSH with a known password: never put
+it on a USB stick.
+
+## Not done yet
+
+- Installing next to Windows (it erases the whole disk)
+- NVIDIA cards older than GTX 16xx / RTX 20xx (they get the nouveau driver)
+- Automated tests in GitHub Actions, and release builds
+- `dm configure` to rerun the questions on an installed machine

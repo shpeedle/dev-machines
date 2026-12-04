@@ -1,58 +1,24 @@
-# GNOME desktop, extensions and apps.
-# (Ubuntu equivalent: modules/desktop.sh, packages/apt-desktop.txt,
-# packages/flatpak.txt, packages/gnome-extensions.txt)
-#
-# Extension settings (PaperWM half-width windows, Clipboard Indicator and
-# Caffeine shortcuts, ...) are in nix/home/gnome.nix.
-{ pkgs, ... }:
+# What both desktops share: the login screen, Flatpak, clipboard tools and
+# the wallpaper. GNOME itself: gnome.nix; niri: niri.nix.
+# (Ubuntu equivalent: modules/desktop.sh)
+{ config, lib, pkgs, ... }:
 let
-  paperwm = pkgs.callPackage ../pkgs/paperwm.nix { };
+  cfg = config.devMachines.desktops;
 in
-{
+lib.mkIf (cfg.gnome || cfg.niri) {
+  # GNOME's login screen also offers niri (gear icon) when both are on.
   services.displayManager.gdm.enable = true;
-  services.desktopManager.gnome.enable = true;
+  # A new user's first login goes to GNOME (niri otherwise wins by default);
+  # the login screen remembers whatever is picked after that.
+  services.displayManager.defaultSession = if cfg.gnome then "gnome" else "niri";
 
-  # Apps from nixpkgs instead of Flatpak. Flatpak stays available for anything
-  # nixpkgs lacks: `flatpak install flathub <id>`.
+  # Apps come from nixpkgs; Flatpak stays available for anything nixpkgs
+  # lacks: `flatpak install flathub <id>`.
   services.flatpak.enable = true;
 
-  programs.firefox.enable = true;
-  programs.steam.enable = true; # also sets up 32-bit graphics and controller udev rules
-  programs.gamemode.enable = true;
-
   environment.systemPackages = with pkgs; [
-    # Browsers
-    google-chrome chromium brave
-
-    # Chat and mail
-    slack discord thunderbird
-
-    # Dev
-    vscode dbeaver-bin podman-desktop
-
-    # Desktop utilities
-    gnome-tweaks gnome-extension-manager
-    gradia # screenshots + annotation (Super+Shift+S in GNOME); replaces Flameshot, which fails on Wayland
-    vlc obs-studio
     wl-clipboard xclip
-
-    # Gaming: Lutris runs Battle.net/WoW (manages Wine for you)
-    lutris
-
-    # GNOME Shell extensions. Enabled and configured in nix/home/gnome.nix.
-    paperwm
-    gnomeExtensions.clipboard-indicator
-    gnomeExtensions.vitals
-    gnomeExtensions.caffeine
-    gnomeExtensions.just-perfection
-    gnomeExtensions.blur-my-shell
-    gnomeExtensions.executor
-    gnomeExtensions.appindicator # tray icons (Ubuntu ships its own copy)
-    gnomeExtensions.dash-to-dock # stands in for the Ubuntu Dock
-    # another-window-session-manager: no GNOME 51 version yet
-
-    # Wallpaper for GNOME and niri (nix/home/gnome.nix, nix/modules/niri.nix):
-    # the Ubuntu mountain photo (nix/pkgs/wallpaper.nix)
+    # The mountain photo used as the wallpaper in GNOME and niri (nix/pkgs/wallpaper.nix)
     (callPackage ../pkgs/wallpaper.nix { })
   ];
 
