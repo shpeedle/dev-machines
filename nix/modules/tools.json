@@ -24,7 +24,7 @@
     { "key": "lutris", "group": "Gaming", "name": "Lutris", "description": "Battle.net and other Windows game launchers", "packages": ["lutris"] }
   ],
   "presets": [
-    { "name": "Web", "tools": ["node", "python", "podman", "gh", "claude-code"] },
+    { "name": "Web", "tools": ["node", "python", "podman", "gh"] },
     { "name": "Python", "tools": ["python", "build"] },
     { "name": "Systems", "tools": ["go", "rust", "build"] },
     { "name": "Containers", "tools": ["podman", "qemu"] },
