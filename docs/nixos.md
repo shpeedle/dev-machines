@@ -17,7 +17,9 @@ The same machine setup as the Ubuntu scripts, written as a NixOS config:
 `nix/modules` is one NixOS module with a few settings (`devMachines.*`,
 listed in `nix/modules/default.nix`): user, computer name, GPU, desktops
 (GNOME, niri), tools picked one by one (`tools`, catalog in
-`nix/modules/tools.json`), app groups (chat, media, browsers; dev, cloud and
+`nix/modules/tools.json`), project dev shells and editor (`projectShells`,
+`editor`: installed machines keep languages per project, see
+[nix/installer/README.md](../nix/installer/README.md)), app groups (chat, media, browsers; dev, cloud and
 gaming are shorthands for sets of tools) and theme (accent color, dark or
 light). `nix/hosts/shpeedle.nix` holds your own
 choices; `nix/hosts/desktop` and `nix/hosts/laptop` add each machine's

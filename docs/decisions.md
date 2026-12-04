@@ -37,6 +37,17 @@ change how one is installed.
 - **amd64 and arm64.** Arch-specific downloads use `dpkg --print-architecture`
   or `uname -m`, so ARM VMs (e.g. on Apple Silicon hosts) work too.
 
+- **NixOS installs: languages per project, not system-wide.** Machines set
+  up with the installer get only core utilities globally (git, neovim,
+  direnv, terminal, plus picked CLIs like gh and Claude Code). Compilers,
+  runtimes and cloud CLIs go in each project's `flake.nix` (`dm-devshell`,
+  `templates/`), loaded by direnv on `cd`; `, cmd` runs anything once. This
+  is the Nix way: projects pin their own versions and the system stays
+  small. shpeedle's own two machines keep their global toolchains
+  (`projectShells = false`) until moved over on purpose. A "install tools
+  after the first start" option was tried and dropped: it saved little,
+  since the desktop, not the toolchains, is most of the download.
+
 ## Security
 
 - **Trust root: the GitHub repo.** `bootstrap.sh` and `dm update` run `main`

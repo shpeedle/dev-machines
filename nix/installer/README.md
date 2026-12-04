@@ -45,7 +45,7 @@ pick **Text installer** in the USB's boot menu, or press Ctrl+Alt+F2 and run
 |---|---|
 | Checks | UEFI boot, internet (offers Wi-Fi setup, `nmtui`), switches to performance power mode, warns when a laptop is on battery |
 | Detects | laptop or desktop; graphics: Intel, AMD, NVIDIA (open driver, GTX 16xx / RTX 20xx and newer), and PRIME offload with bus IDs on laptops with two GPUs |
-| Asks | name, username, password, computer name, time zone, keyboard; desktops (GNOME, niri); accent color, dark or light; tools one by one (languages, containers and VMs, AI coding, cloud CLIs, gaming), with quick picks like Web or Systems; only picked tools download; apps from Flathub to install after the first start; disk, and whether to encrypt it |
+| Asks | name, username, password, computer name, time zone, keyboard; desktops (GNOME, niri); accent color, dark or light; tools for the whole computer one by one (GitHub and GitLab CLIs, Claude Code, containers and VMs, gaming); only picked tools download; apps from Flathub to install after the first start; disk, and whether to encrypt it |
 | Installs | erases the disk (1 GiB EFI partition + ext4, optionally LUKS-encrypted), writes `/etc/nixos`, checks the config, `nixos-install`, sets the password |
 
 Each installed machine gets its own small config in `/etc/nixos`:
@@ -66,9 +66,32 @@ Afterwards:
   the rebuild fails). Or edit `settings.json` and `sudo nixos-rebuild switch`.
 - **Adding a tool** only downloads that tool. The catalog is
   `nix/modules/tools.json`; add an entry there to offer a new one
-  everywhere (installer, text wizard, Dev Machines app). For pinned
-  versions per project, use a dev shell (`nix develop`) instead.
+  everywhere (installer, text wizard, Dev Machines app).
 - **Updates:** `sudo nix flake update --flake /etc/nixos`, then switch.
+
+## Languages and runtimes: per project
+
+The computer itself only gets core utilities (git, neovim as `$EDITOR`,
+direnv, the terminal and the CLI tools above). Compilers, runtimes and
+project CLIs (Python, Node.js, Go, Rust, gcc, Java, AWS CLI, OpenTofu,
+kubectl) live in each project's `flake.nix`, so every project gets the
+versions it needs and nothing piles up system-wide:
+
+```sh
+cd ~/code/my-app
+dm-devshell python     # or node, go, rust, c, java, cloud
+```
+
+This writes `flake.nix` and `.envrc` (`use flake`); direnv then loads the
+tools whenever you `cd` into the folder, and drops them when you leave.
+Edit the `packages` list in `flake.nix` to add more (commit `flake.lock`
+so everyone on the project gets the same versions). Elsewhere:
+`nix flake init -t github:shpeedle/dev-machines#python`.
+
+For a one-off command, `, cmd` (comma) runs it without installing
+anything, e.g. `, cowsay hi`; typing a missing command says which package
+has it. With `devMachines.projectShells = false` (shpeedle's own machines)
+none of this is set up and `apps.dev` installs toolchains globally.
 
 ## Answers file (no questions)
 

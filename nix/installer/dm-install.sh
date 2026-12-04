@@ -280,8 +280,10 @@ if ask; then
   style=$(gum choose --header "Style" Dark Light)
 
   title "Tools"
-  note "Only what you pick downloads. Add more any time in the Dev Machines app."
-  mapfile -t tool_names < <(jq -r '.tools[].name' "$TOOLS")
+  note "Languages and runtimes (Python, Node.js, Go, Rust, ...) go in each project's"
+  note "flake.nix instead: run 'dm-devshell python' in a project folder. Here: tools"
+  note "for the whole computer; change them later in the Dev Machines app."
+  mapfile -t tool_names < <(jq -r '.tools[] | select(.hidden != true) | .name' "$TOOLS")
   picked_tools=$(choose_many --height 20 --header "Tools (x to tick or untick, Enter to continue)" \
     --selected "$(jq -r '.default as $d | [.tools[] | select(.key | IN($d[])) | .name] | join(",")' "$TOOLS")" \
     "${tool_names[@]}" || true)

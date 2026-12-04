@@ -6,6 +6,10 @@
   devMachines = {
     user = { name = "shpeedle"; fullName = "shpeedle"; };
     timeZone = "America/Denver";
+    # This repo's own machines keep their global toolchains (apps.dev) and
+    # skip the installer's project-shell setup and editor
+    projectShells = false;
+    editor = "none";
     apps = {
       dev = true;
       devGui = true;

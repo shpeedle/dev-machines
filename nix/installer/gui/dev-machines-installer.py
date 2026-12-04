@@ -79,7 +79,7 @@ CSS = """
 .hero-title { font-size: 2.2em; font-weight: 800; }
 .log { font-family: monospace; font-size: 0.85em; }
 .step-label { font-size: 0.9em; }
-.small-pill { padding: 4px 14px; min-height: 0; }
+.monospace-title .title { font-family: monospace; }
 """ + "".join(f".swatch-{n} {{ background: {c}; }}\n" for n, c in ACCENTS)
 
 
@@ -458,42 +458,32 @@ class Tools(Page):
     title = "Tools"
 
     def build(self):
-        quick = group("Pick what you need", "Only what you pick downloads. Add more any time in the "
-                                            "Dev Machines app: it only fetches the new tool.")
-        wrap = Adw.WrapBox(child_spacing=8, line_spacing=8, margin_top=4)
-        for preset in CATALOG["presets"]:
-            b = Gtk.Button(label=f"+ {preset['name']}", css_classes=["pill", "small-pill"],
-                           tooltip_text=", ".join(self.name_of(k) for k in preset["tools"]))
-            b.connect("clicked", lambda _b, p=preset: self.add(p["tools"]))
-            wrap.append(b)
-        clear = Gtk.Button(label="Clear", css_classes=["pill", "small-pill", "flat"])
-        clear.connect("clicked", lambda *_: self.clear())
-        wrap.append(clear)
-        quick.add(wrap)
+        info = group("Languages and runtimes go in each project",
+                     "Python, Node.js, Go, Rust, compilers and cloud CLIs aren't installed system-wide. Each "
+                     "project lists its own in a flake.nix, and they load when you cd into it, at the "
+                     "versions that project needs. In a project folder, run:")
+        for cmd, what in (("dm-devshell python", "Start a project's tools (python, node, go, rust, c, java, cloud)"),
+                          (", go version", "Run any command once, without installing it")):
+            row = Adw.ActionRow(title=cmd, subtitle=what, css_classes=["monospace-title"])
+            info.add(row)
 
-        groups = [quick]
+        groups = [info]
         self.rows = {}
         for tool in CATALOG["tools"]:
-            if not groups[-1].get_title() == tool["group"]:
+            if tool.get("hidden"):
+                continue
+            if groups[-1].get_title() != tool["group"]:
                 groups.append(group(tool["group"]))
             row = Adw.SwitchRow(title=tool["name"], subtitle=GLib.markup_escape_text(tool["description"]),
                                 active=tool["key"] in CATALOG["default"])
             self.rows[tool["key"]] = row
             groups[-1].add(row)
+        groups[1].set_description("For the whole computer. Change them later in the Dev Machines app.")
         return page_of(*groups)
 
     @staticmethod
     def name_of(key):
         return next((t["name"] for t in CATALOG["tools"] if t["key"] == key), key)
-
-    def add(self, keys):
-        for k in keys:
-            if k in self.rows:
-                self.rows[k].set_active(True)
-
-    def clear(self):
-        for r in self.rows.values():
-            r.set_active(False)
 
     def values(self):
         return [k for k, r in self.rows.items() if r.get_active()]

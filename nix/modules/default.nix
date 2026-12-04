@@ -17,6 +17,7 @@ in
   imports = [
     ./base.nix
     ./apps.nix
+    ./on-demand.nix
     ./desktop.nix
     ./gnome.nix
     ./niri.nix
@@ -68,6 +69,19 @@ in
     desktops = {
       gnome = bool true "GNOME with PaperWM (scrolling windows) and extensions.";
       niri = bool true "niri (scrolling tiling) with Dux Shell, as a second login session.";
+    };
+
+    projectShells = bool true ''
+      Project dev shells, the Nix way to get compilers and runtimes: direnv
+      loads a project's flake.nix on `cd` (start one with `dm-devshell
+      python`), `, cmd` runs any command without installing it, and a
+      missing command says which package has it. See nix/modules/on-demand.nix.
+    '';
+
+    editor = mkOption {
+      type = types.enum [ "neovim" "none" ];
+      default = "neovim";
+      description = "Terminal editor installed and set as $EDITOR (none: leave NixOS's nano).";
     };
 
     tools = mkOption {

@@ -23,8 +23,7 @@
       "org.videolan.VLC"
     ],
     "tools": [
-      "python",
-      "go"
+      "gh"
     ]
   }
 }

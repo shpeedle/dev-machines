@@ -12,6 +12,10 @@ log=/var/log/dm-apply.log
 jq -e 'type == "object" and (.user.name | type == "string") and (.hostName | type == "string")' "$new" >/dev/null ||
   { echo "dm-apply: $new isn't a settings file" >&2; exit 1; }
 
+# One change at a time
+exec 9>/run/dm-apply.lock
+flock 9
+
 cp "$dir/settings.json" "$dir/settings.json.previous"
 jq . "$new" >"$dir/settings.json"
 

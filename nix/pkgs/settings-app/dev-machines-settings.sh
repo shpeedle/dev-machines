@@ -22,10 +22,11 @@ have=$(jq -c --slurpfile c "$catalog" \
 rows=()
 while IFS=$'\t' read -r key label; do
   rows+=("$(jq -e --arg k "$key" 'index($k) != null' <<<"$have" >/dev/null && echo TRUE || echo FALSE)" "$key" "$label")
-done < <(jq -r '.tools[] | [.key, "\(.group): \(.name) (\(.description))"] | @tsv' "$catalog")
+done < <(jq -r --argjson have "$have" \
+  '.tools[] | select(.hidden != true or (.key | IN($have[]))) | [.key, "\(.group): \(.name) (\(.description))"] | @tsv' "$catalog")
 
 picked=$(zenity --list --checklist --title "$title" --width 640 --height 620 \
-  --text "What this computer has. Only new picks download. For other apps (Slack, Spotify, VS Code, ...) use GNOME Software." \
+  --text "What this computer has. Only new picks download. Languages and runtimes go in each project (dm-devshell python). Other apps: GNOME Software." \
   --column "" --column key --column "" --hide-column 2 --print-column 2 --separator " " \
   "$(is '.desktops.gnome != false')" gnome "Desktop: GNOME with PaperWM" \
   "$(is '.desktops.niri != false')" niri "Desktop: niri with Dux Shell" \

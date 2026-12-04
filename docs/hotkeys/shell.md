@@ -52,3 +52,16 @@ Config: dotfiles/zshrc.sh. Line editing is emacs-style.
 | Git in the terminal | `lg` | lazygit; see [git.md](git.md) |
 
 Plain `ls` is real ls (eza's options differ).
+
+## Project tools (NixOS installs)
+
+On machines set up with the installer, languages and runtimes live in each
+project, not on the system (see
+[nix/installer/README.md](../../nix/installer/README.md)).
+
+| Task | Command |
+|---|---|
+| Give a project its tools (loaded on `cd`) | `dm-devshell python` (node, go, rust, c, java, cloud) |
+| Run a command once without installing it | `, <cmd>` e.g. `, cowsay hi` |
+| Which package has a command | type it: a missing command says |
+| Allow a project's `.envrc` after editing it | `direnv allow` |

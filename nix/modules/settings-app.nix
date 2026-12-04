@@ -5,7 +5,7 @@
 let
   dm-apply = pkgs.writeShellApplication {
     name = "dm-apply";
-    runtimeInputs = with pkgs; [ jq git ];
+    runtimeInputs = with pkgs; [ jq git util-linux ];
     text = builtins.readFile ../pkgs/settings-app/dm-apply.sh;
   };
   settings-app = pkgs.writeShellApplication {

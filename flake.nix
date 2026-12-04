@@ -13,9 +13,15 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Prebuilt index of which package has which command: "command not
+    # found" suggestions and `, cmd` (comma) without installing
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, home-manager, ... }:
+  outputs = { self, nixpkgs, home-manager, nix-index-database, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -24,7 +30,14 @@
       # /etc/nixos/flake.nix calls this with the machine's configuration.nix.
       mkSystem = { modules }: nixpkgs.lib.nixosSystem {
         inherit system;
-        modules = [ home-manager.nixosModules.home-manager self.nixosModules.default ] ++ modules;
+        modules = [
+          home-manager.nixosModules.home-manager
+          nix-index-database.nixosModules.nix-index
+          # The small index (commands only, ~2 MB) built for stable NixOS,
+          # instead of the default 113 MB one
+          { programs.nix-index.package = nix-index-database.packages.${system}.nix-index-with-stable-small-db; }
+          self.nixosModules.default
+        ] ++ modules;
       };
 
       installer = extraModules: nixpkgs.lib.nixosSystem {
@@ -35,6 +48,13 @@
     in
     {
       nixosModules.default = ./nix/modules;
+
+      # Project dev shells: `dm-devshell python` on a dev-machines computer,
+      # or nix flake init -t github:shpeedle/dev-machines#python
+      templates = nixpkgs.lib.genAttrs (builtins.attrNames (builtins.readDir ./templates)) (name: {
+        path = ./templates/${name};
+        description = "${name} dev shell (direnv: use flake)";
+      });
       lib = { inherit mkSystem; };
 
       nixosConfigurations = {
