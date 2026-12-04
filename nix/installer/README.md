@@ -95,6 +95,21 @@ In the test image the graphical installer installs the served working tree
 The test image (`installer-test`) adds SSH with a known password: never put
 it on a USB stick.
 
+## Credits
+
+Built on [NixOS](https://nixos.org) and
+[home-manager](https://github.com/nix-community/home-manager), with
+[GNOME](https://www.gnome.org), [PaperWM](https://github.com/paperwm/PaperWM),
+[niri](https://github.com/YaLTeR/niri) and
+[Dux Shell](https://duxlabs.dev) by Dux Labs (MIT license; formerly
+DankMaterialShell), which draws niri's bar, launcher, notifications and lock
+screen. The wallpaper is NixOS's "nineish dark gray" from
+[nixos-artwork](https://github.com/NixOS/nixos-artwork).
+
+Dux Shell is set up rather than re-branded: its first-run wizard and
+"what's new" popup are skipped (the installer already sets it up) and its
+launcher button shows the NixOS logo. Its own settings pages keep its name.
+
 ## Not done yet
 
 - Installing next to Windows (it erases the whole disk)

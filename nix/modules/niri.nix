@@ -17,20 +17,23 @@ let
     exec ${pkgs.ptyxis}/bin/ptyxis -x "$(printf '%q ' "$@")"
   '';
 
-  # niri login: give Dux Shell the configured theme and the wallpaper GNOME
-  # uses. Runs once per user and theme (marker file), so a theme or
-  # wallpaper picked later in Dux Shell's settings is kept until
-  # devMachines.theme changes.
+  # niri login: give Dux Shell the configured theme, the wallpaper GNOME
+  # uses and the NixOS logo on its launcher button. Runs once per user and
+  # theme (marker file), so a theme or wallpaper picked later in Dux Shell's
+  # settings is kept until devMachines.theme changes.
   dms-defaults = pkgs.writeShellScriptBin "dms-defaults" ''
-    marker="$HOME/.local/state/dev-machines/dms-defaults-${duxTheme}-${mode}"
+    marker="$HOME/.local/state/dev-machines/dms-defaults-${duxTheme}-${mode}-wp2"
     [ -e "$marker" ] && exit 0
     # Wait for Dux Shell to start answering
     for _ in $(seq 1 60); do
       dms ipc call settings set currentThemeName ${duxTheme} >/dev/null 2>&1 && break
       sleep 1
     done
+    # The bar's launcher button: the NixOS logo (optional, so a renamed
+    # setting can't stop the rest)
+    dms ipc call settings set launcherLogoMode os >/dev/null 2>&1 || true
     dms ipc call theme ${mode} >/dev/null &&
-    dms ipc call wallpaper set /run/current-system/sw/share/backgrounds/dev-machines/wallpaper.jpg >/dev/null &&
+    dms ipc call wallpaper set /run/current-system/sw/share/backgrounds/dev-machines/wallpaper.png >/dev/null &&
       mkdir -p "$(dirname "$marker")" && touch "$marker"
   '';
 in

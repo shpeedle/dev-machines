@@ -6,7 +6,7 @@
 let
   inherit (lib.hm.gvariant) mkUint32;
   theme = osConfig.devMachines.theme;
-  wallpaper = "file:///run/current-system/sw/share/backgrounds/dev-machines/wallpaper.jpg";
+  wallpaper = "file:///run/current-system/sw/share/backgrounds/dev-machines/wallpaper.png";
 in
 lib.mkIf osConfig.devMachines.desktops.gnome {
   dconf.settings = {

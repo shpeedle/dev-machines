@@ -42,7 +42,7 @@ lib.mkIf (cfg.gnome || cfg.niri) {
 
   environment.systemPackages = with pkgs; [
     wl-clipboard xclip
-    # The mountain photo used as the wallpaper in GNOME and niri (nix/pkgs/wallpaper.nix)
+    # The wallpaper in GNOME and niri: NixOS dark gray (nix/pkgs/wallpaper.nix)
     (callPackage ../pkgs/wallpaper.nix { })
   ];
 
