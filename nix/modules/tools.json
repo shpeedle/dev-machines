@@ -1,0 +1,41 @@
+{
+  "_comment": "Tools a machine can pick one by one (devMachines.tools). Read by nix/modules/apps.nix, the installers and the Dev Machines app. packages: nixpkgs attribute names; podman and steam also get system setup in apps.nix. legacy: what the older apps.dev/cloud/gaming switches turn on.",
+  "tools": [
+    { "key": "python", "group": "Languages", "name": "Python", "description": "python3, pipx and uv", "packages": ["python3", "pipx", "uv"] },
+    { "key": "node", "group": "Languages", "name": "Node.js", "description": "Current LTS, with npm", "packages": ["nodejs"] },
+    { "key": "go", "group": "Languages", "name": "Go", "description": "The Go toolchain", "packages": ["go"] },
+    { "key": "rust", "group": "Languages", "name": "Rust", "description": "rustup: run `rustup default stable` once", "packages": ["rustup"] },
+    { "key": "java", "group": "Languages", "name": "Java", "description": "OpenJDK and Maven", "packages": ["jdk", "maven"] },
+    { "key": "build", "group": "Languages", "name": "C and C++ build tools", "description": "gcc, make, CMake, pkg-config, OpenSSL", "packages": ["gcc", "gnumake", "cmake", "pkg-config", "openssl"] },
+
+    { "key": "podman", "group": "Containers and VMs", "name": "Podman", "description": "Docker-compatible containers, with podman-compose", "packages": ["podman-compose"] },
+    { "key": "qemu", "group": "Containers and VMs", "name": "QEMU", "description": "Virtual machines, with UEFI firmware", "packages": ["qemu", "OVMF"] },
+
+    { "key": "claude-code", "group": "AI coding", "name": "Claude Code", "description": "Anthropic's coding agent, in the terminal", "packages": ["claude-code"] },
+    { "key": "herdr", "group": "AI coding", "name": "herdr", "description": "Terminal workspaces for coding agents", "packages": ["herdr"] },
+
+    { "key": "gh", "group": "Cloud", "name": "GitHub CLI", "description": "gh", "packages": ["gh"] },
+    { "key": "glab", "group": "Cloud", "name": "GitLab CLI", "description": "glab", "packages": ["glab"] },
+    { "key": "aws", "group": "Cloud", "name": "AWS CLI", "description": "aws", "packages": ["awscli2"] },
+    { "key": "opentofu", "group": "Cloud", "name": "OpenTofu", "description": "Open-source Terraform", "packages": ["opentofu"] },
+    { "key": "kubectl", "group": "Cloud", "name": "kubectl", "description": "Kubernetes command line", "packages": ["kubectl"] },
+
+    { "key": "steam", "group": "Gaming", "name": "Steam", "description": "With GameMode and controller support", "packages": [] },
+    { "key": "lutris", "group": "Gaming", "name": "Lutris", "description": "Battle.net and other Windows game launchers", "packages": ["lutris"] }
+  ],
+  "presets": [
+    { "name": "Web", "tools": ["node", "python", "podman", "gh", "claude-code"] },
+    { "name": "Python", "tools": ["python", "build"] },
+    { "name": "Systems", "tools": ["go", "rust", "build"] },
+    { "name": "Containers", "tools": ["podman", "qemu"] },
+    { "name": "Cloud", "tools": ["aws", "opentofu", "kubectl", "gh"] },
+    { "name": "Gaming", "tools": ["steam", "lutris"] }
+  ],
+  "default": ["python", "node", "gh", "claude-code"],
+  "desktopOnly": ["steam", "lutris"],
+  "legacy": {
+    "dev": ["python", "node", "go", "rust", "build", "podman", "qemu", "claude-code", "herdr"],
+    "cloud": ["aws", "opentofu", "kubectl", "gh", "glab"],
+    "gaming": ["steam", "lutris"]
+  }
+}

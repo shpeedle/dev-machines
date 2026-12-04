@@ -15,17 +15,16 @@
       "gnome": true,
       "niri": true
     },
-    "apps": {
-      "dev": false,
-      "cloud": false,
-      "gaming": false
-    },
     "theme": {
       "accent": "teal",
       "dark": true
     },
     "flatpaks": [
       "org.videolan.VLC"
+    ],
+    "tools": [
+      "python",
+      "go"
     ]
   }
 }

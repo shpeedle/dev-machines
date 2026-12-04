@@ -1,7 +1,7 @@
 # dev-machines installer (prototype)
 
 A USB installer that sets up a computer with this repo's NixOS desktop:
-GNOME with PaperWM, niri with Dux Shell, and the app groups you pick. It
+GNOME with PaperWM, niri with Dux Shell, and the tools you pick. It
 detects the hardware, asks a few questions and installs; no NixOS
 knowledge needed.
 
@@ -45,7 +45,7 @@ pick **Text installer** in the USB's boot menu, or press Ctrl+Alt+F2 and run
 |---|---|
 | Checks | UEFI boot, internet (offers Wi-Fi setup, `nmtui`), switches to performance power mode, warns when a laptop is on battery |
 | Detects | laptop or desktop; graphics: Intel, AMD, NVIDIA (open driver, GTX 16xx / RTX 20xx and newer), and PRIME offload with bus IDs on laptops with two GPUs |
-| Asks | name, username, password, computer name, time zone, keyboard; desktops (GNOME, niri); accent color, dark or light; tool groups (development command-line tools, cloud, gaming); apps from Flathub to install after the first start; disk, and whether to encrypt it |
+| Asks | name, username, password, computer name, time zone, keyboard; desktops (GNOME, niri); accent color, dark or light; tools one by one (languages, containers and VMs, AI coding, cloud CLIs, gaming), with quick picks like Web or Systems; only picked tools download; apps from Flathub to install after the first start; disk, and whether to encrypt it |
 | Installs | erases the disk (1 GiB EFI partition + ext4, optionally LUKS-encrypted), writes `/etc/nixos`, checks the config, `nixos-install`, sets the password |
 
 Each installed machine gets its own small config in `/etc/nixos`:
@@ -61,9 +61,13 @@ Afterwards:
 
 - **Apps:** GNOME Software (Flathub is added automatically), one click
   each, no rebuild. Firefox is always installed.
-- **Desktops, tool groups, theme:** the **Dev Machines** app (checkboxes;
+- **Desktops, tools, theme:** the **Dev Machines** app (checkboxes;
   it edits `settings.json` and rebuilds, and puts the old settings back if
   the rebuild fails). Or edit `settings.json` and `sudo nixos-rebuild switch`.
+- **Adding a tool** only downloads that tool. The catalog is
+  `nix/modules/tools.json`; add an entry there to offer a new one
+  everywhere (installer, text wizard, Dev Machines app). For pinned
+  versions per project, use a dev shell (`nix develop`) instead.
 - **Updates:** `sudo nix flake update --flake /etc/nixos`, then switch.
 
 ## Answers file (no questions)

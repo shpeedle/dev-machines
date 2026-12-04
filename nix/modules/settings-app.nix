@@ -1,4 +1,4 @@
-# The Dev Machines app (devMachines.settingsApp): desktops, tool groups and
+# The Dev Machines app (devMachines.settingsApp): desktops, tools and
 # theme as checkboxes, for machines set up by the installer. Scripts:
 # nix/pkgs/settings-app.
 { config, lib, pkgs, ... }:
@@ -12,12 +12,13 @@ let
     name = "dev-machines-settings";
     runtimeInputs = with pkgs; [ zenity jq ];
     excludeShellChecks = [ "SC2016" ]; # jq programs are single-quoted on purpose
-    text = builtins.readFile ../pkgs/settings-app/dev-machines-settings.sh;
+    text = builtins.replaceStrings [ "@tools@" ] [ "${./tools.json}" ]
+      (builtins.readFile ../pkgs/settings-app/dev-machines-settings.sh);
   };
   desktop-entry = pkgs.makeDesktopItem {
     name = "dev-machines-settings";
     desktopName = "Dev Machines";
-    comment = "Desktops, tool groups and theme";
+    comment = "Desktops, tools and theme";
     exec = "dev-machines-settings";
     icon = "preferences-system";
     categories = [ "Settings" "System" ];

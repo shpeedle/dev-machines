@@ -12,5 +12,6 @@ writeShellApplication {
   runtimeInputs = [ gum jq curl git pciutils util-linux gptfdisk parted dosfstools e2fsprogs cryptsetup ];
   # SC2016: jq programs are single-quoted on purpose
   excludeShellChecks = [ "SC2016" ];
-  text = builtins.replaceStrings [ "@flake@" "@release@" ] [ flake release ] (builtins.readFile ./dm-install.sh);
+  text = builtins.replaceStrings [ "@flake@" "@release@" "@tools@" ] [ flake release "${../modules/tools.json}" ]
+    (builtins.readFile ./dm-install.sh);
 }

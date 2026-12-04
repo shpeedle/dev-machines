@@ -13,6 +13,7 @@
 
 FLAKE=${DM_FLAKE:-@flake@}
 RELEASE=@release@
+TOOLS=@tools@ # the tool catalog (nix/modules/tools.json)
 LOG=/tmp/dm-install.log
 MNT=/mnt
 CONFIG=$MNT/etc/nixos
@@ -270,12 +271,12 @@ if ask; then
   style=$(gum choose --header "Style" Dark Light)
 
   title "Tools"
-  note "Firefox is always there. Change these later in the Dev Machines app."
-  apps=$(choose_many --header "Tool groups (x to tick or untick, Enter to continue)" \
-    --selected "Development (command line): languages, Podman, QEMU, Claude Code" \
-    "Development (command line): languages, Podman, QEMU, Claude Code" \
-    "Cloud: AWS CLI, OpenTofu, kubectl, gh, glab" \
-    "Gaming: Steam, Lutris, GameMode")
+  note "Only what you pick downloads. Add more any time in the Dev Machines app."
+  note "Firefox is always there."
+  mapfile -t tool_names < <(jq -r '.tools[].name' "$TOOLS")
+  picked_tools=$(choose_many --height 20 --header "Tools (x to tick or untick, Enter to continue)" \
+    --selected "$(jq -r '.default as $d | [.tools[] | select(.key | IN($d[])) | .name] | join(",")' "$TOOLS")" \
+    "${tool_names[@]}" || true)
 
   title "Get apps"
   note "Installed from Flathub in the background after the first start (they show up"
@@ -307,12 +308,12 @@ if ask; then
     --argjson dark "$([[ $style == Dark ]] && echo true || echo false)" \
     --argjson laptop "$laptop" \
     --argjson gnome "$(has "$desktops" GNOME)" --argjson niri "$(has "$desktops" niri)" \
-    --argjson dev "$(has "$apps" Development)" --argjson cloud "$(has "$apps" Cloud)" \
-    --argjson gaming "$(has "$apps" Gaming)" \
+    --argjson tools "$(jq -c --arg picked "$picked_tools" \
+      '($picked | split("\n")) as $p | [.tools[] | select(.name | IN($p[])) | .key]' "$TOOLS")" \
     --argjson flatpaks "$(flathub_ids "$flatpaks")" \
     '{user: {name: $name, fullName: $full}, hostName: $host, timeZone: $tz, keyboardLayout: $kb,
       laptop: $laptop, desktops: {gnome: $gnome, niri: $niri},
-      apps: {dev: $dev, cloud: $cloud, gaming: $gaming},
+      tools: $tools,
       flatpaks: $flatpaks,
       theme: {accent: $accent, dark: $dark}}')
 else
@@ -341,13 +342,14 @@ settings=$(jq \
 # ---------------------------------------------------------------- confirm
 
 title "Ready to install"
-jq -r '
+jq -r --slurpfile c "$TOOLS" '
+  ((.apps // {}) as $apps | (.tools // []) + [$c[0].legacy | to_entries[] | select($apps[.key] == true) | .value[]]) as $t |
   "  User:      \(.user.fullName // "") (\(.user.name))",
   "  Computer:  \(.hostName)\(if .laptop then " (laptop)" else "" end)",
   "  Region:    \(.timeZone // "America/Denver"), keyboard \(.keyboardLayout // "us")",
   "  Desktops:  \([if .desktops.gnome != false then "GNOME" else empty end, if .desktops.niri != false then "niri" else empty end] | join(", "))",
   "  Look:      \(.theme.accent // "blue"), \(if .theme.dark == false then "light" else "dark" end)",
-  "  Tools:     \(.apps | to_entries | map(select(.value == true) | .key) | join(", ") | if . == "" then "none" else . end)",
+  "  Tools:     \([$c[0].tools[] | select(.key | IN($t[])) | .name] | join(", ") | if . == "" then "none" else . end)",
   "  Apps:      \((.flatpaks // []) | map(split(".") | last) | join(", ") | if . == "" then "none" else . end)",
   "  NVIDIA:    \(if .gpu.nvidia.enable then "yes" + (if .gpu.nvidia.prime.enable then ", PRIME offload" else "" end) else "no" end)"
 ' <<<"$settings"

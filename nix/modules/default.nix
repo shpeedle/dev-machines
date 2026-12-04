@@ -6,7 +6,7 @@
 #     user = { name = "alex"; fullName = "Alex"; };
 #     hostName = "alex-laptop";
 #     gpu.nvidia.enable = true;
-#     apps.gaming = true;
+#     tools = [ "python" "steam" ];
 #   };
 { lib, ... }:
 let
@@ -70,12 +70,24 @@ in
       niri = bool true "niri (scrolling tiling) with Dux Shell, as a second login session.";
     };
 
+    tools = mkOption {
+      type = types.listOf (types.enum (map (t: t.key) (lib.importJSON ./tools.json).tools));
+      default = [ ];
+      example = [ "python" "node" "podman" "claude-code" ];
+      description = ''
+        Command-line tools and games, one by one: the keys in tools.json
+        (python, node, go, rust, java, build, podman, qemu, claude-code,
+        herdr, gh, glab, aws, opentofu, kubectl, steam, lutris).
+      '';
+    };
+
     # Apps that need system setup or belong on the command line. Other GUI
     # apps come from Flathub (GNOME Software, or `flatpaks` below), which
     # needs no rebuild; chat, media and devGui are for machines that prefer
-    # nixpkgs copies.
+    # nixpkgs copies. dev, cloud and gaming are shorthands for sets of
+    # `tools` (tools.json, "legacy"), kept for existing settings.
     apps = {
-      dev = bool true "Command-line dev tools: languages, build tools, Podman, QEMU, Claude Code, herdr.";
+      dev = bool false "All the dev tools: languages, build tools, Podman, QEMU, Claude Code, herdr.";
       devGui = bool false "VS Code, DBeaver and Podman Desktop from nixpkgs (or get them from Flathub).";
       cloud = bool false "AWS CLI, OpenTofu, kubectl, gh, glab.";
       gaming = bool false "Steam, Lutris, GameMode.";

@@ -1,8 +1,9 @@
-# The Dev Machines app: desktops, tool groups and theme as checkboxes. Saves
+# The Dev Machines app: desktops, tools and theme as checkboxes. Saves
 # them to /etc/nixos/settings.json and rebuilds (dm-apply, via pkexec).
 # Everyday GUI apps come from GNOME Software (Flathub) instead.
 
 settings=/etc/nixos/settings.json
+catalog=@tools@ # the tool catalog (nix/modules/tools.json)
 title="Dev Machines"
 
 if [[ ! -r $settings ]]; then
@@ -13,14 +14,22 @@ fi
 
 is() { [[ $(jq -r "$1" "$settings") == true ]] && echo TRUE || echo FALSE; }
 
-picked=$(zenity --list --checklist --title "$title" --width 600 --height 380 \
-  --text "What this computer has. For other apps (Slack, Spotify, VS Code, ...) use GNOME Software." \
+# Tools this computer has: the tools list, plus the sets older settings'
+# apps.dev/cloud/gaming switches stand for
+have=$(jq -c --slurpfile c "$catalog" \
+  '.apps as $apps | (.tools // []) + [$c[0].legacy | to_entries[] | select($apps[.key] == true) | .value[]]' \
+  "$settings")
+rows=()
+while IFS=$'\t' read -r key label; do
+  rows+=("$(jq -e --arg k "$key" 'index($k) != null' <<<"$have" >/dev/null && echo TRUE || echo FALSE)" "$key" "$label")
+done < <(jq -r '.tools[] | [.key, "\(.group): \(.name) (\(.description))"] | @tsv' "$catalog")
+
+picked=$(zenity --list --checklist --title "$title" --width 640 --height 620 \
+  --text "What this computer has. Only new picks download. For other apps (Slack, Spotify, VS Code, ...) use GNOME Software." \
   --column "" --column key --column "" --hide-column 2 --print-column 2 --separator " " \
-  "$(is '.desktops.gnome != false')" gnome "GNOME desktop with PaperWM" \
-  "$(is '.desktops.niri != false')" niri "niri desktop with Dux Shell" \
-  "$(is '.apps.dev != false')" dev "Development tools (command line): languages, Podman, QEMU, Claude Code" \
-  "$(is '.apps.cloud == true')" cloud "Cloud tools: AWS CLI, OpenTofu, kubectl, gh, glab" \
-  "$(is '.apps.gaming == true')" gaming "Gaming: Steam, Lutris, GameMode") || exit 0
+  "$(is '.desktops.gnome != false')" gnome "Desktop: GNOME with PaperWM" \
+  "$(is '.desktops.niri != false')" niri "Desktop: niri with Dux Shell" \
+  "${rows[@]}") || exit 0
 has() { [[ " $picked " == *" $1 "* ]] && echo true || echo false; }
 
 if [[ $(has gnome) == false && $(has niri) == false ]]; then
@@ -44,11 +53,12 @@ style=$(zenity --list --radiolist --title "$title" --width 300 --height 220 --te
 new=$(mktemp --suffix=.json)
 err=$(mktemp)
 trap 'rm -f "$new" "$err"' EXIT
+# Saves the tools one by one (and drops the older group switches)
 jq --argjson gnome "$(has gnome)" --argjson niri "$(has niri)" \
-  --argjson dev "$(has dev)" --argjson cloud "$(has cloud)" --argjson gaming "$(has gaming)" \
+  --argjson tools "$(jq -c --arg picked "$picked" '($picked | split(" ")) as $p | [.tools[].key | select(IN($p[]))]' "$catalog")" \
   --arg accent "$accent" --argjson dark "$([[ $style == Dark ]] && echo true || echo false)" \
   '.desktops.gnome = $gnome | .desktops.niri = $niri
-   | .apps.dev = $dev | .apps.cloud = $cloud | .apps.gaming = $gaming
+   | .tools = $tools | del(.apps.dev, .apps.cloud, .apps.gaming)
    | .theme.accent = $accent | .theme.dark = $dark' "$settings" >"$new"
 
 if jq -e --slurpfile old "$settings" '. == $old[0]' "$new" >/dev/null; then

@@ -1,4 +1,5 @@
-# App groups, switched on in `devMachines.apps` (the installer asks).
+# Tools (`devMachines.tools`, catalog in tools.json) and app groups
+# (`devMachines.apps`); the installer asks.
 # (Ubuntu equivalent: python, node, go, rust, podman, qemu, awscli, opentofu,
 # gh, glab modules, packages/apt-desktop.txt, packages/flatpak.txt)
 { config, lib, pkgs, ... }:
@@ -6,41 +7,38 @@ let
   cfg = config.devMachines.apps;
   desktop = config.devMachines.desktops.gnome || config.devMachines.desktops.niri;
   browser = name: lib.elem name cfg.browsers;
+
+  catalog = lib.importJSON ./tools.json;
+  # devMachines.tools, plus the sets the older apps.dev/cloud/gaming switches stand for
+  tools = lib.unique (config.devMachines.tools
+    ++ lib.concatLists (lib.mapAttrsToList (k: set: lib.optionals cfg.${k} set) catalog.legacy));
+  installable = lib.filter (t: desktop || !lib.elem t catalog.desktopOnly) tools;
+  has = t: lib.elem t installable;
+  packagesOf = key:
+    map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs)
+      (lib.findFirst (t: t.key == key) null catalog.tools).packages;
 in
 lib.mkMerge [
-  (lib.mkIf cfg.dev {
+  {
+    # Per-project dev shells (`nix develop`) are the usual NixOS way to get
+    # libraries and pinned versions; these are for everyday use.
+    environment.systemPackages = lib.concatMap packagesOf installable;
+  }
+
+  (lib.mkIf (has "podman") {
     virtualisation.podman = {
       enable = true;
       defaultNetwork.settings.dns_enabled = true; # containers in a compose file find each other by name
     };
-    environment.systemPackages = with pkgs; [
-      # Build toolchain. Per-project dev shells (`nix develop`) are the usual
-      # NixOS way to get libraries; these cover quick one-off builds.
-      gcc gnumake cmake pkg-config openssl
-      # Languages
-      python3 pipx uv
-      nodejs # current Node.js LTS
-      go
-      rustup # `rustup default stable` once, as on Ubuntu
-      # Containers and VMs
-      podman-compose qemu OVMF
-      # AI coding: Claude Code, and herdr (terminal workspaces for coding agents)
-      claude-code herdr
-    ];
+  })
+
+  (lib.mkIf (has "steam") {
+    programs.steam.enable = true; # also sets up 32-bit graphics and controller udev rules
+    programs.gamemode.enable = true;
   })
 
   (lib.mkIf (cfg.devGui && desktop) {
     environment.systemPackages = with pkgs; [ vscode dbeaver-bin podman-desktop ];
-  })
-
-  (lib.mkIf cfg.cloud {
-    environment.systemPackages = with pkgs; [ awscli2 opentofu kubectl gh glab ];
-  })
-
-  (lib.mkIf (cfg.gaming && desktop) {
-    programs.steam.enable = true; # also sets up 32-bit graphics and controller udev rules
-    programs.gamemode.enable = true;
-    environment.systemPackages = [ pkgs.lutris ]; # runs Battle.net and other Windows launchers via Wine
   })
 
   (lib.mkIf (cfg.chat && desktop) {

@@ -30,11 +30,17 @@ ACCENTS = [
     ("orange", "#ed5b00"), ("red", "#e62d42"), ("pink", "#d56199"), ("purple", "#9141ac"),
 ]
 
-TOOLS = [
-    ("dev", "Development tools", "Python, Node.js, Go, Rust, build tools, Podman, QEMU, Claude Code (command line)", True),
-    ("cloud", "Cloud tools", "AWS CLI, OpenTofu, kubectl, GitHub and GitLab CLIs", False),
-    ("gaming", "Gaming", "Steam, Lutris and GameMode", False),
-]
+def load_tools():
+    """The tool catalog (nix/modules/tools.json), shared with the NixOS module."""
+    path = os.environ.get("DM_TOOLS") or os.path.join(os.path.dirname(__file__), "../../modules/tools.json")
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except OSError:
+        return {"tools": [], "presets": [], "default": []}
+
+
+CATALOG = load_tools()
 
 # Flathub apps offered on the Apps page: (ID, name, what it is)
 FLATHUB = [
@@ -73,6 +79,7 @@ CSS = """
 .hero-title { font-size: 2.2em; font-weight: 800; }
 .log { font-family: monospace; font-size: 0.85em; }
 .step-label { font-size: 0.9em; }
+.small-pill { padding: 4px 14px; min-height: 0; }
 """ + "".join(f".swatch-{n} {{ background: {c}; }}\n" for n, c in ACCENTS)
 
 
@@ -451,17 +458,46 @@ class Tools(Page):
     title = "Tools"
 
     def build(self):
-        g = group("Tool groups", "Firefox is always installed. Change these later in the Dev Machines app.")
+        quick = group("Pick what you need", "Only what you pick downloads. Add more any time in the "
+                                            "Dev Machines app: it only fetches the new tool. Firefox is always "
+                                            "installed.")
+        wrap = Adw.WrapBox(child_spacing=8, line_spacing=8, margin_top=4)
+        for preset in CATALOG["presets"]:
+            b = Gtk.Button(label=f"+ {preset['name']}", css_classes=["pill", "small-pill"],
+                           tooltip_text=", ".join(self.name_of(k) for k in preset["tools"]))
+            b.connect("clicked", lambda _b, p=preset: self.add(p["tools"]))
+            wrap.append(b)
+        clear = Gtk.Button(label="Clear", css_classes=["pill", "small-pill", "flat"])
+        clear.connect("clicked", lambda *_: self.clear())
+        wrap.append(clear)
+        quick.add(wrap)
+
+        groups = [quick]
         self.rows = {}
-        for key, title, subtitle, default in TOOLS:
-            row = Adw.SwitchRow(title=title, subtitle=subtitle, active=default)
-            row.set_subtitle_lines(2)
-            self.rows[key] = row
-            g.add(row)
-        return page_of(g)
+        for tool in CATALOG["tools"]:
+            if not groups[-1].get_title() == tool["group"]:
+                groups.append(group(tool["group"]))
+            row = Adw.SwitchRow(title=tool["name"], subtitle=GLib.markup_escape_text(tool["description"]),
+                                active=tool["key"] in CATALOG["default"])
+            self.rows[tool["key"]] = row
+            groups[-1].add(row)
+        return page_of(*groups)
+
+    @staticmethod
+    def name_of(key):
+        return next((t["name"] for t in CATALOG["tools"] if t["key"] == key), key)
+
+    def add(self, keys):
+        for k in keys:
+            if k in self.rows:
+                self.rows[k].set_active(True)
+
+    def clear(self):
+        for r in self.rows.values():
+            r.set_active(False)
 
     def values(self):
-        return {k: r.get_active() for k, r in self.rows.items()}
+        return [k for k, r in self.rows.items() if r.get_active()]
 
 
 class Apps(Page):
@@ -556,7 +592,7 @@ class Summary(Page):
             self.box.remove(self.page)
         you, region, look, tools, apps, disk = (w.pages[k] for k in ("you", "region", "look", "tools", "apps", "disk"))
         tz, kb = region.values()
-        tool_names = [t for k, t, _, _ in TOOLS if tools.values()[k]]
+        tool_names = [Tools.name_of(k) for k in tools.values()]
         app_names = [n for i, n, _ in FLATHUB if i in apps.values()]
         g = group("Summary")
         rows = [
@@ -598,7 +634,7 @@ class Summary(Page):
                 "timeZone": tz,
                 "keyboardLayout": kb,
                 "desktops": {"gnome": look.gnome.get_active(), "niri": look.niri.get_active()},
-                "apps": tools.values(),
+                "tools": tools.values(),
                 "flatpaks": apps.values(),
                 "theme": {"accent": look.accent, "dark": look.dark()},
             },

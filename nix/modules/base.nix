@@ -7,9 +7,16 @@ in
 {
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
-    auto-optimise-store = true;
     trusted-users = [ "root" "@wheel" ];
+    # Faster downloads: more packages at once, and a download buffer that
+    # doesn't stall big ones (Nix's default is 1 MiB)
+    max-substitution-jobs = 64;
+    http-connections = 128;
+    download-buffer-size = 32 * 1024 * 1024;
   };
+  # Dedupe the store weekly in the background, not on every download
+  # (auto-optimise-store), which slows installs and rebuilds
+  nix.optimise.automatic = true;
   # Old system generations are kept for rollback; prune ones over 30 days.
   nix.gc = { automatic = true; dates = "weekly"; options = "--delete-older-than 30d"; };
 

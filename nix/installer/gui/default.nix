@@ -37,6 +37,7 @@ python3Packages.buildPythonApplication {
       "''${gappsWrapperArgs[@]}"
       --prefix PATH : ${lib.makeBinPath [ dm-install networkmanager curl systemd ]}
       --prefix XDG_DATA_DIRS : ${adwaita-icon-theme}/share
+      --set DM_TOOLS ${../../modules/tools.json}
     )
   '';
 

@@ -22,7 +22,15 @@ in
   image.baseName = lib.mkForce "dev-machines-installer-${config.system.nixos.release}";
   isoImage.volumeID = lib.mkForce "DEVMACHINES";
 
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings = {
+    experimental-features = [ "nix-command" "flakes" ];
+    # Faster installs: more packages downloading at once, and a download
+    # buffer that doesn't stall big ones (Nix's default is 1 MiB)
+    max-substitution-jobs = 64;
+    http-connections = 128;
+    download-buffer-size = 32 * 1024 * 1024;
+    max-jobs = "auto";
+  };
 
   # Wi-Fi: the installer profile already runs NetworkManager, which drives
   # wpa_supplicant itself. Don't turn networking.wireless off: that removes
