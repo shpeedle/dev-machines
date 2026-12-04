@@ -1,6 +1,7 @@
-# GeForce RTX 5070 (Blackwell). Blackwell cards only work with NVIDIA's open
-# kernel modules. The monitor is on the NVIDIA card, so it drives the desktop;
-# the Ryzen's built-in AMD graphics just stays idle (no PRIME setup needed).
+# NVIDIA driver, shared by the desktop (RTX 5070) and the laptop (RTX 4050).
+# Uses NVIDIA's open kernel modules: Blackwell cards need them and NVIDIA
+# recommends them for every card since Turing. The desktop's monitor is on the
+# NVIDIA card, so no PRIME setup there; the laptop adds PRIME in its host file.
 # (Ubuntu equivalent: modules/gpu.sh)
 { config, ... }:
 {

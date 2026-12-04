@@ -76,8 +76,12 @@ its shortcuts then go to the VM until you press Ctrl+Alt+G again.
 Commit the laptop's `hardware-configuration.nix` when you're happy with it,
 so a reinstall can use it.
 
-If the laptop has an **NVIDIA** GPU, it needs extra settings (PRIME, for
-switching between its two GPUs); add them before step 4.
+The laptop host is set up for Intel graphics plus an NVIDIA RTX 4050 (PRIME
+offload: Intel runs the desktop, NVIDIA wakes for games or `nvidia-offload
+app`). Check the bus IDs in `nix/hosts/laptop/default.nix` match `lspci`
+(`nix-shell -p pciutils --run "lspci | grep -iE 'vga|3d'"`): `00:02.0` is
+`PCI:0:2:0`, `01:00.0` is `PCI:1:0:0`. Remove the PRIME block and the
+nvidia.nix import for a laptop with no NVIDIA card.
 
 ## Differences from Ubuntu
 

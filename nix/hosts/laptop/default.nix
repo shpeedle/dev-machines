@@ -1,6 +1,5 @@
-# A laptop for test-driving the NixOS setup: everything the desktop has
-# except its NVIDIA driver. Intel and AMD graphics need no extra setup.
-# Install steps: docs/nixos.md ("Install on a laptop").
+# A laptop for test-driving the NixOS setup: Intel Raptor Lake graphics plus
+# a GeForce RTX 4050 Mobile. Install steps: docs/nixos.md ("Install on a laptop").
 { ... }:
 {
   imports = [
@@ -9,8 +8,24 @@
     ../../modules/dev.nix
     ../../modules/desktop.nix
     ../../modules/niri.nix
+    ../../modules/nvidia.nix
     ../../home
   ];
+
+  # NVIDIA PRIME offload: the Intel graphics run the desktop and the RTX 4050
+  # sleeps until an app asks for it, which saves battery. Steam picks the
+  # NVIDIA card for games itself; for anything else run `nvidia-offload app`.
+  # Bus IDs from `lspci` (hex there, decimal here): 00:02.0 and 01:00.0.
+  hardware.nvidia = {
+    prime = {
+      offload.enable = true;
+      offload.enableOffloadCmd = true;
+      intelBusId = "PCI:0:2:0";
+      nvidiaBusId = "PCI:1:0:0";
+    };
+    powerManagement.enable = true;
+    powerManagement.finegrained = true; # power the RTX 4050 off when idle
+  };
 
   networking.hostName = "shpeedle-laptop";
 
