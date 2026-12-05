@@ -34,7 +34,8 @@ sudo nix flake update --flake /etc/nixos && sudo nixos-rebuild switch
 
 Installer machines also get the **Dev Machines** app: checkboxes for
 desktops, tools and theme, which edit `/etc/nixos/settings.json` and
-rebuild.
+rebuild. Apps (Chrome, Slack, Spotify, …) are in **Get Apps**: Super+Shift+A,
+or `dm-apps add slack` in a terminal; it opens by itself at the first login.
 
 ## What's installed
 
@@ -42,8 +43,8 @@ rebuild.
 |---|---|
 | Everywhere | zsh (Starship prompt, autosuggestions, fzf), tmux with resurrect/continuum (`t`), git, ripgrep, fd, eza, bat, zoxide, btop, lazygit (`lg`), delta, jq |
 | Desktops | GNOME with PaperWM (scrolling tiling) and extensions (Clipboard Indicator, Vitals, Caffeine, Just Perfection, Blur my Shell, Executor, Dash to Dock, AppIndicator); niri with Dux Shell as a second session; Gradia/Satty screenshots (Super+Shift+S) |
-| Tools, picked per machine | VS Code, Python, Node.js, Go, Rust, Java, build tools, Podman, QEMU, Claude Code, herdr, gh, glab, AWS CLI, OpenTofu, kubectl, Steam, Lutris ([catalog](nix/modules/tools.json)) |
-| Apps | browsers (Firefox, Chrome, Chromium, Brave), plus optional groups: VS Code/DBeaver/Podman Desktop, Slack/Discord/Thunderbird, VLC/OBS; anything else from Flathub |
+| Tools, picked per machine | Python, Node.js, Go, Rust, Java, build tools, Podman, QEMU, Claude Code, herdr, gh, glab, AWS CLI, OpenTofu, kubectl ([catalog](nix/modules/tools.json)) |
+| Apps | Firefox from the installer; Chrome, Brave, VS Code, Zed, Slack, Discord, Spotify, OBS and more from Get Apps (`"app": true` in the [catalog](nix/modules/tools.json)); anything else from Flathub via GNOME Software |
 | Projects | `dm-devshell python` (node, go, rust, c, java, cloud) gives a project its own tools in `flake.nix`, loaded by direnv on `cd`; `, cmd` runs a command once |
 
 The settings that choose all this are `devMachines.*`, listed in
@@ -60,7 +61,8 @@ ideas for later.
 ## Adding things
 
 - **A tool any machine can pick:** an entry in `nix/modules/tools.json`
-  (the installer, its text wizard and the Dev Machines app all read it).
+  (the installer, its text wizard and the Dev Machines app all read it;
+  `"app": true` puts it in Get Apps instead).
 - **Something every machine gets:** `environment.systemPackages` in the
   matching `nix/modules/*.nix`.
 - **Just my machines:** `nix/hosts/shpeedle.nix`.
@@ -76,7 +78,7 @@ nix/modules/      the dev-machines NixOS module (devMachines.* settings)
 nix/home/         per-user config via home-manager: dotfiles, GNOME, niri
 nix/hosts/        my machines: hardware and personal choices
 nix/installer/    installer USB: graphical app, text wizard, VM test
-nix/pkgs/         packages built here (PaperWM, wallpaper, Dev Machines app)
+nix/pkgs/         packages built here (PaperWM, wallpaper, Dev Machines app, Get Apps)
 templates/        project dev shells (dm-devshell)
 dotfiles/         shared zsh, git, tmux, starship config
 docs/             decisions, roadmap, hotkeys, own-machine setup

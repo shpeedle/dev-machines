@@ -56,7 +56,7 @@ change how one is installed. The Ubuntu version's decisions are on the
 | GNOME dock and tray | Dash to Dock, AppIndicator | GNOME has neither by default. |
 | Session restore | tmux-resurrect/continuum | Terminal contents survive reboots: continuum saves every 10 minutes and restores when tmux starts (`t`). Another Window Session Manager (windows and apps) has no GNOME 51 version yet. |
 | NVIDIA | NVIDIA's open kernel modules (`nix/modules/nvidia.nix`), PRIME offload on laptops | GTX 16xx / RTX 20xx and newer; older cards get nouveau. The installer detects the GPUs and bus IDs. |
-| GUI apps | Flathub by default; nixpkgs groups (chat, media, devGui) for my machines | Flathub needs no rebuild and covers nearly every app; GNOME Software installs them. |
+| GUI apps | nixpkgs, picked in **Get Apps** (Super+Shift+A, opens at the first login) or `dm-apps`; Flathub through GNOME Software for anything not listed | Out of the installer so it reaches the desktop sooner. nixpkgs apps are pinned, rolled back with the system and see Nix tools and dev shells; Flathub builds are often unofficial repackages (VS Code warned about it). Costs a rebuild per change, which Get Apps hides behind one password prompt. |
 | VS Code | nixpkgs (`vscode` tool), not Flathub | Flathub's build is unofficial and sandboxed: it warns about that on every start (`flatpak-warning.txt`) and can't see Nix's tools or a project's direnv dev shell. nixpkgs packages Microsoft's own build. |
 | Containers | Podman (nixpkgs) | Rootless, no daemon. Docker can be added if something needs the real daemon. |
 | Swap | zram | Compressed swap in RAM instead of a partition. |

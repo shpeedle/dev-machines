@@ -1,6 +1,7 @@
 # The Dev Machines app: desktops, tools and theme as checkboxes. Saves
 # them to /etc/nixos/settings.json and rebuilds (dm-apply, via pkexec).
-# Everyday GUI apps come from GNOME Software (Flathub) instead.
+# Desktop apps (tools.json entries with app: true) are Get Apps' job; they're
+# left as they are here.
 
 settings=/etc/nixos/settings.json
 catalog=@tools@ # the tool catalog (nix/modules/tools.json)
@@ -23,10 +24,10 @@ rows=()
 while IFS=$'\t' read -r key label; do
   rows+=("$(jq -e --arg k "$key" 'index($k) != null' <<<"$have" >/dev/null && echo TRUE || echo FALSE)" "$key" "$label")
 done < <(jq -r --argjson have "$have" \
-  '.tools[] | select(.hidden != true or (.key | IN($have[]))) | [.key, "\(.group): \(.name) (\(.description))"] | @tsv' "$catalog")
+  '.tools[] | select(.app != true) | select(.hidden != true or (.key | IN($have[]))) | [.key, "\(.group): \(.name) (\(.description))"] | @tsv' "$catalog")
 
 picked=$(zenity --list --checklist --title "$title" --width 640 --height 620 \
-  --text "What this computer has. Only new picks download. Languages and runtimes go in each project (dm-devshell python). Other apps: GNOME Software." \
+  --text "What this computer has. Only new picks download. Languages and runtimes go in each project (dm-devshell python). Apps: Get Apps (Super+Shift+A)." \
   --column "" --column key --column "" --hide-column 2 --print-column 2 --separator " " \
   "$(is '.desktops.gnome != false')" gnome "Desktop: GNOME with PaperWM" \
   "$(is '.desktops.niri != false')" niri "Desktop: niri with Dux Shell" \
@@ -54,9 +55,10 @@ style=$(zenity --list --radiolist --title "$title" --width 300 --height 220 --te
 new=$(mktemp --suffix=.json)
 err=$(mktemp)
 trap 'rm -f "$new" "$err"' EXIT
-# Saves the tools one by one (and drops the older group switches)
+# Saves the tools one by one (and drops the older group switches); apps stay
 jq --argjson gnome "$(has gnome)" --argjson niri "$(has niri)" \
-  --argjson tools "$(jq -c --arg picked "$picked" '($picked | split(" ")) as $p | [.tools[].key | select(IN($p[]))]' "$catalog")" \
+  --argjson tools "$(jq -c --arg picked "$picked" --argjson have "$have" '($picked | split(" ")) as $p
+    | [.tools[] | select((.app != true and (.key | IN($p[]))) or (.app == true and (.key | IN($have[])))) | .key]' "$catalog")" \
   --arg accent "$accent" --argjson dark "$([[ $style == Dark ]] && echo true || echo false)" \
   '.desktops.gnome = $gnome | .desktops.niri = $niri
    | .tools = $tools | del(.apps.dev, .apps.cloud, .apps.gaming)

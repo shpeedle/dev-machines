@@ -15,7 +15,13 @@ in
 lib.mkIf osConfig.devMachines.desktops.niri {
   xdg.configFile = {
     "niri/config.kdl".text =
-      builtins.replaceStrings [ "@accent@" ] [ accentColor ] (builtins.readFile ./niri.kdl);
+      builtins.replaceStrings [ "@accent@" "@getApps@" ] [
+        accentColor
+        # Super+Shift+A: Get Apps, on installer machines (nix/modules/settings-app.nix)
+        (if osConfig.devMachines.settingsApp
+         then ''Mod+Shift+A hotkey-overlay-title="Get Apps" { spawn "dev-machines-apps"; }''
+         else "")
+      ] (builtins.readFile ./niri.kdl);
 
     # Dux Shell's full-screen first-run wizard ("Welcome to Dux Modular
     # Shell") and its "what's new" popup after updates: skipped, since

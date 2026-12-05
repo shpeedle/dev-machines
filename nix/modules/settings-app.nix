@@ -1,6 +1,9 @@
-# The Dev Machines app (devMachines.settingsApp): desktops, tools and
-# theme as checkboxes, for machines set up by the installer. Scripts:
-# nix/pkgs/settings-app.
+# For machines set up by the installer (devMachines.settingsApp):
+#   Dev Machines   desktops, tools and theme as checkboxes
+#   Get Apps       desktop apps as checkboxes (Super+Shift+A; opens by itself
+#                  at the first login); dm-apps does the same in a terminal
+# All of them edit /etc/nixos/settings.json and rebuild through dm-apply.
+# Scripts: nix/pkgs/settings-app, nix/pkgs/get-apps.
 { config, lib, pkgs, ... }:
 let
   dm-apply = pkgs.writeShellApplication {
@@ -15,6 +18,36 @@ let
     text = builtins.replaceStrings [ "@tools@" ] [ "${./tools.json}" ]
       (builtins.readFile ../pkgs/settings-app/dev-machines-settings.sh);
   };
+  dm-apps = pkgs.writeShellApplication {
+    name = "dm-apps";
+    runtimeInputs = with pkgs; [ jq coreutils gnugrep ];
+    text = builtins.replaceStrings [ "@tools@" ] [ "${./tools.json}" ]
+      (builtins.readFile ../pkgs/settings-app/dm-apps.sh);
+  };
+  get-apps = pkgs.callPackage ../pkgs/get-apps { };
+  # A plain-language password prompt for dm-apply (instead of pkexec's
+  # "Authentication is needed to run /run/current-system/sw/bin/dm-apply
+  # /tmp/..."), remembered for a few minutes so several changes from one
+  # open Get Apps window ask once. pkexec matches the resolved path (the
+  # store path), not the /run/current-system link.
+  dm-apply-policy = pkgs.writeTextDir "share/polkit-1/actions/io.github.shpeedle.dm-apply.policy" ''
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+      "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+    <policyconfig>
+      <action id="io.github.shpeedle.dm-apply">
+        <description>Change this computer's apps and settings</description>
+        <message>Enter your password to install or remove apps, or change this computer's settings</message>
+        <icon_name>system-software-install</icon_name>
+        <defaults>
+          <allow_any>auth_admin</allow_any>
+          <allow_inactive>auth_admin</allow_inactive>
+          <allow_active>auth_admin_keep</allow_active>
+        </defaults>
+        <annotate key="org.freedesktop.policykit.exec.path">${dm-apply}/bin/dm-apply</annotate>
+      </action>
+    </policyconfig>
+  '';
   desktop-entry = pkgs.makeDesktopItem {
     name = "dev-machines-settings";
     desktopName = "Dev Machines";
@@ -26,5 +59,19 @@ let
   desktops = config.devMachines.desktops;
 in
 lib.mkIf (config.devMachines.settingsApp && (desktops.gnome || desktops.niri)) {
-  environment.systemPackages = [ dm-apply settings-app desktop-entry ];
+  environment.systemPackages = [ dm-apply dm-apply-policy dm-apps get-apps settings-app desktop-entry ];
+
+  # Get Apps opens once by itself, at a user's first login (GNOME or niri);
+  # it leaves the marker when it opens.
+  systemd.user.services.dev-machines-get-apps = {
+    description = "Get Apps at the first login";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    after = [ "graphical-session.target" ];
+    unitConfig.ConditionPathExists = "!%h/.local/state/dev-machines/apps-welcomed";
+    serviceConfig = {
+      Type = "exec";
+      ExecStart = "${lib.getExe get-apps} --first-login";
+    };
+  };
 }

@@ -10,7 +10,9 @@ let
   # devMachines.tools, plus the sets the older apps.dev/cloud/gaming switches stand for
   tools = lib.unique (config.devMachines.tools
     ++ lib.concatLists (lib.mapAttrsToList (k: set: lib.optionals cfg.${k} set) catalog.legacy));
-  installable = lib.filter (t: desktop || !lib.elem t catalog.desktopOnly) tools;
+  # Desktop apps (app: true) only where there's a desktop to run them
+  apps = map (t: t.key) (lib.filter (t: t.app or false) catalog.tools);
+  installable = lib.filter (t: desktop || !lib.elem t apps) tools;
   has = t: lib.elem t installable;
   packagesOf = key:
     map (name: lib.getAttrFromPath (lib.splitString "." name) pkgs)

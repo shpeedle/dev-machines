@@ -19,9 +19,6 @@
       "accent": "teal",
       "dark": true
     },
-    "flatpaks": [
-      "org.videolan.VLC"
-    ],
     "tools": [
       "gh"
     ]

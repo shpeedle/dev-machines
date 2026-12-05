@@ -25,6 +25,11 @@ lib.mkIf config.devMachines.desktops.gnome {
     [org.gnome.desktop.interface]
     color-scheme='${if theme.dark then "prefer-dark" else "default"}'
     accent-color='${theme.accent}'
+
+    # No "Welcome to NixOS / Take Tour" dialog at the first login: it covered
+    # Get Apps, which is the welcome on these machines
+    [org.gnome.shell]
+    welcome-dialog-last-shown-version='999'
   '';
 
   environment.systemPackages = with pkgs; [

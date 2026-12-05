@@ -5,6 +5,7 @@
 let
   inherit (lib.hm.gvariant) mkUint32;
   theme = osConfig.devMachines.theme;
+  getApps = osConfig.devMachines.settingsApp;
   wallpaper = "file:///run/current-system/sw/share/backgrounds/dev-machines/wallpaper.png";
 in
 lib.mkIf osConfig.devMachines.desktops.gnome {
@@ -49,13 +50,20 @@ lib.mkIf osConfig.devMachines.desktops.gnome {
 
     # Super+Shift+S: screenshot an area and annotate it in Gradia (arrows,
     # text, highlights, blur). Plain Print is GNOME's own screenshot.
+    # Super+Shift+A: Get Apps (installer machines; nix/modules/settings-app.nix).
     "org/gnome/settings-daemon/plugins/media-keys" = {
-      custom-keybindings = [ "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gradia/" ];
+      custom-keybindings = [ "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gradia/" ]
+        ++ lib.optional getApps "/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/get-apps/";
     };
     "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/gradia" = {
       name = "Screenshot and annotate (Gradia)";
       command = "gradia --screenshot";
       binding = "<Super><Shift>s";
+    };
+    "org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/get-apps" = lib.mkIf getApps {
+      name = "Get Apps";
+      command = "dev-machines-apps";
+      binding = "<Super><Shift>a";
     };
 
     # App tray icons on the left, so they can come and go without shifting

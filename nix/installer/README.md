@@ -25,8 +25,8 @@ computer from it with Secure Boot off.
 
 It starts by itself: a full-screen GNOME-style app (GTK 4 + libadwaita, in
 the `cage` kiosk) that walks through Welcome, Internet (Wi-Fi list and
-password), About you, Region, Desktop and look (live accent preview), Tools,
-Apps, Disk, and a summary with an erase confirmation, then shows the
+password), About you, Region, Desktop and look (live accent preview), Tools
+(and Firefox), Disk, and a summary with an erase confirmation, then shows the
 install's progress. Mouse or keyboard (Alt+N next, Alt+B back).
 
 Behind it is the text wizard, `dm-install`: the app asks the questions,
@@ -48,7 +48,7 @@ pick **Text installer** in the USB's boot menu, or press Ctrl+Alt+F2 and run
 |---|---|
 | Checks | UEFI boot, internet (offers Wi-Fi setup, `nmtui`), switches to performance power mode, warns when a laptop is on battery |
 | Detects | laptop or desktop; graphics: Intel, AMD, NVIDIA (open driver, GTX 16xx / RTX 20xx and newer), and PRIME offload with bus IDs on laptops with two GPUs |
-| Asks | name, username, password, computer name, time zone, keyboard; desktops (GNOME, niri); accent color, dark or light; tools for the whole computer one by one (GitHub and GitLab CLIs, Claude Code, containers and VMs, gaming); only picked tools download; apps from Flathub to install after the first start; disk, and whether to encrypt it |
+| Asks | name, username, password, computer name, time zone, keyboard; desktops (GNOME, niri); accent color, dark or light; tools for the whole computer one by one (GitHub and GitLab CLIs, Claude Code, containers and VMs, gaming); only picked tools download; Firefox or not; disk, and whether to encrypt it |
 | Installs | erases the disk (1 GiB EFI partition + ext4, optionally LUKS-encrypted), writes `/etc/nixos`, checks the config, `nixos-install`, sets the password |
 
 Each installed machine gets its own small config in `/etc/nixos`:
@@ -62,8 +62,12 @@ Each installed machine gets its own small config in `/etc/nixos`:
 
 Afterwards:
 
-- **Apps:** GNOME Software (Flathub is added automatically), one click
-  each, no rebuild. Firefox is ticked by default in the installer.
+- **Apps:** **Get Apps** opens at the first login, and any time with
+  Super+Shift+A: tick apps (Chrome, VS Code, Slack, Spotify, …), Install,
+  one password prompt. Keyboard: type to search, ↓, Space, Enter. In a
+  terminal: `dm-apps`, `dm-apps add slack zoom`, `dm-apps rm zoom`. They
+  come from nixpkgs, so they're pinned and roll back with the system.
+  Anything not listed: GNOME Software (Flathub).
 - **Desktops, tools, theme:** the **Dev Machines** app (checkboxes;
   it edits `settings.json` and rebuilds, and puts the old settings back if
   the rebuild fails). Or edit `settings.json` and `sudo nixos-rebuild switch`.
@@ -141,5 +145,5 @@ launcher button shows the NixOS logo. Its own settings pages keep its name.
 - Installing next to Windows (it erases the whole disk)
 - NVIDIA cards older than GTX 16xx / RTX 20xx (they get the nouveau driver)
 - Automated tests in GitHub Actions, and release builds
-- Checking the Dev Machines app's windows in a test (its rebuild helper,
-  `dm-apply`, is tested)
+- Automated checks of the Dev Machines app and Get Apps windows (checked
+  by hand in the VM; their rebuild helper, `dm-apply`, is tested)

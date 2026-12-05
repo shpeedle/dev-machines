@@ -65,3 +65,5 @@ project, not on the system (see
 | Run a command once without installing it | `, <cmd>` e.g. `, cowsay hi` |
 | Which package has a command | type it: a missing command says |
 | Allow a project's `.envrc` after editing it | `direnv allow` |
+| List apps (`*` = installed) | `dm-apps` |
+| Install / remove apps | `dm-apps add slack zoom` / `dm-apps rm zoom` (same list as Get Apps, Super+Shift+A) |

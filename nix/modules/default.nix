@@ -89,17 +89,16 @@ in
       default = [ ];
       example = [ "python" "node" "podman" "claude-code" ];
       description = ''
-        Command-line tools and games, one by one: the keys in tools.json
-        (python, node, go, rust, java, build, podman, qemu, claude-code,
-        herdr, vscode, gh, glab, aws, opentofu, kubectl, steam, lutris).
+        Tools and desktop apps, one by one: the keys in tools.json (gh,
+        claude-code, podman, qemu, ...; apps such as vscode, slack, steam,
+        which Get Apps and dm-apps add and remove).
       '';
     };
 
-    # Apps that need system setup or belong on the command line. Other GUI
-    # apps come from Flathub (GNOME Software, or `flatpaks` below), which
-    # needs no rebuild; chat, media and devGui are for machines that prefer
-    # nixpkgs copies. dev, cloud and gaming are shorthands for sets of
-    # `tools` (tools.json, "legacy"), kept for existing settings.
+    # App groups from before apps were picked one by one (`tools`, Get
+    # Apps), kept for existing settings and this repo's own machines.
+    # browsers is what the installer's Firefox switch sets. dev, cloud and
+    # gaming are shorthands for sets of `tools` (tools.json, "legacy").
     apps = {
       dev = bool false "All the dev tools: languages, build tools, Podman, QEMU, Claude Code, herdr.";
       devGui = bool false "VS Code, DBeaver and Podman Desktop from nixpkgs (or get them from Flathub).";
@@ -119,9 +118,9 @@ in
       default = [ ];
       example = [ "com.slack.Slack" "com.spotify.Client" ];
       description = ''
-        Flathub apps installed in the background at startup when missing (the
-        installer's "Get apps" picks). Removing one here doesn't uninstall it;
-        use GNOME Software for that.
+        Flathub apps installed in the background at startup when missing
+        (answers files, and installs from before Get Apps). Removing one here
+        doesn't uninstall it; use GNOME Software for that.
       '';
     };
 

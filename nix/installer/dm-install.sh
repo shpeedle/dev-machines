@@ -211,37 +211,6 @@ fi
 
 # ---------------------------------------------------------------- questions
 
-# "Get apps" choices: Flathub ID, then the name shown
-flathub_picks() {
-  cat <<'APPS'
-com.google.Chrome Google Chrome
-com.brave.Browser Brave
-org.chromium.Chromium Chromium
-io.dbeaver.DBeaverCommunity DBeaver (databases)
-io.podman_desktop.PodmanDesktop Podman Desktop
-com.slack.Slack Slack
-com.discordapp.Discord Discord
-org.mozilla.Thunderbird Thunderbird (mail)
-com.spotify.Client Spotify
-org.videolan.VLC VLC
-com.obsproject.Studio OBS Studio
-org.gimp.GIMP GIMP
-md.obsidian.Obsidian Obsidian
-com.bitwarden.desktop Bitwarden
-APPS
-}
-# Picked names (one per line) -> JSON list of Flathub IDs
-flathub_ids() {
-  local name ids=()
-  while IFS= read -r name; do
-    if [[ -n $name ]]; then
-      ids+=("$(flathub_picks | awk -v n="$name" 'substr($0, index($0, " ") + 1) == n { print $1 }')")
-    fi
-  done <<<"$1"
-  jq -nc '$ARGS.positional' --args "${ids[@]}"
-}
-
-
 if ask; then
   title "About you"
   fullname=$(gum input --header "Your name" --placeholder "Alex Smith")
@@ -282,7 +251,7 @@ if ask; then
   note "Languages and runtimes (Python, Node.js, Go, Rust, ...) go in each project's"
   note "flake.nix instead: run 'dm-devshell python' in a project folder. Here: tools"
   note "for the whole computer; change them later in the Dev Machines app."
-  mapfile -t tool_names < <(jq -r '.tools[] | select(.hidden != true) | .name' "$TOOLS")
+  mapfile -t tool_names < <(jq -r '.tools[] | select(.hidden != true and .app != true) | .name' "$TOOLS")
   picked_tools=$(choose_many --height 20 --header "Tools (x to tick or untick, Enter to continue)" \
     --selected "$(jq -r '.default as $d | [.tools[] | select(.key | IN($d[])) | .name] | join(",")' "$TOOLS")" \
     "${tool_names[@]}" || true)
@@ -290,12 +259,7 @@ if ask; then
   title "Web browser"
   firefox=true
   if ! gum confirm "Install Firefox?" --affirmative "Yes" --negative "No"; then firefox=false; fi
-
-  title "Get apps"
-  note "Installed from Flathub in the background after the first start (they show up"
-  note "in the app menu when ready). Everything else: GNOME Software, one click each."
-  flatpaks=$(flathub_picks | cut -d' ' -f2- | choose_many --height 17 \
-    --header "Apps (x to tick, Enter to continue; none is fine)" || true)
+  note "Other apps (Chrome, VS Code, Slack, Steam, ...): Get Apps opens after you log in."
 
   title "Disk"
   mapfile -t disks < <(disk_choices)
@@ -323,12 +287,10 @@ if ask; then
     --argjson gnome "$(has "$desktops" GNOME)" --argjson niri "$(has "$desktops" niri)" \
     --argjson tools "$(jq -c --arg picked "$picked_tools" \
       '($picked | split("\n")) as $p | [.tools[] | select(.name | IN($p[])) | .key]' "$TOOLS")" \
-    --argjson flatpaks "$(flathub_ids "$flatpaks")" \
     --argjson browsers "$([[ $firefox == true ]] && echo '["firefox"]' || echo '[]')" \
     '{user: {name: $name, fullName: $full}, hostName: $host, timeZone: $tz, keyboardLayout: $kb,
       laptop: $laptop, desktops: {gnome: $gnome, niri: $niri},
       tools: $tools, apps: {browsers: $browsers},
-      flatpaks: $flatpaks,
       theme: {accent: $accent, dark: $dark}}')
 else
   settings=$(jq -e '.settings' "$answers")
@@ -492,8 +454,8 @@ gum style --border normal --border-foreground 42 --padding "1 3" \
   "$(gum style --bold --foreground 42 "Done!")" \
   "" \
   "Remove the USB stick and restart. Log in as $username." \
-  "Apps you picked install in the background after the first start." \
-  "More apps: GNOME Software. Desktops, tools, theme: the Dev Machines app." \
+  "Get Apps opens after you log in (Super+Shift+A any time; dm-apps in a terminal)." \
+  "Desktops, tools, theme: the Dev Machines app." \
   "Your config is in /etc/nixos (settings.json); after changing it run:" \
   "  sudo nixos-rebuild switch"
 if ask; then

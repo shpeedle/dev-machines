@@ -13,6 +13,7 @@ PaperWM replaces some GNOME defaults (Super+V, Ctrl+Alt+←/→, Super+arrows).
 |---|---|---|
 | Search apps, files, settings | Super, then type | Activities overview |
 | Show all apps | Super+A | |
+| Install or remove apps (Get Apps) | Super+Shift+A | Installer machines; tick apps, Enter installs |
 | Open a dock app (1st, 2nd, …) | Super+1 … Super+9 | Focuses it if already open |
 | Open a new window of a dock app | Super+Ctrl+1 … 9 | |
 | Open a terminal | Ctrl+Alt+T | |

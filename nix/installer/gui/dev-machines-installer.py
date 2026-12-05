@@ -42,24 +42,6 @@ def load_tools():
 
 CATALOG = load_tools()
 
-# Flathub apps offered on the Apps page: (ID, name, what it is)
-FLATHUB = [
-    ("com.google.Chrome", "Google Chrome", "Web browser"),
-    ("com.brave.Browser", "Brave", "Web browser"),
-    ("org.chromium.Chromium", "Chromium", "Web browser"),
-    ("io.dbeaver.DBeaverCommunity", "DBeaver", "Database tool"),
-    ("io.podman_desktop.PodmanDesktop", "Podman Desktop", "Containers"),
-    ("com.slack.Slack", "Slack", "Team chat"),
-    ("com.discordapp.Discord", "Discord", "Chat and voice"),
-    ("org.mozilla.Thunderbird", "Thunderbird", "Email"),
-    ("com.spotify.Client", "Spotify", "Music"),
-    ("org.videolan.VLC", "VLC", "Video player"),
-    ("com.obsproject.Studio", "OBS Studio", "Recording and streaming"),
-    ("org.gimp.GIMP", "GIMP", "Image editor"),
-    ("md.obsidian.Obsidian", "Obsidian", "Notes"),
-    ("com.bitwarden.desktop", "Bitwarden", "Password manager"),
-]
-
 KEYBOARDS = [
     ("us", "English (US)"), ("gb", "English (UK)"), ("ca", "Canadian"), ("de", "German"),
     ("fr", "French"), ("es", "Spanish"), ("latam", "Spanish (Latin America)"), ("it", "Italian"),
@@ -469,7 +451,7 @@ class Tools(Page):
         groups = [info]
         self.rows = {}
         for tool in CATALOG["tools"]:
-            if tool.get("hidden"):
+            if tool.get("hidden") or tool.get("app"):  # apps: Get Apps, after the install
                 continue
             if groups[-1].get_title() != tool["group"]:
                 groups.append(group(tool["group"]))
@@ -478,6 +460,11 @@ class Tools(Page):
             self.rows[tool["key"]] = row
             groups[-1].add(row)
         groups[1].set_description("For the whole computer. Change them later in the Dev Machines app.")
+        web = group("Web browser", "Other apps (Chrome, VS Code, Slack, Steam, …): Get Apps, which opens "
+                                   "after you log in.")
+        self.firefox = Adw.SwitchRow(title="Firefox", subtitle="Web browser", active=True)
+        web.add(self.firefox)
+        groups.append(web)
         return page_of(*groups)
 
     @staticmethod
@@ -486,26 +473,6 @@ class Tools(Page):
 
     def values(self):
         return [k for k, r in self.rows.items() if r.get_active()]
-
-
-class Apps(Page):
-    title = "Apps"
-
-    def build(self):
-        b = group("Web browser", "Installed with the system. Other browsers are below, from Flathub.")
-        self.firefox = Adw.SwitchRow(title="Firefox", subtitle="Web browser", active=True)
-        b.add(self.firefox)
-        g = group("Apps from Flathub", "Installed in the background after the first start; they appear in the "
-                                       "app menu when ready. Find more any time in GNOME Software.")
-        self.rows = {}
-        for app_id, name, what in FLATHUB:
-            row = Adw.SwitchRow(title=name, subtitle=what)
-            self.rows[app_id] = row
-            g.add(row)
-        return page_of(b, g)
-
-    def values(self):
-        return [i for i, r in self.rows.items() if r.get_active()]
 
     def browsers(self):
         return ["firefox"] if self.firefox.get_active() else []
@@ -584,10 +551,9 @@ class Summary(Page):
         w = self.win
         if self.page:
             self.box.remove(self.page)
-        you, region, look, tools, apps, disk = (w.pages[k] for k in ("you", "region", "look", "tools", "apps", "disk"))
+        you, region, look, tools, disk = (w.pages[k] for k in ("you", "region", "look", "tools", "disk"))
         tz, kb = region.values()
-        tool_names = [Tools.name_of(k) for k in tools.values()]
-        app_names = (["Firefox"] if apps.browsers() else []) + [n for i, n, _ in FLATHUB if i in apps.values()]
+        tool_names = [Tools.name_of(k) for k in tools.values()] + (["Firefox"] if tools.browsers() else [])
         g = group("Summary")
         rows = [
             ("You", f"{you.name.get_text().strip()} ({you.user.get_text()})"),
@@ -597,7 +563,6 @@ class Summary(Page):
                                                    ("niri", look.niri.get_active())) if on)),
             ("Look", f"{look.accent.title()}, {'dark' if look.dark() else 'light'}"),
             ("Tools", ", ".join(tool_names) or "None"),
-            ("Apps", ", ".join(app_names) or "None"),
         ]
         for title, value in rows:
             row = Adw.ActionRow(title=title, subtitle=GLib.markup_escape_text(value))
@@ -615,7 +580,7 @@ class Summary(Page):
 
     def answers(self):
         w = self.win
-        you, region, look, tools, apps, disk = (w.pages[k] for k in ("you", "region", "look", "tools", "apps", "disk"))
+        you, region, look, tools, disk = (w.pages[k] for k in ("you", "region", "look", "tools", "disk"))
         tz, kb = region.values()
         return {
             "disk": disk.choice["name"],
@@ -629,8 +594,7 @@ class Summary(Page):
                 "keyboardLayout": kb,
                 "desktops": {"gnome": look.gnome.get_active(), "niri": look.niri.get_active()},
                 "tools": tools.values(),
-                "apps": {"browsers": apps.browsers()},
-                "flatpaks": apps.values(),
+                "apps": {"browsers": tools.browsers()},
                 "theme": {"accent": look.accent, "dark": look.dark()},
             },
         }
@@ -742,8 +706,9 @@ class Finished(Page):
             self.status.set_icon_name("object-select-symbolic")
             self.status.set_title("All Set")
             self.status.set_description("Remove the USB stick, then restart and log in.\n"
-                                        "Apps you picked install in the background after the first start. "
-                                        "More apps: GNOME Software. Desktops, tools and theme: the Dev Machines app.")
+                                        "Get Apps opens after you log in, to install apps like Chrome, VS Code "
+                                        "or Slack (Super+Shift+A any time). Desktops, tools and theme: the "
+                                        "Dev Machines app.")
             b = Gtk.Button(label="Restart", css_classes=["pill", "suggested-action"])
             b.connect("clicked", lambda *_: sh("sudo", "systemctl", "reboot"))
             self.buttons.append(b)
@@ -769,7 +734,7 @@ class Finished(Page):
 
 
 class Window(Adw.ApplicationWindow):
-    ORDER = ["welcome", "network", "you", "region", "look", "tools", "apps", "disk", "summary", "install", "done"]
+    ORDER = ["welcome", "network", "you", "region", "look", "tools", "disk", "summary", "install", "done"]
 
     def __init__(self, app, hw):
         super().__init__(application=app, title="Install Dev Machines", default_width=1100, default_height=760)
@@ -791,7 +756,7 @@ class Window(Adw.ApplicationWindow):
 
         self.stack = Gtk.Stack(transition_type=Gtk.StackTransitionType.SLIDE_LEFT_RIGHT, vexpand=True)
         classes = {"welcome": Welcome, "network": Network, "you": You, "region": Region, "look": Look,
-                   "tools": Tools, "apps": Apps, "disk": Disk, "summary": Summary, "install": Install,
+                   "tools": Tools, "disk": Disk, "summary": Summary, "install": Install,
                    "done": Finished}
         for key in self.ORDER:
             page = classes[key](self)

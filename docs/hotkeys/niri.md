@@ -21,6 +21,7 @@ time (or auto-hiding at the screen edge): Dux Shell settings, Dock.
 | Keys | Does |
 |---|---|
 | Super+Space or Super+A | App launcher |
+| Super+Shift+A | Install or remove apps (Get Apps; installer machines) |
 | Super+Enter or Super+T | New terminal (Ptyxis) |
 | Super+Shift+V | Clipboard history |
 | Super+V | Notifications |
