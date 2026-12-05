@@ -24,4 +24,20 @@ lib.mkIf osConfig.devMachines.desktops.niri {
       force = true;
     };
   };
+
+  # Dux Shell's wallpaper and light/dark mode, in place before its first
+  # start, so the first niri login doesn't show its default background until
+  # dms-defaults (nix/modules/niri.nix) catches up. Only when the file is
+  # missing: after that, the wallpaper picked in Dux Shell stays.
+  home.activation.duxSession = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    session="$HOME/.local/state/dms/session.json"
+    if [ ! -e "$session" ]; then
+      run mkdir -p "$(dirname "$session")"
+      run cp ${builtins.toFile "dms-session.json" (builtins.toJSON {
+        wallpaperPath = "/run/current-system/sw/share/backgrounds/dev-machines/wallpaper.png";
+        isLightMode = !osConfig.devMachines.theme.dark;
+      })} "$session"
+      run chmod u+w "$session"
+    fi
+  '';
 }

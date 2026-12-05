@@ -74,8 +74,9 @@ lib.mkIf osConfig.devMachines.desktops.gnome {
       intellihide-mode = "ALL_WINDOWS";
     };
 
-    # Style and accent color from devMachines.theme, and the mountain photo
-    # wallpaper on the desktop and lock screen. niri's Dux
+    # Style and accent color from devMachines.theme, and the wallpaper on
+    # the desktop and lock screen (also GNOME's defaults: nix/modules/gnome.nix,
+    # so the first login doesn't flash GNOME's own). niri's Dux
     # Shell uses the same theme and wallpaper (nix/modules/niri.nix).
     "org/gnome/desktop/interface" = {
       color-scheme = if theme.dark then "prefer-dark" else "default";

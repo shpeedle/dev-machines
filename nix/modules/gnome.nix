@@ -3,8 +3,29 @@
 # Extension and GNOME settings (PaperWM half-width windows, shortcuts,
 # accent color, wallpaper) are in nix/home/gnome.nix.
 { config, lib, pkgs, ... }:
+let
+  theme = config.devMachines.theme;
+  wallpaper = "file:///run/current-system/sw/share/backgrounds/dev-machines/wallpaper.png";
+in
 lib.mkIf config.devMachines.desktops.gnome {
   services.desktopManager.gnome.enable = true;
+
+  # The wallpaper and style as GNOME's defaults too, so a new user's first
+  # login starts with them instead of GNOME's own, which showed until
+  # home-manager's settings (nix/home/gnome.nix) landed a moment later.
+  services.desktopManager.gnome.extraGSettingsOverrides = ''
+    [org.gnome.desktop.background]
+    picture-uri='${wallpaper}'
+    picture-uri-dark='${wallpaper}'
+    picture-options='zoom'
+
+    [org.gnome.desktop.screensaver]
+    picture-uri='${wallpaper}'
+
+    [org.gnome.desktop.interface]
+    color-scheme='${if theme.dark then "prefer-dark" else "default"}'
+    accent-color='${theme.accent}'
+  '';
 
   environment.systemPackages = with pkgs; [
     gnome-tweaks gnome-extension-manager
