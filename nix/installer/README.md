@@ -1,7 +1,7 @@
 # dev-machines installer (prototype)
 
 A USB installer that sets up a computer with this repo's NixOS desktop:
-GNOME with PaperWM, niri with Dux Shell, and the tools you pick. It
+niri with Dux Shell, and the tools you pick. It
 detects the hardware, asks a few questions and installs; no NixOS
 knowledge needed.
 
@@ -25,7 +25,7 @@ computer from it with Secure Boot off.
 
 It starts by itself: a full-screen GNOME-style app (GTK 4 + libadwaita, in
 the `cage` kiosk) that walks through Welcome, Internet (Wi-Fi list and
-password), About you, Region, Desktop and look (live accent preview), Tools
+password), About you, Region, Look (live accent preview), Tools
 (and Firefox), Disk, and a summary with an erase confirmation, then shows the
 install's progress. Mouse or keyboard (Alt+N next, Alt+B back).
 
@@ -48,7 +48,7 @@ pick **Text installer** in the USB's boot menu, or press Ctrl+Alt+F2 and run
 |---|---|
 | Checks | UEFI boot, internet (offers Wi-Fi setup, `nmtui`), switches to performance power mode, warns when a laptop is on battery |
 | Detects | laptop or desktop; graphics: Intel, AMD, NVIDIA (open driver, GTX 16xx / RTX 20xx and newer), and PRIME offload with bus IDs on laptops with two GPUs |
-| Asks | name, username, password, computer name, time zone, keyboard; desktops (GNOME, niri); accent color, dark or light; tools for the whole computer one by one (GitHub and GitLab CLIs, Claude Code, containers and VMs, gaming); only picked tools download; Firefox or not; disk, and whether to encrypt it |
+| Asks | name, username, password, computer name, time zone, keyboard; accent color, dark or light; tools for the whole computer one by one (GitHub and GitLab CLIs, Claude Code, containers and VMs, gaming); only picked tools download; Firefox or not; disk, and whether to encrypt it |
 | Installs | erases the disk (1 GiB EFI partition + ext4, optionally LUKS-encrypted), writes `/etc/nixos`, checks the config, `nixos-install`, sets the password |
 
 Each installed machine gets its own small config in `/etc/nixos`:
@@ -68,7 +68,7 @@ Afterwards:
   terminal: `dm-apps`, `dm-apps add slack zoom`, `dm-apps rm zoom`. They
   come from nixpkgs, so they're pinned and roll back with the system.
   Anything not listed: GNOME Software (Flathub).
-- **Desktops, tools, theme:** the **Dev Machines** app (checkboxes;
+- **Tools, theme:** the **Dev Machines** app (checkboxes;
   it edits `settings.json` and rebuilds, and puts the old settings back if
   the rebuild fails). Or edit `settings.json` and `sudo nixos-rebuild switch`.
 - **Adding a tool** only downloads that tool. The catalog is
@@ -129,7 +129,7 @@ it on a USB stick.
 
 Built on [NixOS](https://nixos.org) and
 [home-manager](https://github.com/nix-community/home-manager), with
-[GNOME](https://www.gnome.org), [PaperWM](https://github.com/paperwm/PaperWM),
+GNOME's apps,
 [niri](https://github.com/YaLTeR/niri) and
 [Dux Shell](https://duxlabs.dev) by Dux Labs (MIT license; formerly
 DankMaterialShell), which draws niri's bar, launcher, notifications and lock

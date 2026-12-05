@@ -11,10 +11,6 @@
     "hostName": "tester-vm",
     "timeZone": "America/Denver",
     "keyboardLayout": "us",
-    "desktops": {
-      "gnome": true,
-      "niri": true
-    },
     "theme": {
       "accent": "teal",
       "dark": true

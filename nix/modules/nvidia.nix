@@ -12,7 +12,7 @@ lib.mkIf cfg.enable {
 
   hardware.nvidia = {
     open = true;
-    modesetting.enable = true; # needed for GNOME on Wayland
+    modesetting.enable = true; # needed for Wayland compositors (niri)
     nvidiaSettings = true;
     package = config.boot.kernelPackages.nvidiaPackages.stable;
 

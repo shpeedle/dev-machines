@@ -3,7 +3,7 @@
 { config, lib, pkgs, ... }:
 let
   cfg = config.devMachines.apps;
-  desktop = config.devMachines.desktops.gnome || config.devMachines.desktops.niri;
+  desktop = config.devMachines.desktops.niri;
   browser = name: lib.elem name cfg.browsers;
 
   catalog = lib.importJSON ./tools.json;

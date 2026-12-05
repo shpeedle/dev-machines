@@ -24,7 +24,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 APP_ID = "io.github.shpeedle.DevMachinesInstaller"
 
-# GNOME's accent colors (also used by Dux Shell's matching themes)
+# Accent colors (GNOME's palette, for this window; Dux Shell has matching themes)
 ACCENTS = [
     ("blue", "#3584e4"), ("teal", "#2190a4"), ("green", "#3a944a"), ("yellow", "#c88800"),
     ("orange", "#ed5b00"), ("red", "#e62d42"), ("pink", "#d56199"), ("purple", "#9141ac"),
@@ -133,7 +133,7 @@ class Welcome(Page):
     def build(self):
         hw = self.win.hw
         status = Adw.StatusPage(icon_name="computer-symbolic", title="Dev Machines",
-                                description=f"NixOS {hw.get('release', '')} with GNOME (PaperWM) and niri, "
+                                description=f"NixOS {hw.get('release', '')} with niri and Dux Shell, "
                                             "set up with your tools, apps and theme.\n"
                                             "This erases the disk you choose.")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -387,18 +387,9 @@ class Region(Page):
 
 
 class Look(Page):
-    title = "Desktop and Look"
+    title = "Look"
 
     def build(self):
-        d = group("Desktops", "Install one or both, and pick at the login screen (gear icon).")
-        self.gnome = Adw.SwitchRow(title="GNOME", subtitle="With PaperWM: windows side by side on a scrolling strip",
-                                   active=True)
-        self.niri = Adw.SwitchRow(title="niri", subtitle="Scrolling tiling, with the Dux Shell bar and launcher",
-                                  active=True)
-        for r in (self.gnome, self.niri):
-            r.connect("notify::active", self.changed)
-            d.add(r)
-
         a = group("Accent color")
         swatches = Gtk.Box(spacing=16, halign=Gtk.Align.START, margin_top=6, margin_bottom=6, margin_start=6)
         self.accent = "blue"
@@ -422,7 +413,7 @@ class Look(Page):
         self.style.set_active_name("dark")
         self.style.connect("notify::active-name", lambda *_: self.win.set_dark(self.dark()))
         s.add(self.style)
-        return page_of(d, a, s)
+        return page_of(a, s)
 
     def pick_accent(self, name):
         self.accent = name
@@ -430,10 +421,6 @@ class Look(Page):
 
     def dark(self):
         return self.style.get_active_name() != "light"
-
-    def can_next(self):
-        return self.gnome.get_active() or self.niri.get_active()
-
 
 class Tools(Page):
     title = "Tools"
@@ -559,8 +546,6 @@ class Summary(Page):
             ("You", f"{you.name.get_text().strip()} ({you.user.get_text()})"),
             ("Computer", you.host.get_text()),
             ("Region", f"{tz}, keyboard: {dict(KEYBOARDS)[kb]}"),
-            ("Desktops", ", ".join(n for n, on in (("GNOME", look.gnome.get_active()),
-                                                   ("niri", look.niri.get_active())) if on)),
             ("Look", f"{look.accent.title()}, {'dark' if look.dark() else 'light'}"),
             ("Tools", ", ".join(tool_names) or "None"),
         ]
@@ -592,7 +577,6 @@ class Summary(Page):
                 "hostName": you.host.get_text(),
                 "timeZone": tz,
                 "keyboardLayout": kb,
-                "desktops": {"gnome": look.gnome.get_active(), "niri": look.niri.get_active()},
                 "tools": tools.values(),
                 "apps": {"browsers": tools.browsers()},
                 "theme": {"accent": look.accent, "dark": look.dark()},
@@ -707,7 +691,7 @@ class Finished(Page):
             self.status.set_title("All Set")
             self.status.set_description("Remove the USB stick, then restart and log in.\n"
                                         "Get Apps opens after you log in, to install apps like Chrome, VS Code "
-                                        "or Slack (Super+Shift+A any time). Desktops, tools and theme: the "
+                                        "or Slack (Super+Shift+A any time). Tools and theme: the "
                                         "Dev Machines app.")
             b = Gtk.Button(label="Restart", css_classes=["pill", "suggested-action"])
             b.connect("clicked", lambda *_: sh("sudo", "systemctl", "reboot"))

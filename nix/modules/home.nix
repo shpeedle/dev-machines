@@ -1,5 +1,5 @@
-# The user's own config via home-manager: the shared dotfiles, plus GNOME
-# and niri settings (nix/home/).
+# The user's own config via home-manager: the shared dotfiles, plus niri
+# and Dux Shell settings (nix/home/).
 { config, ... }:
 {
   home-manager = {

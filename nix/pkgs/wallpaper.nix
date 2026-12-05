@@ -1,4 +1,4 @@
-# Desktop wallpaper for GNOME and niri: NixOS's "nineish dark gray" (the
+# Desktop wallpaper: NixOS's "nineish dark gray" (the
 # snowflake logo on dark gray, 4K) from nixos-artwork. Installed at
 # /run/current-system/sw/share/backgrounds/dev-machines/wallpaper.png.
 # Any image there works; other NixOS ones: nixos-artwork.wallpapers.*.

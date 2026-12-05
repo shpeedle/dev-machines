@@ -33,7 +33,7 @@ python3Packages.buildPythonApplication {
       desktopName = "Get Apps";
       comment = "Install apps like Chrome, VS Code, Slack and Steam";
       exec = "dev-machines-apps";
-      icon = "system-software-install";
+      icon = "org.gnome.Software"; # GNOME Software's (installed with the desktop)
       categories = [ "System" "PackageManager" ];
       keywords = [ "apps" "install" "software" "programs" ];
       startupNotify = true;

@@ -1,7 +1,7 @@
 # dev-machines
 
-My dev machines as a NixOS config: GNOME with PaperWM and niri with Dux
-Shell, the shell setup, and the tools picked for each machine. One flake
+My dev machines as a NixOS config: the niri desktop with Dux Shell, the
+shell setup, and the tools picked for each machine. One flake
 (`flake.nix` + `nix/`) describes every machine; a rebuild makes a machine
 match it, and a bad update rolls back from the boot menu.
 
@@ -42,7 +42,7 @@ or `dm-apps add slack` in a terminal; it opens by itself at the first login.
 | Group | Tools |
 |---|---|
 | Everywhere | zsh (Starship prompt, autosuggestions, fzf), tmux with resurrect/continuum (`t`), git, ripgrep, fd, eza, bat, zoxide, btop, lazygit (`lg`), delta, jq |
-| Desktops | GNOME with PaperWM (scrolling tiling) and extensions (Clipboard Indicator, Vitals, Caffeine, Just Perfection, Blur my Shell, Executor, Dash to Dock, AppIndicator); niri with Dux Shell as a second session; Gradia/Satty screenshots (Super+Shift+S) |
+| Desktop | niri (scrolling tiling) with Dux Shell (bar, launcher, dock, notifications, clipboard history, lock and login screens); Files, Text Editor, image and PDF viewers, Calculator; Satty screenshots (Super+Shift+S) |
 | Tools, picked per machine | Python, Node.js, Go, Rust, Java, build tools, Podman, QEMU, Claude Code, herdr, gh, glab, AWS CLI, OpenTofu, kubectl ([catalog](nix/modules/tools.json)) |
 | Apps | Firefox from the installer; Chrome, Brave, VS Code, Zed, Slack, Discord, Spotify, OBS and more from Get Apps (`"app": true` in the [catalog](nix/modules/tools.json)); anything else from Flathub via GNOME Software |
 | Projects | `dm-devshell python` (node, go, rust, c, java, cloud) gives a project its own tools in `flake.nix`, loaded by direnv on `cd`; `, cmd` runs a command once |
@@ -55,7 +55,7 @@ The settings that choose all this are `devMachines.*`, listed in
 explains how things are set up; [docs/roadmap.md](docs/roadmap.md) lists
 ideas for later.
 
-**Hotkeys and shortcuts** (PaperWM, niri, GNOME, zsh, tmux, lazygit) are in
+**Hotkeys and shortcuts** (niri, zsh, tmux, lazygit) are in
 [docs/hotkeys/](docs/hotkeys/README.md), one file per area.
 
 ## Adding things
@@ -75,10 +75,10 @@ New files must be tracked by git (`git add`) before a flake build sees them.
 ```
 flake.nix         machines (desktop, laptop), the installer ISO, templates
 nix/modules/      the dev-machines NixOS module (devMachines.* settings)
-nix/home/         per-user config via home-manager: dotfiles, GNOME, niri
+nix/home/         per-user config via home-manager: dotfiles, niri, Dux Shell
 nix/hosts/        my machines: hardware and personal choices
 nix/installer/    installer USB: graphical app, text wizard, VM test
-nix/pkgs/         packages built here (PaperWM, wallpaper, Dev Machines app, Get Apps)
+nix/pkgs/         packages built here (wallpaper, Dev Machines app, Get Apps)
 templates/        project dev shells (dm-devshell)
 dotfiles/         shared zsh, git, tmux, starship config
 docs/             decisions, roadmap, hotkeys, own-machine setup

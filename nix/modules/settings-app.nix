@@ -1,5 +1,5 @@
 # For machines set up by the installer (devMachines.settingsApp):
-#   Dev Machines   desktops, tools and theme as checkboxes
+#   Dev Machines   tools and theme as checkboxes
 #   Get Apps       desktop apps as checkboxes (Super+Shift+A; opens by itself
 #                  at the first login); dm-apps does the same in a terminal
 # All of them edit /etc/nixos/settings.json and rebuild through dm-apply.
@@ -51,17 +51,20 @@ let
   desktop-entry = pkgs.makeDesktopItem {
     name = "dev-machines-settings";
     desktopName = "Dev Machines";
-    comment = "Desktops, tools and theme";
+    comment = "Tools and theme";
     exec = "dev-machines-settings";
-    icon = "preferences-system";
+    icon = "nix-snowflake";
     categories = [ "Settings" "System" ];
   };
-  desktops = config.devMachines.desktops;
 in
-lib.mkIf (config.devMachines.settingsApp && (desktops.gnome || desktops.niri)) {
+lib.mkIf (config.devMachines.settingsApp && config.devMachines.desktops.niri) {
   environment.systemPackages = [ dm-apply dm-apply-policy dm-apps get-apps settings-app desktop-entry ];
 
-  # Get Apps opens once by itself, at a user's first login (GNOME or niri);
+  # The apps ask for the password through pkexec (/run/wrappers/bin/pkexec),
+  # which NixOS 26.11 no longer installs unless asked
+  security.polkit.enablePkexecWrapper = true;
+
+  # Get Apps opens once by itself, at a user's first login;
   # it leaves the marker when it opens.
   systemd.user.services.dev-machines-get-apps = {
     description = "Get Apps at the first login";

@@ -1,5 +1,5 @@
-# dm-install: set up this computer with dev-machines (NixOS + GNOME/PaperWM
-# + niri). Detects the hardware, asks a few questions, erases the chosen
+# dm-install: set up this computer with dev-machines (NixOS + niri with Dux
+# Shell). Detects the hardware, asks a few questions, erases the chosen
 # disk and installs. Packaged by dm-install.nix (which runs shellcheck and
 # sets errexit, nounset and pipefail).
 #
@@ -172,7 +172,7 @@ fi
 clear || true
 gum style --border normal --border-foreground "$BLUE" --padding "1 3" --margin "1 0" \
   "$(gum style --bold --foreground "$BLUE" "dev-machines installer")" \
-  "NixOS $RELEASE · GNOME with PaperWM · niri" \
+  "NixOS $RELEASE · niri with Dux Shell" \
   "" \
   "This sets up the whole computer: desktop, apps and settings." \
   "It erases the disk you pick. Quit any time before the last question with Ctrl+C."
@@ -236,14 +236,7 @@ if ask; then
   timezone=$(timedatectl list-timezones | gum filter --header "Time zone (type to search, e.g. Denver)" --placeholder "City")
   keyboard=$(gum input --header "Keyboard layout (us, gb, de, fr, ...)" --value us)
 
-  title "Desktop"
-  note "Both can be installed; pick one at the login screen (gear icon)."
-  while :; do
-    desktops=$(choose_many --header "Desktops (x to tick or untick, Enter to continue)" \
-      --selected "GNOME with PaperWM,niri with Dux Shell" "GNOME with PaperWM" "niri with Dux Shell")
-    [[ -n $desktops ]] && break
-    warn "Pick at least one."
-  done
+  title "Look"
   accent=$(gum choose --header "Accent color" blue teal green yellow orange red pink purple)
   style=$(gum choose --header "Style" Dark Light)
 
@@ -284,12 +277,11 @@ if ask; then
     --arg tz "$timezone" --arg kb "$keyboard" --arg accent "$accent" \
     --argjson dark "$([[ $style == Dark ]] && echo true || echo false)" \
     --argjson laptop "$laptop" \
-    --argjson gnome "$(has "$desktops" GNOME)" --argjson niri "$(has "$desktops" niri)" \
     --argjson tools "$(jq -c --arg picked "$picked_tools" \
       '($picked | split("\n")) as $p | [.tools[] | select(.name | IN($p[])) | .key]' "$TOOLS")" \
     --argjson browsers "$([[ $firefox == true ]] && echo '["firefox"]' || echo '[]')" \
     '{user: {name: $name, fullName: $full}, hostName: $host, timeZone: $tz, keyboardLayout: $kb,
-      laptop: $laptop, desktops: {gnome: $gnome, niri: $niri},
+      laptop: $laptop,
       tools: $tools, apps: {browsers: $browsers},
       theme: {accent: $accent, dark: $dark}}')
 else
@@ -323,7 +315,6 @@ jq -r --slurpfile c "$TOOLS" '
   "  User:      \(.user.fullName // "") (\(.user.name))",
   "  Computer:  \(.hostName)\(if .laptop then " (laptop)" else "" end)",
   "  Region:    \(.timeZone // "America/Denver"), keyboard \(.keyboardLayout // "us")",
-  "  Desktops:  \([if .desktops.gnome != false then "GNOME" else empty end, if .desktops.niri != false then "niri" else empty end] | join(", "))",
   "  Look:      \(.theme.accent // "blue"), \(if .theme.dark == false then "light" else "dark" end)",
   "  Tools:     \([$c[0].tools[] | select(.key | IN($t[])) | .name] | join(", ") | if . == "" then "none" else . end)",
   "  Apps:      \(((if (.apps.browsers // ["firefox"]) | index("firefox") then ["Firefox"] else [] end) + ((.flatpaks // []) | map(split(".") | last))) | join(", ") | if . == "" then "none" else . end)",
@@ -455,7 +446,7 @@ gum style --border normal --border-foreground 42 --padding "1 3" \
   "" \
   "Remove the USB stick and restart. Log in as $username." \
   "Get Apps opens after you log in (Super+Shift+A any time; dm-apps in a terminal)." \
-  "Desktops, tools, theme: the Dev Machines app." \
+  "Tools and theme: the Dev Machines app." \
   "Your config is in /etc/nixos (settings.json); after changing it run:" \
   "  sudo nixos-rebuild switch"
 if ask; then

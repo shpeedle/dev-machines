@@ -3,15 +3,16 @@
 Keywords: niri, tiling, scrolling, windows, workspaces, focus, move window,
 width, column, stack, floating, launcher, dock, Dux Shell, Super key.
 
-niri is the scrolling-tiling desktop offered next to GNOME on NixOS: pick
-"Niri" on the login screen (gear icon). Its keys follow PaperWM's
-([paperwm.md](paperwm.md)) wherever niri has the same action. Config:
-`nix/home/niri.kdl`. **Super+Shift+/** shows every binding on screen.
+niri is the desktop: scrolling tiling, where windows sit in a row of
+columns that scrolls sideways. Its keys follow PaperWM's (the GNOME
+extension these machines used before) wherever niri has the same action.
+Config: `nix/home/niri.kdl`. **Super+Shift+/** shows every binding on
+screen.
 
 The top bar, launcher, notifications, clipboard history and lock screen are
 Dux Shell (formerly DankMaterialShell).
 
-The dock shows in the overview (Super+Tab), like GNOME's dash; right-click
+The dock shows in the overview (Super+Tab); right-click
 an app in the launcher, "Add to dock", to pin it. Super on its own does
 nothing: niri can't bind a lone modifier key. To keep the dock on all the
 time (or auto-hiding at the screen edge): Dux Shell settings, Dock.
@@ -31,7 +32,7 @@ time (or auto-hiding at the screen edge): Dux Shell settings, Dock.
 | Super+Tab | Overview of all workspaces, with the dock |
 | Super+Backspace or Super+Q | Close the window |
 
-## Focus and move (same as PaperWM)
+## Focus and move
 
 | Keys | Does |
 |---|---|
@@ -56,7 +57,7 @@ Workspaces are stacked vertically; an empty one is always waiting at the bottom.
 | Super+Ctrl+1 … 5 | Send the column to workspace 1-5 |
 | Super+mouse wheel | Scroll workspaces (up/down) or columns (left/right) |
 
-## Sizing (same as PaperWM)
+## Sizing
 
 New windows open at half width, so two fill the screen.
 
@@ -78,4 +79,6 @@ New windows open at half width, so two fill the screen.
 | Super+Shift+S | Screenshot an area and annotate it in Satty (arrows, boxes, text, blur); Ctrl+C copies, Ctrl+S saves |
 | Print / Ctrl+Print / Alt+Print | Screenshot: pick an area / whole screen / window (saved to ~/Pictures/Screenshots and copied) |
 | Super+Ctrl+Escape | Let a VM or game window take every key (press again to undo) |
+| Ctrl+. or Ctrl+; | Emoji picker, in text fields of GTK apps (Files, Text Editor, ...) |
+| Ctrl+? | Show a GTK app's own shortcuts |
 | Super+Shift+E | Log out of niri |

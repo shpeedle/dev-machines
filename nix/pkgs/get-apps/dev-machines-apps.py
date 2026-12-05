@@ -371,10 +371,6 @@ class App(Adw.Application):
     def __init__(self):
         super().__init__(application_id=APP_ID)
         self.first_login = "--first-login" in sys.argv
-        # app.show: the welcome notification's click brings the window up
-        show = Gio.SimpleAction.new("show", None)
-        show.connect("activate", lambda *_: self.activate())
-        self.add_action(show)
 
     def do_activate(self):
         win = self.props.active_window
@@ -383,25 +379,13 @@ class App(Adw.Application):
                 os.makedirs(STATE, exist_ok=True)
                 open(WELCOMED, "a").close()
             win = Window(self, self.first_login)
-            if self.first_login:
-                self.welcome(win)
         elif not win.is_active():
             # Super+Shift+A again with the window behind others: the hotkey
-            # brings no focus token, so GNOME ignores present() on a mapped
-            # window. Mapping it again is a new window, which gets focus;
+            # brings no focus token, so present() on a mapped window may not
+            # focus it. Mapping it again is a new window, which gets focus;
             # its state (picks, a running install) stays.
             win.set_visible(False)
         win.present()
-
-    def welcome(self, win):
-        # GNOME logs in to its overview, which hides windows that open at
-        # login. A notification shows over it, and clicking it leaves the
-        # overview with this window up. Withdrawn when the window closes.
-        note = Gio.Notification.new("Pick your apps")
-        note.set_body("Chrome, VS Code, Slack, Spotify and more. Super+Shift+A opens Get Apps any time.")
-        note.set_default_action("app.show")
-        self.send_notification("welcome", note)
-        win.connect("close-request", lambda *_: self.withdraw_notification("welcome") or False)
 
 
 if __name__ == "__main__":

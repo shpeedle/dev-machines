@@ -1,18 +1,33 @@
-# What both desktops share: the login screen, Flatpak, clipboard tools and
-# the wallpaper. GNOME itself: gnome.nix; niri: niri.nix.
+# The desktop's system side: login screen, everyday services and apps,
+# Flatpak, clipboard tools and the wallpaper. niri and Dux Shell themselves:
+# niri.nix.
 { config, lib, pkgs, ... }:
-let
-  cfg = config.devMachines.desktops;
-in
-lib.mkIf (cfg.gnome || cfg.niri) {
-  # GNOME's login screen also offers niri (gear icon) when both are on.
-  services.displayManager.gdm.enable = true;
-  # A new user's first login goes to GNOME (niri otherwise wins by default);
-  # the login screen remembers whatever is picked after that.
-  services.displayManager.defaultSession = if cfg.gnome then "gnome" else "niri";
+lib.mkIf config.devMachines.desktops.niri {
+  # Dux Shell's login screen (on greetd), with the user's Dux theme and
+  # wallpaper copied in at boot
+  services.displayManager.dux-greeter = {
+    enable = true;
+    compositor.name = "niri";
+    configHome = config.users.users.${config.devMachines.user.name}.home;
+  };
+  # Unlock the keyring (saved passwords for browsers, VS Code, ...) with
+  # the login password
+  security.pam.services.greetd.enableGnomeKeyring = true;
+
+  # What GNOME used to switch on: Bluetooth, battery (Dux Shell's bar), and
+  # Trash, phones and network folders in Files (gvfs)
+  hardware.bluetooth.enable = true;
+  services.upower.enable = true;
+  services.gvfs.enable = true;
+
+  # No text-to-speech service or Orca screen reader. NixOS turns both on for
+  # any desktop, and their mbrola voices were 553 MiB of a ~2.6 GB install
+  # download. Turn both back on for a machine that needs a screen reader.
+  services.speechd.enable = false;
+  services.orca.enable = false;
 
   # Apps come from nixpkgs; Flatpak stays available for anything nixpkgs
-  # lacks: `flatpak install flathub <id>`.
+  # lacks: GNOME Software, or `flatpak install flathub <id>`.
   services.flatpak.enable = true;
 
   # Flathub in GNOME Software, so most apps are a click away, plus the apps
@@ -40,10 +55,19 @@ lib.mkIf (cfg.gnome || cfg.niri) {
   };
 
   environment.systemPackages = with pkgs; [
+    # Everyday apps (GNOME's, without GNOME)
+    nautilus # Files
+    gnome-text-editor
+    loupe # images
+    papers # PDFs
+    gnome-calculator
+    gnome-software # Flathub apps, and firmware updates on laptops
+
     wl-clipboard xclip
-    # The wallpaper in GNOME and niri: NixOS dark gray (nix/pkgs/wallpaper.nix)
+    # The wallpaper: NixOS dark gray (nix/pkgs/wallpaper.nix)
     (callPackage ../pkgs/wallpaper.nix { })
   ];
+  fonts.packages = [ pkgs.adwaita-fonts ]; # GTK apps' default font
 
   # Pick up share/backgrounds from the packages above
   environment.pathsToLink = [ "/share/backgrounds" ];

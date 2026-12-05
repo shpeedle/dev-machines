@@ -19,7 +19,6 @@ in
     ./apps.nix
     ./on-demand.nix
     ./desktop.nix
-    ./gnome.nix
     ./niri.nix
     ./nvidia.nix
     ./laptop.nix
@@ -67,8 +66,10 @@ in
     };
 
     desktops = {
-      gnome = bool true "GNOME with PaperWM (scrolling windows) and extensions.";
-      niri = bool true "niri (scrolling tiling) with Dux Shell, as a second login session.";
+      niri = bool true "The desktop: niri (scrolling tiling) with Dux Shell. Off: no desktop.";
+      # GNOME was removed on 2026-12-05. Kept so settings.json files that
+      # still say `"gnome": true` load; it does nothing.
+      gnome = bool false "Ignored (GNOME was removed).";
     };
 
     projectShells = bool true ''
@@ -120,7 +121,7 @@ in
       description = ''
         Flathub apps installed in the background at startup when missing
         (answers files, and installs from before Get Apps). Removing one here
-        doesn't uninstall it; use GNOME Software for that.
+        doesn't uninstall it; use GNOME Software or `flatpak uninstall` for that.
       '';
     };
 
@@ -134,7 +135,7 @@ in
       accent = mkOption {
         type = types.enum [ "blue" "teal" "green" "yellow" "orange" "red" "pink" "purple" ];
         default = "blue";
-        description = "Accent color in GNOME, Dux Shell and niri's window border.";
+        description = "Accent color in Dux Shell and niri's window border.";
       };
       dark = bool true "Dark style.";
     };

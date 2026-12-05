@@ -1,7 +1,7 @@
 // niri config (https://github.com/YaLTeR/niri/wiki/Configuration:-Introduction)
 // Linked to ~/.config/niri/config.kdl by nix/home/niri.nix.
-// Keys follow PaperWM's where niri has the same action, so both sessions
-// feel the same. Full list in docs/hotkeys/niri.md; Super+Shift+/ shows them.
+// Keys follow PaperWM's (the GNOME extension these machines used before)
+// where niri has the same action. Full list in docs/hotkeys/niri.md; Super+Shift+/ shows them.
 // The top bar, launcher, notifications, clipboard and lock screen are
 // Dux Shell (dms), started by systemd with niri.
 

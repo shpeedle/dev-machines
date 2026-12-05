@@ -2,7 +2,7 @@
 { lib, pkgs, osConfig, ... }:
 let
   theme = osConfig.devMachines.theme;
-  # devMachines.theme.accent (GNOME's accent names) -> Dux Shell's theme name
+  # devMachines.theme.accent -> Dux Shell's theme name
   duxTheme = { teal = "cyan"; yellow = "amber"; }.${theme.accent} or theme.accent;
   mode = if theme.dark then "dark" else "light";
   jq = lib.getExe pkgs.jq;
@@ -13,6 +13,13 @@ let
   }.${osConfig.devMachines.theme.accent};
 in
 lib.mkIf osConfig.devMachines.desktops.niri {
+  # Dark style and accent color for GTK apps (Files, Get Apps, ...), which
+  # read GNOME's settings through the desktop portal.
+  dconf.settings."org/gnome/desktop/interface" = {
+    color-scheme = if theme.dark then "prefer-dark" else "default";
+    accent-color = theme.accent;
+  };
+
   xdg.configFile = {
     "niri/config.kdl".text =
       builtins.replaceStrings [ "@accent@" "@getApps@" ] [

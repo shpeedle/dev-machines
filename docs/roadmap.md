@@ -5,16 +5,16 @@ Ideas for later, not commitments. When one is done, move the reasoning to
 
 ## Faster NixOS installs
 
-1. **Measure the download by component.** Find out what the installed
-   system actually pulls (`nix path-info -rS` over the system closure) before
-   cutting anything. Likely big: GNOME, Firefox, firmware, kernel, Qt for
-   Dux Shell.
+1. **Measured 2026-12-05** (closure on disk / download from
+   cache.nixos.org, no extra tools): GNOME + niri 8.1 GB / 2.6 GB; GNOME
+   only 7.6 / 2.5; niri only 6.3 / 2.0. GNOME's core apps (Maps, Weather,
+   ...) are ~350 MiB on disk, Maps 6 MiB. Other big items: Firefox with
+   onnxruntime/OpenVINO (~600 MiB), Mesa + LLVM (~800 MiB), webkitgtk (two
+   copies). niri-only still carries gnome-shell through GDM. Speech voices
+   (553 MiB download) are now off, and GNOME is gone (niri only).
 2. **Carry the desktop's packages on the ISO.** `nixos-install` would copy
    them from the USB stick instead of downloading them. Speeds up every part
    of the install, at the cost of a bigger ISO.
-
-Already done: niri (and with it Dux Shell and Qt) is optional in the
-installer, so GNOME-only machines skip it.
 
 ## A slim Rust shell for niri (side project)
 

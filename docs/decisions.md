@@ -27,8 +27,8 @@ change how one is installed. The Ubuntu version's decisions are on the
 - **Your files stay yours.** `~/.zshrc` and `~/.gitconfig` are created once
   and only include the shared config from `dotfiles/`; personal settings go
   below that line and are never overwritten.
-- **Settings in Nix win.** GNOME settings in `nix/home/gnome.nix` are
-  applied on every rebuild: one changed in a settings window goes back
+- **Settings in Nix win.** niri's config (`nix/home/niri.kdl`) and the GTK
+  style are applied on every rebuild: one changed elsewhere goes back
   unless it's changed there too. Dux Shell is the exception: dev-machines
   gets its theme and wallpaper once per `devMachines.theme` (home-manager
   writes them into its files, `nix/home/niri.nix`), then is left alone.
@@ -49,16 +49,16 @@ change how one is installed. The Ubuntu version's decisions are on the
 |---|---|---|
 | CLI tools (ripgrep, fd, fzf, eza, bat, zoxide, btop, lazygit, delta, starship) | nixpkgs, every machine | Current versions without a separate tool manager. eza provides `ll`, `la` and `tree`, and bat replaces `cat`, through aliases in `dotfiles/zshrc.sh`. Plain `ls` is left alone, because eza's options differ. |
 | Prebuilt binaries (uv-downloaded Pythons, npm binaries, `~/.local/bin`) | `nix-ld` | They expect the usual library paths, which NixOS doesn't have. |
-| Auto-tiling | **PaperWM**, from its GitHub release (`nix/pkgs/paperwm.nix`) | Scrolling tiling: windows sit in a horizontal row per workspace and the row scrolls. extensions.gnome.org only had its GNOME 50 version when GNOME 51 arrived. Tiling Shell (fixed layouts; new windows float once full) and Forge (no current release) were tried first. |
-| Second desktop | **niri** with **Dux Shell** (MIT) | Scrolling tiling as a compositor, so no extension breaks on GNOME updates. Dux Shell draws its bar, launcher, notifications, dock and lock screen. Keys follow PaperWM's. Costs ~530 MiB beyond GNOME, mostly Qt ([roadmap](roadmap.md)). |
+| Desktop | **niri** with **Dux Shell** (MIT), the only desktop | Scrolling tiling as a compositor: windows sit in a row of columns that scrolls. Dux Shell draws the bar, launcher, notifications, dock and lock screen. Keys follow PaperWM's, the GNOME extension used before. GNOME with PaperWM was the first desktop and niri a second one; GNOME was dropped on 2026-12-05 because it went unused, which cut about 0.6 GB from each install's download. GNOME's everyday apps (Files, Text Editor, Loupe, Papers, Calculator, GNOME Software) stay. |
+| Login screen | **Dux Greeter** (greetd) | Dux Shell's own, matching its look and theme. GDM, the login screen before, brought GNOME Shell along even without GNOME. |
 | niri dock | Dux Shell's dock, shown in the overview (Super+Tab) | niri can't bind a lone Super key, so the overview stands in for GNOME's Activities. Off otherwise, leaving the screen to windows. |
-| Screenshots with annotation | **Gradia** (GNOME), **Satty** (niri), on Super+Shift+S | Flameshot can't capture under niri and is unreliable on Wayland. Plain Print is each desktop's own tool. |
-| GNOME dock and tray | Dash to Dock, AppIndicator | GNOME has neither by default. |
-| Session restore | tmux-resurrect/continuum | Terminal contents survive reboots: continuum saves every 10 minutes and restores when tmux starts (`t`). Another Window Session Manager (windows and apps) has no GNOME 51 version yet. |
+| Screenshots with annotation | **Satty**, on Super+Shift+S | Flameshot can't capture under niri. Plain Print is niri's own tool. |
+| Session restore | tmux-resurrect/continuum | Terminal contents survive reboots: continuum saves every 10 minutes and restores when tmux starts (`t`). |
 | NVIDIA | NVIDIA's open kernel modules (`nix/modules/nvidia.nix`), PRIME offload on laptops | GTX 16xx / RTX 20xx and newer; older cards get nouveau. The installer detects the GPUs and bus IDs. |
 | GUI apps | nixpkgs, picked in **Get Apps** (Super+Shift+A, opens at the first login) or `dm-apps`; Flathub through GNOME Software for anything not listed | Out of the installer so it reaches the desktop sooner. nixpkgs apps are pinned, rolled back with the system and see Nix tools and dev shells; Flathub builds are often unofficial repackages (VS Code warned about it). Costs a rebuild per change, which Get Apps hides behind one password prompt. |
 | VS Code | nixpkgs (`vscode` tool), not Flathub | Flathub's build is unofficial and sandboxed: it warns about that on every start (`flatpak-warning.txt`) and can't see Nix's tools or a project's direnv dev shell. nixpkgs packages Microsoft's own build. |
 | Containers | Podman (nixpkgs) | Rootless, no daemon. Docker can be added if something needs the real daemon. |
+| Text-to-speech, screen reader | Off (`services.speechd`, `services.orca` in `nix/modules/desktop.nix`) | NixOS turns them on for every desktop; their mbrola voices were 553 MiB of a ~2.6 GB install download (measured 2026-12-05). |
 | Swap | zram | Compressed swap in RAM instead of a partition. |
 | Wi-Fi after install | the installer copies NetworkManager's saved networks from the USB | Otherwise the password typed in the installer is asked for again at the first login. |
 | Installer machines' config | `/etc/nixos/settings.json` + a small flake following this repo | The installer and the Dev Machines app edit JSON, not Nix code; `configuration.nix` stays free for the user's own additions. |

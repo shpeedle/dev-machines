@@ -50,7 +50,7 @@ updates. This **erases the laptop's disk**. (The installer USB in
    signed for it.
 3. **Run the installer** (it opens by itself): pick your time zone and
    keyboard, create the user **`shpeedle`** (same name as here, so the
-   config's home files land in the right place), choose **GNOME**, tick
+   config's home files land in the right place), choose any desktop, tick
    "Allow unfree software", and choose **Erase disk**. Reboot when it's done
    and log in.
 4. **Switch to this config.** In a terminal:
@@ -61,8 +61,8 @@ updates. This **erases the laptop's disk**. (The installer USB in
    git add nix/hosts/laptop/hardware-configuration.nix
    nixos-rebuild switch --flake .#laptop --sudo --option experimental-features 'nix-command flakes'
    ```
-   The first switch downloads a few GB. Then reboot, and pick **GNOME** or
-   **Niri** on the login screen (gear icon).
+   The first switch downloads a few GB. Then reboot and log in; niri is
+   the only desktop.
 5. **Updating later:** `git pull`, then
    `nixos-rebuild switch --flake .#laptop --sudo`. If an update misbehaves,
    pick the previous entry in the boot menu.
