@@ -36,8 +36,8 @@ change how one is installed. The Ubuntu version's decisions are on the
 
 ## Security
 
-- **Trust root: the GitHub repo.** Installer machines follow `main` and
-  rebuild as root, so the GitHub account needs 2FA, and nobody else gets
+- **Trust root: the GitHub repo.** Installer machines follow its `stable`
+  branch and rebuild as root, so the GitHub account needs 2FA, and nobody else gets
   push access.
 - **Signed binary cache.** Packages come from cache.nixos.org, whose
   signatures Nix checks; `flake.lock` pins every input by hash.
@@ -61,12 +61,15 @@ change how one is installed. The Ubuntu version's decisions are on the
 | Text-to-speech, screen reader | Off (`services.speechd`, `services.orca` in `nix/modules/desktop.nix`) | NixOS turns them on for every desktop; their mbrola voices were 553 MiB of a ~2.6 GB install download (measured 2026-12-05). |
 | Swap | zram | Compressed swap in RAM instead of a partition. |
 | Wi-Fi after install | the installer copies NetworkManager's saved networks from the USB | Otherwise the password typed in the installer is asked for again at the first login. |
+| Releases | `VERSION` (MAJOR.MINOR.PATCH), tags `v<VERSION>`, a `stable` branch installed machines follow, `dm-update` to take the newest ([releasing.md](releasing.md)) | Work in progress on `main` never reaches a machine; a release is a tested, named point that shows in the boot menu, so a rollback says which version it goes back to. A branch rather than tags alone, so `nix flake update` on a machine finds the newest release by itself. |
+| Printing | CUPS with Avahi (network printers found on their own, driverless IPP Everywhere / AirPrint), Print Settings (`system-config-printer`) for USB and older printers | Covers most printers with no drivers to pick; GNOME's printer settings went with GNOME. |
+| Firmware updates | `fwupd` on every machine (GNOME Software, `fwupdmgr update`) | Desktops get BIOS and SSD updates too, not only laptops. |
 | Installer machines' config | `/etc/nixos/settings.json` + a small flake following this repo | The installer and the Dev Machines app edit JSON, not Nix code; `configuration.nix` stays free for the user's own additions. |
 
 ## Not doing (yet)
 
-- **Automatic updates.** Rebuilds stay manual, so a broken update is never a
-  surprise.
+- **Automatic updates.** Rebuilds stay manual (`dm-update`), so a broken
+  update is never a surprise.
 - **Secure Boot** (lanzaboote): the installer needs Secure Boot off.
 - **Installing next to Windows:** the installer erases the whole disk.
 - **Oh My Zsh or another prompt framework.** Kept minimal.

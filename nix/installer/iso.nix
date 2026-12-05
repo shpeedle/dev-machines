@@ -19,7 +19,7 @@ in
   imports = [ (modulesPath + "/installer/cd-dvd/installation-cd-minimal.nix") ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
-  image.baseName = lib.mkForce "dev-machines-installer-${config.system.nixos.release}";
+  image.baseName = lib.mkForce "dev-machines-installer-${lib.fileContents ../../VERSION}";
   isoImage.volumeID = lib.mkForce "DEVMACHINES";
 
   nix.settings = {

@@ -16,7 +16,9 @@ nix build .#iso
 cp --no-preserve=mode result/iso/*.iso ~/Downloads/ && rm result
 ```
 
-`~/Downloads/dev-machines-installer-26.11.iso`, about 1.8 GB.
+`~/Downloads/dev-machines-installer-<version>.iso` (`VERSION`), about 1.8 GB.
+For USB sticks you hand out, build it from a release tag
+([docs/releasing.md](../../docs/releasing.md)).
 
 Write it with balenaEtcher or GNOME Disks (Restore Disk Image). Boot the
 computer from it with Secure Boot off.
@@ -48,14 +50,14 @@ pick **Text installer** in the USB's boot menu, or press Ctrl+Alt+F2 and run
 |---|---|
 | Checks | UEFI boot, internet (offers Wi-Fi setup, `nmtui`), switches to performance power mode, warns when a laptop is on battery |
 | Detects | laptop or desktop; graphics: Intel, AMD, NVIDIA (open driver, GTX 16xx / RTX 20xx and newer), and PRIME offload with bus IDs on laptops with two GPUs |
-| Asks | name, username, password, computer name, time zone, keyboard; accent color, dark or light; tools for the whole computer one by one (GitHub and GitLab CLIs, Claude Code, containers and VMs, gaming); only picked tools download; Firefox or not; disk, and whether to encrypt it |
+| Asks | name, username, password, computer name, time zone, keyboard; accent color, dark or light; tools for the whole computer one by one (GitHub and GitLab CLIs, Claude Code, Codex CLI, opencode, containers and VMs); only picked tools download; Firefox or not; disk, and whether to encrypt it |
 | Installs | erases the disk (1 GiB EFI partition + ext4, optionally LUKS-encrypted), writes `/etc/nixos`, checks the config, `nixos-install`, sets the password |
 
 Each installed machine gets its own small config in `/etc/nixos`:
 
 | File | |
 |---|---|
-| `flake.nix` | follows this repo (`DM_FLAKE`, default `github:shpeedle/dev-machines`) |
+| `flake.nix` | follows this repo's releases (`DM_FLAKE`, default `github:shpeedle/dev-machines/stable`) |
 | `settings.json` | the wizard's answers: the `devMachines` settings (nix/modules/default.nix) |
 | `configuration.nix` | the user's own NixOS additions |
 | `hardware-configuration.nix` | disks and drivers, from `nixos-generate-config` |
@@ -74,7 +76,9 @@ Afterwards:
 - **Adding a tool** only downloads that tool. The catalog is
   `nix/modules/tools.json`; add an entry there to offer a new one
   everywhere (installer, text wizard, Dev Machines app).
-- **Updates:** `sudo nix flake update --flake /etc/nixos`, then switch.
+- **Updates:** `dm-update` moves the computer to the newest release (the
+  `stable` branch) and says which version it went from and to; if the
+  rebuild fails nothing changes. Older versions stay in the boot menu.
 
 ## Languages and runtimes: per project
 
@@ -144,6 +148,7 @@ launcher button shows the NixOS logo. Its own settings pages keep its name.
 
 - Installing next to Windows (it erases the whole disk)
 - NVIDIA cards older than GTX 16xx / RTX 20xx (they get the nouveau driver)
-- Automated tests in GitHub Actions, and release builds
+- An installer test and ISO builds in GitHub Actions (CI builds a whole
+  installed machine; see docs/roadmap.md)
 - Automated checks of the Dev Machines app and Get Apps windows (checked
   by hand in the VM; their rebuild helper, `dm-apply`, is tested)

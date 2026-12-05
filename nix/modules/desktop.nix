@@ -20,6 +20,13 @@ lib.mkIf config.devMachines.desktops.niri {
   services.upower.enable = true;
   services.gvfs.enable = true;
 
+  # Printing: CUPS, with network printers found on their own (Avahi) and
+  # driverless printing (IPP Everywhere, AirPrint), which covers most printers
+  # from the last decade. "Print Settings" adds USB and older printers.
+  services.printing.enable = true;
+  services.avahi = { enable = true; nssmdns4 = true; openFirewall = true; };
+  services.system-config-printer.enable = true;
+
   # No text-to-speech service or Orca screen reader. NixOS turns both on for
   # any desktop, and their mbrola voices were 553 MiB of a ~2.6 GB install
   # download. Turn both back on for a machine that needs a screen reader.
@@ -61,7 +68,8 @@ lib.mkIf config.devMachines.desktops.niri {
     loupe # images
     papers # PDFs
     gnome-calculator
-    gnome-software # Flathub apps, and firmware updates on laptops
+    gnome-software # Flathub apps, and firmware updates
+    system-config-printer # Print Settings
 
     wl-clipboard xclip
     # The wallpaper: NixOS dark gray (nix/pkgs/wallpaper.nix)

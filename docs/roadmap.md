@@ -36,3 +36,25 @@ Plan, in stages, each usable on its own:
 Replace Dux Shell only once it covers daily use. A quicker alternative, if
 size matters before then: existing tools (ironbar, anyrun or walker, swaync),
 at the cost of configuring several tools instead of one.
+
+## Stronger testing
+
+CI builds a whole installer-style machine (`nix/hosts/ci`) on every push.
+Next:
+
+1. **Installer test in CI:** boot the test ISO in QEMU on the runner, run
+   `dm-install --answers`, boot the installed disk and check that the
+   greeter starts and `dm-update` works. NixOS's test framework
+   (`nixosTest`) can drive the VM and take screenshots.
+2. **Release builds:** build the ISO for each `v*` tag in CI, so the USB
+   stick matches the release exactly.
+3. **Hardware checklist** for each release on real machines: Wi-Fi, sound,
+   sleep and wake, lid, external monitor, Bluetooth, disk password, NVIDIA.
+
+## Updates for a team
+
+An organization could run its own fork with its own `stable` branch and
+push updates to every machine: `system.autoUpgrade` with a deadline
+(install at the next reboot, or overnight), a minimum version machines must
+reach, and a way to see which machines are on which version. Today every
+machine updates only when its owner runs `dm-update`.

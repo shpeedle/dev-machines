@@ -60,6 +60,8 @@
       nixosConfigurations = {
         desktop = mkSystem { modules = [ ./nix/hosts/desktop ]; }; # AMD + RTX 5070 desktop
         laptop = mkSystem { modules = [ ./nix/hosts/laptop ]; }; # Intel + RTX 4050 laptop
+        # Like an installer-made machine, every command-line tool; CI builds it
+        ci = mkSystem { modules = [ ./nix/hosts/ci ]; };
         installer = installer [ ];
         # The installer with SSH and a known password, for testing it in a VM
         # (nix/installer/test-vm.sh). Never write this one to a USB stick.

@@ -3,8 +3,9 @@
   lib,
   writeShellApplication,
   gum, jq, curl, git, pciutils, util-linux, gptfdisk, parted, dosfstools, e2fsprogs, cryptsetup,
-  # The flake installed machines follow (their /etc/nixos/flake.nix input).
-  flake ? "github:shpeedle/dev-machines",
+  # The flake installed machines follow (their /etc/nixos/flake.nix input):
+  # the stable branch, which only moves at a release (docs/releasing.md).
+  flake ? "github:shpeedle/dev-machines/stable",
   release ? lib.trivial.release,
 }:
 writeShellApplication {

@@ -370,7 +370,7 @@ cat >"$CONFIG/flake.nix" <<EOF
 #
 #   Change a setting:   edit settings.json, then: sudo nixos-rebuild switch
 #   Your own additions: configuration.nix (any NixOS option)
-#   Get updates:        sudo nix flake update --flake /etc/nixos, then switch
+#   Get updates:        dm-update (the newest dev-machines release)
 {
   inputs.dev-machines.url = "$FLAKE";
 

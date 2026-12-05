@@ -12,4 +12,17 @@ jobs:
       # The install wizard (writeShellApplication runs shellcheck on it)
       - run: nix build .#dm-install
       # Plain scripts outside Nix builds
-      - run: nix run nixpkgs#shellcheck -- -S warning dotfiles/env.sh nix/run-vm.sh
+      - run: nix run nixpkgs#shellcheck -- -S warning dotfiles/env.sh nix/run-vm.sh nix/release.sh
+
+  # A whole installer-style machine (nix/hosts/ci: every command-line tool),
+  # built, not just evaluated: catches packages that fail to build or
+  # download. About 8 GiB, so make room on the runner first.
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost && df -h /
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - run: nix build --print-build-logs .#nixosConfigurations.ci.config.system.build.toplevel
+      - run: nix path-info -Sh ./result

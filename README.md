@@ -28,9 +28,14 @@ nixos-rebuild switch --flake .#desktop --sudo   # .#laptop on the laptop
 # Newer packages: update the pins, switch, commit flake.lock
 nix flake update && nixos-rebuild switch --flake .#desktop --sudo
 
-# Installer machines (they follow this repo's main branch)
-sudo nix flake update --flake /etc/nixos && sudo nixos-rebuild switch
+# Installer machines: the newest release
+dm-update
 ```
+
+Installer machines follow the `stable` branch, which moves only when a
+version is released (`VERSION`, `CHANGELOG.md`, `nix/release.sh`); see
+[docs/releasing.md](docs/releasing.md). A machine's version is in
+`/etc/dev-machines-version` and its boot menu.
 
 Installer machines also get the **Dev Machines** app: checkboxes for
 desktops, tools and theme, which edit `/etc/nixos/settings.json` and
@@ -42,8 +47,8 @@ or `dm-apps add slack` in a terminal; it opens by itself at the first login.
 | Group | Tools |
 |---|---|
 | Everywhere | zsh (Starship prompt, autosuggestions, fzf), tmux with resurrect/continuum (`t`), git, ripgrep, fd, eza, bat, zoxide, btop, lazygit (`lg`), delta, jq |
-| Desktop | niri (scrolling tiling) with Dux Shell (bar, launcher, dock, notifications, clipboard history, lock and login screens); Files, Text Editor, image and PDF viewers, Calculator; Satty screenshots (Super+Shift+S) |
-| Tools, picked per machine | Python, Node.js, Go, Rust, Java, build tools, Podman, QEMU, Claude Code, herdr, gh, glab, AWS CLI, OpenTofu, kubectl ([catalog](nix/modules/tools.json)) |
+| Desktop | niri (scrolling tiling) with Dux Shell (bar, launcher, dock, notifications, clipboard history, lock and login screens); Files, Text Editor, image and PDF viewers, Calculator; Satty screenshots (Super+Shift+S); printing (Print Settings); firmware updates |
+| Tools, picked per machine | Python, Node.js, Go, Rust, Java, build tools, Podman, QEMU, Claude Code, Codex CLI, opencode, herdr, gh, glab, AWS CLI, OpenTofu, kubectl ([catalog](nix/modules/tools.json)) |
 | Apps | Firefox from the installer; Chrome, Brave, VS Code, Zed, Slack, Discord, Spotify, OBS and more from Get Apps (`"app": true` in the [catalog](nix/modules/tools.json)); anything else from Flathub via GNOME Software |
 | Projects | `dm-devshell python` (node, go, rust, c, java, cloud) gives a project its own tools in `flake.nix`, loaded by direnv on `cd`; `, cmd` runs a command once |
 
@@ -73,7 +78,8 @@ New files must be tracked by git (`git add`) before a flake build sees them.
 ## Layout
 
 ```
-flake.nix         machines (desktop, laptop), the installer ISO, templates
+flake.nix         machines (desktop, laptop, ci), the installer ISO, templates
+VERSION           this release's version; CHANGELOG.md says what changed
 nix/modules/      the dev-machines NixOS module (devMachines.* settings)
 nix/home/         per-user config via home-manager: dotfiles, niri, Dux Shell
 nix/hosts/        my machines: hardware and personal choices
@@ -81,7 +87,7 @@ nix/installer/    installer USB: graphical app, text wizard, VM test
 nix/pkgs/         packages built here (wallpaper, Dev Machines app, Get Apps)
 templates/        project dev shells (dm-devshell)
 dotfiles/         shared zsh, git, tmux, starship config
-docs/             decisions, roadmap, hotkeys, own-machine setup
+docs/             decisions, roadmap, releasing, hotkeys, own-machine setup
 ```
 
 ## License

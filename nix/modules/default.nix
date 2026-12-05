@@ -23,6 +23,7 @@ in
     ./nvidia.nix
     ./laptop.nix
     ./settings-app.nix
+    ./update.nix
     ./home.nix
   ];
 
@@ -49,7 +50,7 @@ in
     locale = mkOption { type = types.str; default = "en_US.UTF-8"; };
     keyboardLayout = mkOption { type = types.str; default = "us"; };
 
-    laptop = bool false "Laptop extras: firmware updates and power profiles.";
+    laptop = bool false "Laptop extras: power profiles.";
 
     gpu.nvidia = {
       enable = bool false "NVIDIA driver (open kernel modules: GTX 16xx / RTX 20xx and newer).";

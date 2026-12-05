@@ -32,6 +32,10 @@ in
   services.xserver.xkb.layout = cfg.keyboardLayout;
   console.useXkbConfig = true; # the same layout on the text console
 
+  # Firmware updates for the BIOS, SSD, dock and so on (GNOME Software shows
+  # them; or `fwupdmgr update`), like Ubuntu's Firmware Updater
+  services.fwupd.enable = true;
+
   # Compressed swap in RAM instead of a swap partition
   zramSwap.enable = true;
 

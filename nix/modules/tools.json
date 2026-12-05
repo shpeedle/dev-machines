@@ -4,6 +4,8 @@
     {"key": "gh", "group": "Command line", "name": "GitHub CLI", "description": "gh", "packages": ["gh"]},
     {"key": "glab", "group": "Command line", "name": "GitLab CLI", "description": "glab", "packages": ["glab"]},
     {"key": "claude-code", "group": "Command line", "name": "Claude Code", "description": "Anthropic's coding agent, in the terminal (about 400 MB, built during the install)", "packages": ["claude-code"]},
+    {"key": "codex", "group": "Command line", "name": "Codex CLI", "description": "OpenAI's coding agent, in the terminal", "packages": ["codex"]},
+    {"key": "opencode", "group": "Command line", "name": "opencode", "description": "Open-source coding agent for any model provider, in the terminal", "packages": ["opencode"]},
     {"key": "herdr", "group": "Command line", "name": "herdr", "description": "Terminal workspaces for coding agents", "packages": ["herdr"]},
     {"key": "podman", "group": "Containers and VMs", "name": "Podman", "description": "Docker-compatible containers, with podman-compose", "packages": ["podman-compose"]},
     {"key": "qemu", "group": "Containers and VMs", "name": "QEMU", "description": "Virtual machines, with UEFI firmware", "packages": ["qemu", "OVMF"]},

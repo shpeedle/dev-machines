@@ -1,0 +1,19 @@
+# Changelog
+
+What changed for someone using a dev-machines computer, newest first.
+`dm-update` installs the newest release; how releases work:
+[docs/releasing.md](docs/releasing.md).
+
+## 0.1.0
+
+The first release.
+
+- niri with Dux Shell, Dux Greeter login screen, everyday GNOME apps
+- Installer USB (graphical, with a text fallback): Wi-Fi, disk encryption,
+  Intel/AMD/NVIDIA graphics including laptop PRIME offload
+- Tools picked per machine: GitHub and GitLab CLIs, Claude Code, Codex CLI,
+  opencode, herdr, Podman, QEMU; apps from Get Apps (Super+Shift+A)
+- Project dev shells (`dm-devshell python`), `, cmd` for one-off commands
+- Printing (network printers found on their own; Print Settings for USB
+  ones) and firmware updates on every machine
+- `dm-update` installs new releases; older ones stay in the boot menu
