@@ -467,6 +467,13 @@ title "Installing (downloads several GB; this is the long part)"
 run nixos-install --flake "$CONFIG#$hostname" --no-root-passwd --no-channel-copy
 printf '%s:%s\n' "$username" "$password" | nixos-enter --root "$MNT" -c 'chpasswd' >/dev/null
 ok "Password set for $username"
+# Wi-Fi joined on the USB: the installed system connects to it too
+conns=(/etc/NetworkManager/system-connections/*.nmconnection)
+if [[ -e ${conns[0]} ]]; then
+  install -d -m 700 "$MNT/etc/NetworkManager/system-connections"
+  install -m 600 "${conns[@]}" "$MNT/etc/NetworkManager/system-connections/"
+  ok "Wi-Fi network saved"
+fi
 phase ""
 
 title "Time taken"

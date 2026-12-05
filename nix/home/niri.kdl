@@ -40,10 +40,6 @@ layout {
     }
 }
 
-// First login only: Dux Shell's theme, the wallpaper and the NixOS
-// launcher logo (nix/modules/niri.nix)
-spawn-at-startup "dms-defaults"
-
 // Apps draw no title bars of their own where they can avoid it
 prefer-no-csd
 

@@ -30,7 +30,8 @@ change how one is installed. The Ubuntu version's decisions are on the
 - **Settings in Nix win.** GNOME settings in `nix/home/gnome.nix` are
   applied on every rebuild: one changed in a settings window goes back
   unless it's changed there too. Dux Shell is the exception: dev-machines
-  sets its defaults once (`dms-defaults`), then leaves its settings alone.
+  gets its theme and wallpaper once per `devMachines.theme` (home-manager
+  writes them into its files, `nix/home/niri.nix`), then is left alone.
 - **Keep it simple.** No feature until a real need shows up.
 
 ## Security
@@ -59,6 +60,7 @@ change how one is installed. The Ubuntu version's decisions are on the
 | VS Code | nixpkgs (`vscode` tool), not Flathub | Flathub's build is unofficial and sandboxed: it warns about that on every start (`flatpak-warning.txt`) and can't see Nix's tools or a project's direnv dev shell. nixpkgs packages Microsoft's own build. |
 | Containers | Podman (nixpkgs) | Rootless, no daemon. Docker can be added if something needs the real daemon. |
 | Swap | zram | Compressed swap in RAM instead of a partition. |
+| Wi-Fi after install | the installer copies NetworkManager's saved networks from the USB | Otherwise the password typed in the installer is asked for again at the first login. |
 | Installer machines' config | `/etc/nixos/settings.json` + a small flake following this repo | The installer and the Dev Machines app edit JSON, not Nix code; `configuration.nix` stays free for the user's own additions. |
 
 ## Not doing (yet)
