@@ -1,7 +1,7 @@
 # niri hotkeys (NixOS only)
 
 Keywords: niri, tiling, scrolling, windows, workspaces, focus, move window,
-width, column, stack, floating, launcher, Dux Shell, Super key.
+width, column, stack, floating, launcher, dock, Dux Shell, Super key.
 
 niri is the scrolling-tiling desktop offered next to GNOME on NixOS: pick
 "Niri" on the login screen (gear icon). Its keys follow PaperWM's
@@ -10,6 +10,11 @@ niri is the scrolling-tiling desktop offered next to GNOME on NixOS: pick
 
 The top bar, launcher, notifications, clipboard history and lock screen are
 Dux Shell (formerly DankMaterialShell).
+
+The dock shows in the overview (Super+Tab), like GNOME's dash; right-click
+an app in the launcher, "Add to dock", to pin it. Super on its own does
+nothing: niri can't bind a lone modifier key. To keep the dock on all the
+time (or auto-hiding at the screen edge): Dux Shell settings, Dock.
 
 ## Apps and shell
 
@@ -22,7 +27,7 @@ Dux Shell (formerly DankMaterialShell).
 | Super+L | Lock screen |
 | Super+Alt+C | Keep the screen awake (like Caffeine) |
 | Super+Shift+Q | Power menu (log out, restart, shut down) |
-| Super+Tab | Overview of all workspaces |
+| Super+Tab | Overview of all workspaces, with the dock |
 | Super+Backspace or Super+Q | Close the window |
 
 ## Focus and move (same as PaperWM)

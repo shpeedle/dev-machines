@@ -21,20 +21,42 @@ let
   # uses and the NixOS logo on its launcher button. Runs once per user and
   # theme (marker file), so a theme or wallpaper picked later in Dux Shell's
   # settings is kept until devMachines.theme changes.
+  #
+  # Also, once per user: the dock shows while niri's overview is open
+  # (Super+Tab), like GNOME's dash. It's otherwise off, leaving the screen
+  # to the windows; Dux Shell's settings (Dock) can keep it on.
   dms-defaults = pkgs.writeShellScriptBin "dms-defaults" ''
-    marker="$HOME/.local/state/dev-machines/dms-defaults-${duxTheme}-${mode}-wp2"
-    [ -e "$marker" ] && exit 0
+    state="$HOME/.local/state/dev-machines"
+    marker="$state/dms-defaults-${duxTheme}-${mode}-wp2"
+    dockMarker="$state/dms-dock-overview"
+    [ -e "$marker" ] && [ -e "$dockMarker" ] && exit 0
     # Wait for Dux Shell to start answering
     for _ in $(seq 1 60); do
-      dms ipc call settings set currentThemeName ${duxTheme} >/dev/null 2>&1 && break
+      dms ipc call settings get currentThemeName >/dev/null 2>&1 && break
       sleep 1
     done
-    # The bar's launcher button: the NixOS logo (optional, so a renamed
-    # setting can't stop the rest)
-    dms ipc call settings set launcherLogoMode os >/dev/null 2>&1 || true
-    dms ipc call theme ${mode} >/dev/null &&
-    dms ipc call wallpaper set /run/current-system/sw/share/backgrounds/dev-machines/wallpaper.png >/dev/null &&
-      mkdir -p "$(dirname "$marker")" && touch "$marker"
+    mkdir -p "$state"
+    if [ ! -e "$marker" ]; then
+      dms ipc call settings set currentThemeName ${duxTheme} >/dev/null
+      # The bar's launcher button: the NixOS logo (optional, so a renamed
+      # setting can't stop the rest)
+      dms ipc call settings set launcherLogoMode os >/dev/null 2>&1 || true
+      dms ipc call theme ${mode} >/dev/null &&
+      dms ipc call wallpaper set /run/current-system/sw/share/backgrounds/dev-machines/wallpaper.png >/dev/null &&
+        touch "$marker"
+    fi
+    if [ ! -e "$dockMarker" ]; then
+      # Dux Shell's IPC can't set dock options, so edit its settings file;
+      # it reloads on change. The pause lets its own saves above land first.
+      sleep 1
+      settings="$HOME/.config/dms/settings.json"
+      mkdir -p "$(dirname "$settings")"
+      [ -s "$settings" ] || echo '{}' > "$settings"
+      ${pkgs.jq}/bin/jq '.dockConfigs = (.dockConfigs // []
+          | if length == 0 then [{id: "dock", name: "Dock"}] else . end
+          | .[0].openOnOverview = true)' "$settings" > "$settings.tmp" &&
+        mv "$settings.tmp" "$settings" && touch "$dockMarker"
+    fi
   '';
 in
 lib.mkIf config.devMachines.desktops.niri {
