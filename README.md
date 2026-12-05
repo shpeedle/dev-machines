@@ -53,7 +53,8 @@ changes to it reach every machine as soon as it pulls.
 | Desktop apps | VS Code, Chrome, Chromium, Brave, Slack, Discord, DBeaver, Podman Desktop, OBS, VLC, Flameshot, Steam, Lutris (WoW), GNOME Tweaks, Extension Manager |
 
 zsh becomes the login shell. `~/.zshrc` is yours: it just sources the shared
-config. [docs/decisions.md](docs/decisions.md) explains how each tool is installed.
+config. [docs/decisions.md](docs/decisions.md) explains how each tool is installed;
+[docs/roadmap.md](docs/roadmap.md) lists ideas for later.
 
 **Hotkeys and shortcuts** for all of it (PaperWM, GNOME, zsh, tmux, lazygit)
 are in [docs/hotkeys/](docs/hotkeys/README.md), one file per area.
