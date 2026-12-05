@@ -12,8 +12,11 @@ repo for the first release.
 
 ```bash
 nix build .#iso
-ls result/iso/   # dev-machines-installer-26.11.iso, about 1.8 GB
+# Copy it to ~/Downloads (replacing the last one) and drop the result link
+cp --no-preserve=mode result/iso/*.iso ~/Downloads/ && rm result
 ```
+
+`~/Downloads/dev-machines-installer-26.11.iso`, about 1.8 GB.
 
 Write it with balenaEtcher or GNOME Disks (Restore Disk Image). Boot the
 computer from it with Secure Boot off.
