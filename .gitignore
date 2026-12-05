@@ -7,3 +7,6 @@ result-*
 *.qcow2
 .installer-test/
 __pycache__/
+
+# Claude Code worktrees (claude -w NAME)
+.claude/worktrees/
