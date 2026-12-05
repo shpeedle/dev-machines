@@ -1,7 +1,5 @@
 # Tools (`devMachines.tools`, catalog in tools.json) and app groups
 # (`devMachines.apps`); the installer asks.
-# (Ubuntu equivalent: python, node, go, rust, podman, qemu, awscli, opentofu,
-# gh, glab modules, packages/apt-desktop.txt, packages/flatpak.txt)
 { config, lib, pkgs, ... }:
 let
   cfg = config.devMachines.apps;

@@ -1,9 +1,9 @@
 {
-  # NixOS version of this repo's Ubuntu setup (see docs/nixos.md).
+  # shpeedle's dev machines as a NixOS config (see README.md).
   #
+  #   Apply:          nixos-rebuild switch --flake .#desktop --sudo
+  #   Update all:     nix flake update, then switch
   #   Test in a VM:   ./nix/run-vm.sh
-  #   On NixOS:       nixos-rebuild switch --flake .#desktop --sudo
-  #   Update all:     nix flake update, then switch (replaces `dm upgrade`)
   #   Installer USB:  nix build .#iso (see nix/installer/README.md)
   description = "shpeedle's dev machines (NixOS)";
 

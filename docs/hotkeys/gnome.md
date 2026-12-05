@@ -1,6 +1,6 @@
-# GNOME desktop hotkeys (Ubuntu 26.04, GNOME 50)
+# GNOME desktop hotkeys (GNOME 51)
 
-Keywords: GNOME, Ubuntu, desktop, apps, launcher, search, screenshot, screen
+Keywords: GNOME, desktop, apps, launcher, search, screenshot, screen
 recording, lock, log out, clipboard history, Clipboard Indicator, emoji,
 dock, terminal, display, monitor.
 
@@ -43,7 +43,7 @@ and Clipboard Indicator: how to use each is in [extensions.md](extensions.md).
 | Screenshot whole screen at once | Shift+Print | |
 | Screenshot current window | Alt+Print | |
 | Start/stop screen recording | Ctrl+Shift+Alt+R | Saves to ~/Videos/Screencasts |
-| Screenshot with arrows/text/blur | open Flameshot | Installed as a Flatpak app; no hotkey set |
+| Screenshot an area with arrows/text/blur | Super+Shift+S | Opens it in Gradia to annotate |
 
 ## Session and system
 

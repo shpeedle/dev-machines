@@ -1,6 +1,5 @@
 # What both desktops share: the login screen, Flatpak, clipboard tools and
 # the wallpaper. GNOME itself: gnome.nix; niri: niri.nix.
-# (Ubuntu equivalent: modules/desktop.sh)
 { config, lib, pkgs, ... }:
 let
   cfg = config.devMachines.desktops;

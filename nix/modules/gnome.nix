@@ -1,5 +1,4 @@
-# GNOME with PaperWM and the extensions from the Ubuntu setup.
-# (Ubuntu equivalent: modules/desktop.sh, packages/gnome-extensions.txt)
+# GNOME with PaperWM and extensions.
 #
 # Extension and GNOME settings (PaperWM half-width windows, shortcuts,
 # accent color, wallpaper) are in nix/home/gnome.nix.
@@ -19,8 +18,8 @@ lib.mkIf config.devMachines.desktops.gnome {
     gnomeExtensions.just-perfection
     gnomeExtensions.blur-my-shell
     gnomeExtensions.executor
-    gnomeExtensions.appindicator # tray icons (Ubuntu ships its own copy)
-    gnomeExtensions.dash-to-dock # stands in for the Ubuntu Dock
+    gnomeExtensions.appindicator # tray icons
+    gnomeExtensions.dash-to-dock # dock on the left edge
     # another-window-session-manager: no GNOME 51 version yet
   ];
 }

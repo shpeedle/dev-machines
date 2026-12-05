@@ -7,10 +7,11 @@ custom widget, Just Perfection, hide top bar, animations, Blur my Shell,
 blur, transparency.
 
 Extensions are add-ons that run inside GNOME Shell. dev-machines installs
-them from extensions.gnome.org (list: packages/gnome-extensions.txt).
+them from nixpkgs (list: nix/modules/gnome.nix; settings: nix/home/gnome.nix).
 **Every extension has a settings window:** open the Extension Manager app →
 Installed → the gear icon next to it. A newly installed extension appears
-only after logging out and back in (Wayland).
+only after logging out and back in (Wayland). Settings that nix/home/gnome.nix sets
+go back at the next rebuild unless changed there too.
 
 Window tiling (PaperWM) has its own file: [paperwm.md](paperwm.md).
 

@@ -1,9 +1,9 @@
-# dev-machines: shared zsh config, symlinked to ~/.config/dev-machines/zshrc.
-# Edit it in the repo; `dm update` brings changes to every machine.
+# dev-machines: shared zsh config, linked to ~/.config/dev-machines/zshrc.
+# Edit it in the repo; the next `nixos-rebuild switch` brings the change.
 # Personal or per-machine settings go in ~/.zshrc, after the line that
 # sources this file.
 
-# Toolchain PATH and env first: everything below needs mise's tools on PATH.
+# PATH first (~/.local/bin and friends)
 [ -f "$HOME/.config/dev-machines/env.sh" ] && . "$HOME/.config/dev-machines/env.sh"
 
 HISTFILE=~/.zsh_history
@@ -32,10 +32,8 @@ else
   PROMPT='%F{cyan}%~%f%F{yellow}${vcs_info_msg_0_}%f %# '
 fi
 
-# Grey suggestions from history as you type; → or ctrl-e accepts, alt-f one word
-as=/usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
-[[ -f $as ]] && . $as
-unset as
+# Grey suggestions from history as you type (→ or ctrl-e accepts, alt-f one
+# word): loaded by NixOS (programs.zsh.autosuggestions, nix/modules/base.nix)
 
 # fzf: ctrl-r history search, ctrl-t file picker
 [[ -t 0 ]] && command -v fzf >/dev/null && source <(fzf --zsh)

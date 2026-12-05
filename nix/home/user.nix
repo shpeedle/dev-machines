@@ -8,8 +8,7 @@ in
 
   home.stateVersion = osConfig.system.stateVersion;
 
-  # Shared config: the same files as on Ubuntu, in the same places, so
-  # ~/.zshrc and ~/.gitconfig work unchanged.
+  # Shared config from dotfiles/, included by ~/.zshrc and ~/.gitconfig.
   home.file = {
     ".config/dev-machines/zshrc".source = "${dotfiles}/zshrc.sh";
     ".config/dev-machines/env.sh".source = "${dotfiles}/env.sh";
@@ -22,7 +21,7 @@ in
   };
 
   # ~/.zshrc and ~/.gitconfig are yours to edit, so they're created once
-  # (never overwritten), like modules/shell.sh does on Ubuntu. Add your git
+  # (never overwritten). Add your git
   # name and email to ~/.gitconfig.
   home.activation.personalFiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     if [ ! -e "$HOME/.zshrc" ]; then

@@ -1,5 +1,5 @@
-# dev-machines: shared git settings, symlinked to ~/.config/dev-machines/gitconfig
-# and included from ~/.gitconfig (modules/mise.sh). Personal settings such as
+# dev-machines: shared git settings, linked to ~/.config/dev-machines/gitconfig
+# and included from ~/.gitconfig (nix/home/user.nix). Personal settings such as
 # user.name and user.email go in ~/.gitconfig itself.
 
 # delta: syntax-highlighted, side-by-side-capable diffs for git diff/log/show.

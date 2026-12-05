@@ -2,7 +2,6 @@
 # modules: Blackwell cards need them and NVIDIA recommends them for every
 # card since Turing (GTX 16xx / RTX 20xx); older cards aren't supported here.
 # Laptops with two GPUs add PRIME offload (devMachines.gpu.nvidia.prime).
-# (Ubuntu equivalent: modules/gpu.sh)
 { config, lib, ... }:
 let
   cfg = config.devMachines.gpu.nvidia;

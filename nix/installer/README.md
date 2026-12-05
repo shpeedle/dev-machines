@@ -52,7 +52,7 @@ Each installed machine gets its own small config in `/etc/nixos`:
 
 | File | |
 |---|---|
-| `flake.nix` | follows this repo (`DM_FLAKE`, default `github:shpeedle/dev-machines/iso`) |
+| `flake.nix` | follows this repo (`DM_FLAKE`, default `github:shpeedle/dev-machines`) |
 | `settings.json` | the wizard's answers: the `devMachines` settings (nix/modules/default.nix) |
 | `configuration.nix` | the user's own NixOS additions |
 | `hardware-configuration.nix` | disks and drivers, from `nixos-generate-config` |

@@ -1,115 +1,69 @@
 # Decisions
 
-Why each tool is installed the way it is. Add an entry when you add a tool or
-change how one is installed.
+Why things are set up the way they are. Add an entry when you add a tool or
+change how one is installed. The Ubuntu version's decisions are on the
+`ubuntu` branch.
 
 ## General principles
 
-- **Latest stable releases, for security and features.** Ubuntu LTS freezes
-  package versions at release. Only packages in Ubuntu **main** get guaranteed
-  security fixes from Canonical; **universe** packages are community-maintained,
-  with no guarantee. So:
-  - **apt (Ubuntu)** is used only for "main" packages (git, curl, zsh, tmux,
-    jq, build tools) and things that must match the OS (libssl-dev).
-  - **Vendor apt repos or installers** cover languages and cloud tools.
-  - **mise** covers other CLI tools (`dotfiles/mise.toml`).
-  - **Exception: Podman** stays on Ubuntu's universe package (4.9 on 24.04),
-    because Podman's developers publish no Ubuntu packages. Optional Ubuntu
-    Pro (esm-apps) provides its security patches.
-  - **Exception: zsh-autosuggestions** comes from universe too: a small zsh
-    script, not in mise's registry, whose Ubuntu version is upstream's latest
-    release (0.7.1).
-- **Idempotent modules.** Re-running is always safe. "Install if missing" is
-  the default; `--upgrade` opts into moving to the latest version.
-- **Change once, update everywhere.** Each machine has a clone of the repo,
-  and `dm update` pulls and re-applies it. Shared shell config is *symlinked*
-  from the repo rather than copied, so it can't drift. An earlier design
-  appended lines to a copied env file; edits there would never reach machines
-  that were already set up.
-- **One shell hook.** rc files get a single line that sources the repo's
-  config. `~/.zshrc` is never overwritten, so personal tweaks don't conflict
-  with updates.
-- **Latest by default.** Machines set up months apart can differ until
-  `dm upgrade`. Set `NODE_VERSION=22` or `GO_VERSION=1.25.4` on the command
-  line if a specific version is needed.
-- **Keep it simple.** No per-machine config, and no state tracking. Add those
-  only when a real need shows up.
-- **amd64 and arm64.** Arch-specific downloads use `dpkg --print-architecture`
-  or `uname -m`, so ARM VMs (e.g. on Apple Silicon hosts) work too.
-
-- **NixOS installs: languages per project, not system-wide.** Machines set
-  up with the installer get only core utilities globally (git, neovim,
-  direnv, terminal, plus picked CLIs like gh and Claude Code). Compilers,
-  runtimes and cloud CLIs go in each project's `flake.nix` (`dm-devshell`,
-  `templates/`), loaded by direnv on `cd`; `, cmd` runs anything once. This
-  is the Nix way: projects pin their own versions and the system stays
-  small. shpeedle's own two machines keep their global toolchains
-  (`projectShells = false`) until moved over on purpose. A "install tools
+- **NixOS, one flake for every machine.** A machine is its settings
+  (`devMachines.*`) plus its hardware; `nixos-rebuild switch` makes it match
+  the repo, and every rebuild is a boot-menu entry to roll back to. This
+  replaced the Ubuntu scripts (2026-12-04): no apt/mise/vendor-repo mix to
+  keep in sync, no drift between machines, and updates that can't leave a
+  machine half-changed.
+- **Pinned, then updated on purpose.** `flake.lock` pins nixpkgs, so
+  machines built from the same commit get the same versions. `nix flake
+  update` moves everything forward at once.
+- **Languages per project, not system-wide.** Installer machines get only
+  core utilities globally (git, neovim, direnv, terminal, plus picked CLIs
+  like gh and Claude Code). Compilers, runtimes and cloud CLIs go in each
+  project's `flake.nix` (`dm-devshell`, `templates/`), loaded by direnv on
+  `cd`; `, cmd` runs anything once. Projects pin their own versions and the
+  system stays small. My own two machines keep their global toolchains
+  (`projectShells = false`) until moved over on purpose. An "install tools
   after the first start" option was tried and dropped: it saved little,
   since the desktop, not the toolchains, is most of the download.
+- **Your files stay yours.** `~/.zshrc` and `~/.gitconfig` are created once
+  and only include the shared config from `dotfiles/`; personal settings go
+  below that line and are never overwritten.
+- **Settings in Nix win.** GNOME settings in `nix/home/gnome.nix` are
+  applied on every rebuild: one changed in a settings window goes back
+  unless it's changed there too. Dux Shell is the exception: dev-machines
+  sets its defaults once (`dms-defaults`), then leaves its settings alone.
+- **Keep it simple.** No feature until a real need shows up.
 
 ## Security
 
-- **Trust root: the GitHub repo.** `bootstrap.sh` and `dm update` run `main`
-  with sudo, so the GitHub account needs 2FA, and nobody else gets push access.
-- **HTTPS only.** Every download goes through `dl()` (`lib/common.sh`), which
-  refuses plain-http redirects and requires TLS 1.2 or newer.
-- **Signatures wherever the vendor publishes them.** Apt and Flathub verify
-  signed repos. Third-party apt keys are scoped with `signed-by` rather than
-  trusted globally. The AWS CLI zip is PGP-verified against a pinned key.
-- **mise tools** are checked against upstream checksums, and against
-  signatures or provenance (cosign, SLSA, GitHub attestations, minisign)
-  where the project publishes them.
-- **Checksum only:** glab (GitLab's `checksums.txt`) and Go (sha256 from go.dev's release feed). Go's `.asc`
-  signatures exist, but the signing key isn't documented anywhere to check it
-  against.
-- **Vendor install scripts** (rustup, uv, nvm) are fetched over HTTPS and run,
-  as each vendor documents. That relies on TLS and the vendor's site, not on a
-  signature.
+- **Trust root: the GitHub repo.** Installer machines follow `main` and
+  rebuild as root, so the GitHub account needs 2FA, and nobody else gets
+  push access.
+- **Signed binary cache.** Packages come from cache.nixos.org, whose
+  signatures Nix checks; `flake.lock` pins every input by hash.
+- **Disk encryption** (LUKS) is offered by the installer.
 
 ## Per tool
 
 | Tool | Method | Why |
 |---|---|---|
-| Base CLI and build deps | apt | Stable, fast, updated by `apt upgrade`. |
-| Security updates | unattended-upgrades + optional **Ubuntu Pro** (`modules/security.sh`) | Ubuntu applies security patches automatically. Pro's esm-apps adds Canonical patches for universe packages, which covers Podman since it can't be newer on 24.04. Pro is free for personal use on up to 5 machines (VMs count). **Optional, and not attached yet.** The installer attaches only when given `UBUNTU_PRO_TOKEN`; otherwise it prints a reminder. To attach a machine by hand, run `sudo pro attach`. Desktops benefit most (media codecs, Flatpak); save the 5 slots for them. The token is never stored in the repo. On the first desktop, 22 esm-apps-only security fixes were pending (podman, buildah, flatpak, ffmpeg libraries, pip). |
-| QEMU | Ubuntu apt (main) | System-level and in main, so Canonical patches it. Installs only this machine's architecture (`qemu-system-x86` or `-arm`), `qemu-utils` and UEFI firmware. The user joins the `kvm` group so KVM acceleration works over SSH too. Cross-architecture container emulation (`qemu-user-static`) is not included. |
-| GNOME extensions | extensions.gnome.org, per user (`packages/gnome-extensions.txt`) | Downloaded over HTTPS for the running GNOME version; extensions there are reviewed by GNOME but unsigned. An extension is reinstalled automatically when the installed copy doesn't support the current GNOME version (e.g. after an Ubuntu upgrade). Enabled through `gsettings`, so they load at the next login. A `!uuid` line disables an extension. |
-| Auto-tiling | **PaperWM** (trial) | Scrolling tiling, published for GNOME 42–50: windows sit in a horizontal row per workspace, each new window opens beside the focused one at its own width, and the row scrolls. Tiling Shell came first, but it uses fixed layouts: once every tile is full, new windows float. Its settings (autotiling, a 50/50 "Halves" default layout) are still applied if it's installed, so switching back is a change to `packages/gnome-extensions.txt`. Forge (i3-style splits) has no GNOME 50 release yet. Tiling Shell, Forge and Ubuntu's tiling-assistant are listed as disabled so they don't conflict with PaperWM. |
-| Session restore | **Another Window Session Manager** + tmux-resurrect/continuum | No GNOME 50 version yet (as of 2026-12-02); the installer skips it until one is published. The extension runs inside GNOME, so it can place windows on Wayland too. It's set to restore the previous session at login, and asks first to avoid duplicates of auto-starting apps. Terminal contents come back through tmux: continuum saves every 10 minutes and restores when tmux starts (`t` alias). |
-| NVIDIA driver | `ubuntu-drivers install` (`modules/gpu.sh`) | Runs only when an NVIDIA GPU has no `nvidia-driver-*` installed. Ubuntu picks the recommended, signed driver for the card and kernel. The 24.04 → 26.04 upgrade removed the 595 driver as "obsolete", and this brings a driver back on the next `dm update`. |
-| ripgrep, fd, fzf, eza, bat, zoxide, btop, shellcheck | **mise** (from mise's signed apt repo) | Ubuntu's copies are in universe and years behind (fzf 0.44 vs 0.75). mise installs upstream releases, verifies checksums and signatures/provenance where published, and puts them first in PATH via shims. `dm upgrade` runs `mise upgrade`. eza provides `ll`, `la` and `tree`, and bat replaces `cat`, through aliases in `dotfiles/zshrc.sh`. Plain `ls` is left alone, because eza's options differ. |
-| Python | system `python3` + **uv** | System Python stays for OS tools. uv handles project venvs, other Python versions (`uv python install 3.13`) and CLI tools (`uv tool install ruff`), and it's far faster than pip. `pipx` is also installed for tools that document it. |
-| Node.js | **nvm**, LTS by default | Per-user (no sudo for `npm i -g`), and switching versions per project is easy. Trade-off: sourcing nvm adds roughly 0.3s to shell startup. If that becomes annoying, fnm is the faster drop-in. |
-| Go | official tarball in `/usr/local/go` | The official method. Ubuntu's `golang` package is usually a few versions behind. The sha256 is checked against go.dev's JSON release feed. |
-| Rust | rustup | The only sensible way to get Rust. Uses the default profile (rustc, cargo, clippy, rustfmt, docs) plus rust-analyzer for editors. |
-| Podman | Ubuntu apt (4.9 on 24.04, universe) | Podman's developers publish no Ubuntu packages, so the Ubuntu release decides the version. Accepted, for now, over switching to Docker Engine. A user-level `registries.conf` lets short names like `nginx` resolve to Docker Hub. |
-| AWS CLI v2 | AWS's official zip installer, PGP-verified | AWS doesn't publish an apt repo, and Ubuntu's and pip's `awscli` are v1. The `.sig` is checked against `keys/aws-cli.asc` with a pinned fingerprint. When AWS extends the key's expiry, refresh the file from their install docs. |
-| OpenTofu | official apt repo (packages.opentofu.org) | Gets updates through apt. |
-| Terraform | HashiCorp apt repo | Gets updates through apt. Terraform uses the BSL license; OpenTofu is the open-source fork, and having both lets you work on either kind of project. |
-| gh | GitHub's apt repo | Ubuntu's `gh` package is old. |
-| glab | GitLab's release `.deb`, sha256-verified | Ubuntu's `glab` is roughly 100 releases behind, and GitLab publishes no apt repo or signature. |
-| xclip, wl-clipboard | apt, desktop profile only | Ubuntu 24.04 GNOME runs on Wayland by default (`wl-copy`/`wl-paste`). xclip covers X11 apps and sessions. |
-| VS Code | Microsoft apt repo, desktop profile only | Updates through apt. A debconf preseed stops the package from adding a duplicate repo entry. |
-| GUI apps | Flathub, desktop profile only | One list file (`packages/flatpak.txt`), sandboxed, auto-updating, and nearly every app is there. `flatpak update` also installs the GL runtime matching the NVIDIA driver. |
-| Chromium | Flathub | Ubuntu's apt package only installs the snap. Flathub's build is current and also covers arm64, where Chrome isn't available. |
-| Brave | Brave's signed apt repo | Brave's official Linux install; the Flathub build isn't Brave's. amd64 and arm64. `/etc/default/brave-browser` stops the package from adding its own, conflicting repo entry (same mechanism as Chrome). |
-| Google Chrome | Google's signed apt repo | apt verifies every package. `/etc/default/google-chrome` stops the package from rewriting the repo entry. The Flathub build is unofficial. amd64 only. |
-| WoW / Battle.net | Lutris (Flathub) | Lutris has a Battle.net installer and manages Wine versions, so Wine isn't installed separately. |
-| zsh | apt + `usermod -s` + starter `~/.zshrc` | Minimal config with no framework: history, completion, a git branch prompt and fzf keybindings. Opt out with `DM_ZSH_DEFAULT=0`. |
+| CLI tools (ripgrep, fd, fzf, eza, bat, zoxide, btop, lazygit, delta, starship) | nixpkgs, every machine | Current versions without a separate tool manager. eza provides `ll`, `la` and `tree`, and bat replaces `cat`, through aliases in `dotfiles/zshrc.sh`. Plain `ls` is left alone, because eza's options differ. |
+| Prebuilt binaries (uv-downloaded Pythons, npm binaries, `~/.local/bin`) | `nix-ld` | They expect the usual library paths, which NixOS doesn't have. |
+| Auto-tiling | **PaperWM**, from its GitHub release (`nix/pkgs/paperwm.nix`) | Scrolling tiling: windows sit in a horizontal row per workspace and the row scrolls. extensions.gnome.org only had its GNOME 50 version when GNOME 51 arrived. Tiling Shell (fixed layouts; new windows float once full) and Forge (no current release) were tried first. |
+| Second desktop | **niri** with **Dux Shell** (MIT) | Scrolling tiling as a compositor, so no extension breaks on GNOME updates. Dux Shell draws its bar, launcher, notifications, dock and lock screen. Keys follow PaperWM's. Costs ~530 MiB beyond GNOME, mostly Qt ([roadmap](roadmap.md)). |
+| niri dock | Dux Shell's dock, shown in the overview (Super+Tab) | niri can't bind a lone Super key, so the overview stands in for GNOME's Activities. Off otherwise, leaving the screen to windows. |
+| Screenshots with annotation | **Gradia** (GNOME), **Satty** (niri), on Super+Shift+S | Flameshot can't capture under niri and is unreliable on Wayland. Plain Print is each desktop's own tool. |
+| GNOME dock and tray | Dash to Dock, AppIndicator | GNOME has neither by default. |
+| Session restore | tmux-resurrect/continuum | Terminal contents survive reboots: continuum saves every 10 minutes and restores when tmux starts (`t`). Another Window Session Manager (windows and apps) has no GNOME 51 version yet. |
+| NVIDIA | NVIDIA's open kernel modules (`nix/modules/nvidia.nix`), PRIME offload on laptops | GTX 16xx / RTX 20xx and newer; older cards get nouveau. The installer detects the GPUs and bus IDs. |
+| GUI apps | Flathub by default; nixpkgs groups (chat, media, devGui) for my machines | Flathub needs no rebuild and covers nearly every app; GNOME Software installs them. |
+| Containers | Podman (nixpkgs) | Rootless, no daemon. Docker can be added if something needs the real daemon. |
+| Swap | zram | Compressed swap in RAM instead of a partition. |
+| Installer machines' config | `/etc/nixos/settings.json` + a small flake following this repo | The installer and the Dev Machines app edit JSON, not Nix code; `configuration.nix` stays free for the user's own additions. |
 
 ## Not doing (yet)
 
-- **Automatic updates** (a cron job or systemd timer running `dm update`).
-  Apt changes need sudo, and desktops prompt for a password, so updates stay
-  manual.
-- **Uninstalling tools removed from the repo.** Rare enough to do by hand.
-- **Ubuntu release upgrades** are handled: `add_apt_repo` rewrites a repo file
-  when its content doesn't match (the upgrader comments third-party repos out,
-  and the codename changes), so `dm update` after `do-release-upgrade`
-  restores them.
-- **Docker Engine.** Podman covers most of it. Docker can be added as an
-  optional module if something needs the real daemon.
-- **Oh My Zsh or another prompt framework.** Kept minimal for now.
-- **Dotfiles management** (git config, tmux config, editor config). This could
-  become its own module or a separate dotfiles repo.
+- **Automatic updates.** Rebuilds stay manual, so a broken update is never a
+  surprise.
+- **Secure Boot** (lanzaboote): the installer needs Secure Boot off.
+- **Installing next to Windows:** the installer erases the whole disk.
+- **Oh My Zsh or another prompt framework.** Kept minimal.

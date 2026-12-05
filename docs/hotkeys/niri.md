@@ -1,4 +1,4 @@
-# niri hotkeys (NixOS only)
+# niri hotkeys
 
 Keywords: niri, tiling, scrolling, windows, workspaces, focus, move window,
 width, column, stack, floating, launcher, dock, Dux Shell, Super key.

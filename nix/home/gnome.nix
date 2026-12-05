@@ -1,5 +1,4 @@
-# GNOME and extension settings: the same values modules/desktop.sh sets with
-# gsettings on Ubuntu. Applied on every `nixos-rebuild switch`, so a setting
+# GNOME and extension settings. Applied on every `nixos-rebuild switch`, so a setting
 # changed in a settings window reverts at the next rebuild unless it's
 # changed here too.
 { lib, osConfig, ... }:
@@ -65,7 +64,7 @@ lib.mkIf osConfig.devMachines.desktops.gnome {
       tray-pos = "left";
     };
 
-    # Dock along the left edge, like the Ubuntu Dock.
+    # Dock along the left edge.
     "org/gnome/shell/extensions/dash-to-dock" = {
       dock-position = "LEFT";
       extend-height = true;
@@ -76,7 +75,7 @@ lib.mkIf osConfig.devMachines.desktops.gnome {
     };
 
     # Style and accent color from devMachines.theme, and the mountain photo
-    # wallpaper on the desktop and lock screen, as on Ubuntu. niri's Dux
+    # wallpaper on the desktop and lock screen. niri's Dux
     # Shell uses the same theme and wallpaper (nix/modules/niri.nix).
     "org/gnome/desktop/interface" = {
       color-scheme = if theme.dark then "prefer-dark" else "default";
@@ -91,7 +90,7 @@ lib.mkIf osConfig.devMachines.desktops.gnome {
       picture-uri = wallpaper;
     };
 
-    # Vitals: the sensors shown in the top bar (as picked on Ubuntu), GPU included.
+    # Vitals: the sensors shown in the top bar, GPU included.
     "org/gnome/shell/extensions/vitals" = {
       show-gpu = true;
       hot-sensors = [

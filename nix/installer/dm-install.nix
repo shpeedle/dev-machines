@@ -4,7 +4,7 @@
   writeShellApplication,
   gum, jq, curl, git, pciutils, util-linux, gptfdisk, parted, dosfstools, e2fsprogs, cryptsetup,
   # The flake installed machines follow (their /etc/nixos/flake.nix input).
-  flake ? "github:shpeedle/dev-machines/iso",
+  flake ? "github:shpeedle/dev-machines",
   release ? lib.trivial.release,
 }:
 writeShellApplication {

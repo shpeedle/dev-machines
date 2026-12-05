@@ -1,5 +1,4 @@
 # Every machine: Nix itself, the user, locale, boot, shell, core CLI tools.
-# (Ubuntu equivalent: modules/base.sh, security.sh, shell.sh, tmux.sh, mise.sh)
 { config, lib, pkgs, ... }:
 let
   cfg = config.devMachines;
@@ -50,14 +49,14 @@ in
     autosuggestions.enable = true;
   };
 
-  # Run prebuilt Linux binaries that expect Ubuntu-style library paths
+  # Run prebuilt Linux binaries that expect the usual library paths
   # (~/.local/bin tools, uv-downloaded Pythons, npm binaries).
   programs.nix-ld.enable = true;
 
   environment.systemPackages = with pkgs; [
-    # Core CLI (was apt-base.txt)
+    # Core CLI
     git curl wget unzip zip jq tmux htop file pciutils usbutils
-    # Was mise.toml: on NixOS these come from nixpkgs and update with the flake
+    # Modern CLI tools (aliases in dotfiles/zshrc.sh); they update with the flake
     bat btop eza fd fzf lazygit delta ripgrep shellcheck starship zoxide
   ];
 }

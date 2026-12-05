@@ -3,7 +3,7 @@
 Keywords: git, lazygit, lg, delta, diff, log, stage, unstage, commit, push,
 pull, branch, rebase, stash, conflict, pager.
 
-Both are installed by mise (dotfiles/mise.toml). Git settings for delta are
+Both come from nixpkgs (nix/modules/base.nix). Git settings for delta are
 in dotfiles/gitconfig, included from ~/.gitconfig.
 
 ## lazygit (run `lg` in a repo)

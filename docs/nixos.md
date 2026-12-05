@@ -1,34 +1,13 @@
-# NixOS (trial)
+# My own machines: install and test
 
-The same machine setup as the Ubuntu scripts, written as a NixOS config:
-`flake.nix` plus `nix/`. Dotfiles in `dotfiles/` are shared by both.
+`nix/hosts/desktop` and `nix/hosts/laptop` are my two machines, built from
+this repo rather than the installer USB. Both share
+`nix/hosts/shpeedle.nix`. Other computers use the installer
+([nix/installer/README.md](../nix/installer/README.md)).
 
-| Ubuntu | NixOS |
-|---|---|
-| `install.sh`, `dm update` | `nixos-rebuild switch --flake ~/repos/shpeedle/dev-machines#desktop --sudo` (`#laptop` on the laptop) |
-| `dm upgrade` | `nix flake update`, then the switch command (commit `flake.lock`) |
-| apt / mise / vendor repos | `nix/modules/*.nix` (`environment.systemPackages`) |
-| Flatpaks | nixpkgs apps in `nix/modules/apps.nix`; Flatpak still enabled |
-| gsettings in `modules/desktop.sh` | `nix/home/gnome.nix` (home-manager `dconf.settings`) |
-| dotfile symlinks | `nix/home/user.nix` |
+If an update misbehaves, pick the previous generation in the boot menu.
 
-## Layout
-
-`nix/modules` is one NixOS module with a few settings (`devMachines.*`,
-listed in `nix/modules/default.nix`): user, computer name, GPU, desktops
-(GNOME, niri), tools picked one by one (`tools`, catalog in
-`nix/modules/tools.json`), project dev shells and editor (`projectShells`,
-`editor`: installed machines keep languages per project, see
-[nix/installer/README.md](../nix/installer/README.md)), app groups (chat, media, browsers; dev, cloud and
-gaming are shorthands for sets of tools) and theme (accent color, dark or
-light). `nix/hosts/shpeedle.nix` holds your own
-choices; `nix/hosts/desktop` and `nix/hosts/laptop` add each machine's
-hardware. Other people's machines use the same module through the
-installer USB ([nix/installer/README.md](../nix/installer/README.md)), each
-with its own settings in `/etc/nixos/settings.json`.
-| a bad update | pick the previous generation in the boot menu |
-
-## Test it in a VM (on Ubuntu, with Nix installed)
+## Test it in a VM (on an Ubuntu host with Nix)
 
 ```bash
 cd ~/repos/shpeedle/dev-machines
@@ -57,7 +36,7 @@ its shortcuts then go to the VM until you press Ctrl+Alt+G again.
 updates. This **erases the laptop's disk**. (The installer USB in
 `nix/installer` does all of this by itself; these are the manual steps.)
 
-1. **Make the installer USB** (on Ubuntu):
+1. **Make the installer USB:**
    ```bash
    cd ~/Downloads
    curl -LO https://channels.nixos.org/nixos-26.11/latest-nixos-graphical-x86_64-linux.iso
@@ -76,7 +55,7 @@ updates. This **erases the laptop's disk**. (The installer USB in
    and log in.
 4. **Switch to this config.** In a terminal:
    ```bash
-   nix-shell -p git --run 'git clone -b nixos https://github.com/shpeedle/dev-machines ~/repos/shpeedle/dev-machines'
+   nix-shell -p git --run 'git clone https://github.com/shpeedle/dev-machines ~/repos/shpeedle/dev-machines'
    cd ~/repos/shpeedle/dev-machines
    cp /etc/nixos/hardware-configuration.nix nix/hosts/laptop/
    git add nix/hosts/laptop/hardware-configuration.nix
@@ -97,30 +76,3 @@ app`). Check the bus IDs in `nix/hosts/laptop/default.nix` match `lspci`
 (`nix-shell -p pciutils --run "lspci | grep -iE 'vga|3d'"`): `00:02.0` is
 `PCI:0:2:0`, `01:00.0` is `PCI:1:0:0`. For a laptop with no NVIDIA card,
 remove the `gpu.nvidia` lines.
-
-## Differences from Ubuntu
-
-- **GNOME 51** (NixOS 26.11) instead of 50. PaperWM comes from its GitHub
-  release (`nix/pkgs/paperwm.nix`) because extensions.gnome.org only has
-  its GNOME 50 version so far.
-- **niri** is installed next to GNOME: pick "Niri" or "GNOME" on the login
-  screen (gear icon). Dux Shell (formerly DankMaterialShell) is its top bar,
-  launcher and lock screen; keys follow PaperWM's
-  ([hotkeys/niri.md](hotkeys/niri.md)). Config: `nix/modules/niri.nix`,
-  `nix/home/niri.kdl`.
-- **Screenshots:** Flameshot is replaced; it can't capture under niri and
-  is unreliable on Wayland generally. **Super+Shift+S** screenshots an area
-  and opens it for annotation: Gradia in GNOME, Satty in niri. Plain Print
-  is each desktop's own screenshot tool.
-- **Another Window Session Manager** is left out: no GNOME 51 version yet.
-- **Dash to Dock** and **AppIndicator** stand in for Ubuntu's own dock and
-  tray-icon extensions, with the same settings.
-- **Executor**'s sample commands aren't removed yet.
-- **Node, Go, Rust, Python** come from nixpkgs instead of nvm, tarballs and
-  rustup's installer (`rustup` itself is included). Prebuilt binaries in
-  `~/.local/bin` run through `nix-ld`.
-- **GNOME settings in `nix/home/gnome.nix` win**: one changed in a settings
-  window goes back at the next rebuild unless it's changed there too.
-- Not set up yet: Secure Boot (lanzaboote), a bootable USB image for testing
-  the real hardware, and `hardware-configuration.nix` (a placeholder until
-  the real install generates it).
