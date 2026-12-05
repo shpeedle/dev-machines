@@ -42,7 +42,7 @@ rebuild.
 |---|---|
 | Everywhere | zsh (Starship prompt, autosuggestions, fzf), tmux with resurrect/continuum (`t`), git, ripgrep, fd, eza, bat, zoxide, btop, lazygit (`lg`), delta, jq |
 | Desktops | GNOME with PaperWM (scrolling tiling) and extensions (Clipboard Indicator, Vitals, Caffeine, Just Perfection, Blur my Shell, Executor, Dash to Dock, AppIndicator); niri with Dux Shell as a second session; Gradia/Satty screenshots (Super+Shift+S) |
-| Tools, picked per machine | Python, Node.js, Go, Rust, Java, build tools, Podman, QEMU, Claude Code, herdr, gh, glab, AWS CLI, OpenTofu, kubectl, Steam, Lutris ([catalog](nix/modules/tools.json)) |
+| Tools, picked per machine | VS Code, Python, Node.js, Go, Rust, Java, build tools, Podman, QEMU, Claude Code, herdr, gh, glab, AWS CLI, OpenTofu, kubectl, Steam, Lutris ([catalog](nix/modules/tools.json)) |
 | Apps | browsers (Firefox, Chrome, Chromium, Brave), plus optional groups: VS Code/DBeaver/Podman Desktop, Slack/Discord/Thunderbird, VLC/OBS; anything else from Flathub |
 | Projects | `dm-devshell python` (node, go, rust, c, java, cloud) gives a project its own tools in `flake.nix`, loaded by direnv on `cd`; `, cmd` runs a command once |
 

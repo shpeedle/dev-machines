@@ -5,6 +5,7 @@
     {"key": "glab", "group": "Command line", "name": "GitLab CLI", "description": "glab", "packages": ["glab"]},
     {"key": "claude-code", "group": "Command line", "name": "Claude Code", "description": "Anthropic's coding agent, in the terminal (about 400 MB, built during the install)", "packages": ["claude-code"]},
     {"key": "herdr", "group": "Command line", "name": "herdr", "description": "Terminal workspaces for coding agents", "packages": ["herdr"]},
+    {"key": "vscode", "group": "Editors", "name": "Visual Studio Code", "description": "Microsoft's build; sees your project dev shells (the Flathub version can't)", "packages": ["vscode"]},
     {"key": "podman", "group": "Containers and VMs", "name": "Podman", "description": "Docker-compatible containers, with podman-compose", "packages": ["podman-compose"]},
     {"key": "qemu", "group": "Containers and VMs", "name": "QEMU", "description": "Virtual machines, with UEFI firmware", "packages": ["qemu", "OVMF"]},
     {"key": "steam", "group": "Gaming", "name": "Steam", "description": "With GameMode and controller support", "packages": []},
@@ -21,7 +22,7 @@
   ],
   "presets": [],
   "default": ["gh"],
-  "desktopOnly": ["steam", "lutris"],
+  "desktopOnly": ["vscode", "steam", "lutris"],
   "legacy": {
     "dev": ["python", "node", "go", "rust", "build", "podman", "qemu", "claude-code", "herdr"],
     "cloud": ["aws", "opentofu", "kubectl", "gh", "glab"],

@@ -91,7 +91,7 @@ in
       description = ''
         Command-line tools and games, one by one: the keys in tools.json
         (python, node, go, rust, java, build, podman, qemu, claude-code,
-        herdr, gh, glab, aws, opentofu, kubectl, steam, lutris).
+        herdr, vscode, gh, glab, aws, opentofu, kubectl, steam, lutris).
       '';
     };
 

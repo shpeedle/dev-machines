@@ -217,7 +217,6 @@ flathub_picks() {
 com.google.Chrome Google Chrome
 com.brave.Browser Brave
 org.chromium.Chromium Chromium
-com.visualstudio.code Visual Studio Code
 io.dbeaver.DBeaverCommunity DBeaver (databases)
 io.podman_desktop.PodmanDesktop Podman Desktop
 com.slack.Slack Slack

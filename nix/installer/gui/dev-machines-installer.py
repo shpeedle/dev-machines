@@ -47,7 +47,6 @@ FLATHUB = [
     ("com.google.Chrome", "Google Chrome", "Web browser"),
     ("com.brave.Browser", "Brave", "Web browser"),
     ("org.chromium.Chromium", "Chromium", "Web browser"),
-    ("com.visualstudio.code", "Visual Studio Code", "Code editor"),
     ("io.dbeaver.DBeaverCommunity", "DBeaver", "Database tool"),
     ("io.podman_desktop.PodmanDesktop", "Podman Desktop", "Containers"),
     ("com.slack.Slack", "Slack", "Team chat"),
