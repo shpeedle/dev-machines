@@ -12,7 +12,7 @@ repo for the first release.
 
 Each release has the image on its
 [GitHub release page](https://github.com/shpeedle/dev-machines/releases/latest)
-(`nix/release.sh` builds and uploads it). To build one from this tree:
+(GitHub Actions builds it for each release: `.github/workflows/iso.yml`). To build one from this tree:
 
 ```bash
 nix build .#iso

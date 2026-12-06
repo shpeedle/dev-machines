@@ -1,0 +1,40 @@
+name: iso
+# The installer ISO for a release, built here and attached to its GitHub
+# release: uploads inside GitHub take seconds, where one from home can take
+# hours. Runs when nix/release.sh publishes a release; run it by hand
+# (Actions > iso > Run workflow) to rebuild one release's ISO.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. v0.2.4
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost && df -h /
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: cachix/install-nix-action@v31
+      - run: nix build --print-build-logs .#iso
+      - name: Attach the ISO and SHA256SUMS to the release
+        run: |
+          version=$(<VERSION)
+          [[ $TAG == "v$version" ]] || { echo "tag $TAG isn't VERSION $version" >&2; exit 1; }
+          iso=result/iso/dev-machines-installer-$version.iso
+          (($(stat -L -c %s "$iso") < 2 * 1024 * 1024 * 1024)) || { echo "the ISO is over GitHub's 2 GiB limit" >&2; exit 1; }
+          mkdir assets && cp -L "$iso" assets/
+          (cd assets && sha256sum ./*.iso | sed 's| \./| |' >SHA256SUMS && cat SHA256SUMS)
+          gh release upload "$TAG" assets/*.iso assets/SHA256SUMS --clobber --repo "$GITHUB_REPOSITORY"
