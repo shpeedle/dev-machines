@@ -3,7 +3,8 @@
 #
 #   nix/installer/test-vm.sh iso     boot the test installer image
 #   nix/installer/test-vm.sh disk    boot what got installed
-#   nix/installer/test-vm.sh shot F  save a screenshot of the running VM to F (.png)
+#   nix/installer/test-vm.sh shot F  save a screenshot of the running VM to F (.png);
+#                                    DM_TEST_HEAD=1: of the second screen
 #   nix/installer/test-vm.sh serve   serve this working tree to the VM, so it
 #                                    installs uncommitted changes (see below)
 #   nix/installer/test-vm.sh reset   delete the VM's disk to start over
@@ -11,7 +12,8 @@
 # The test image (installer-test) has SSH: ssh -p 2223 nixos@localhost,
 # password "test". Run the wizard there with `sudo dm-install`, or with an
 # answers file (nix/installer/answers-example.json). The VM runs without a
-# window unless DM_TEST_WINDOW=1. Its files are in .installer-test/.
+# window unless DM_TEST_WINDOW=1; DM_TEST_SCREENS=2 gives it two screens.
+# Its files are in .installer-test/.
 #
 # By default installs follow the published flake (GitHub). To install this
 # working tree instead, run `test-vm.sh serve` in another terminal (files
@@ -29,11 +31,12 @@ case $mode in
   shot)
     out=$(realpath -m "${2:?usage: test-vm.sh shot FILE.png}")
     rm -f "$out"
-    python3 -I - "$dir/monitor" "$out" <<'EOF'
+    python3 -I - "$dir/monitor" "$out" "${DM_TEST_HEAD:-0}" <<'EOF'
 import os, socket, sys, time
 s = socket.socket(socket.AF_UNIX)
 s.connect(sys.argv[1])
-s.sendall(f"screendump {sys.argv[2]} -f png\n".encode())
+head = f" video{sys.argv[3]}" if sys.argv[3] != "0" else ""
+s.sendall(f"screendump {sys.argv[2]} -f png{head}\n".encode())
 for _ in range(100):  # the monitor echoes slowly; wait for the file
     time.sleep(0.2)
     if os.path.exists(sys.argv[2]) and os.path.getsize(sys.argv[2]) > 0:
@@ -53,7 +56,7 @@ EOF
     exec python3 -I -m http.server 8123 --bind 127.0.0.1 --directory "$dir/www"
     ;;
   iso | disk) ;;
-  *) sed -n '2,21p' "$0"; exit 2 ;;
+  *) sed -n '2,23p' "$0"; exit 2 ;;
 esac
 
 mkdir -p "$dir"
@@ -69,11 +72,16 @@ args=(
   -drive "file=$dir/disk.qcow2,if=none,id=hd,format=qcow2"
   -device virtio-blk-pci,drive=hd,bootindex=1
   -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:2223-:22
-  -vga virtio
+  -vga none -device virtio-vga,id=video0
   -device qemu-xhci -device usb-tablet # absolute mouse, so clicks land where screenshots show
   -monitor "unix:$dir/monitor,server,nowait"
 )
 if [[ ${DM_TEST_WINDOW-} == 1 ]]; then args+=(-display gtk,zoom-to-fit=on); else args+=(-display none); fi
+# More screens: one more graphics card each (a card's first screen is
+# always plugged in; QEMU leaves a card's further ones unplugged headless)
+for ((h = 1; h < ${DM_TEST_SCREENS:-1}; h++)); do
+  args+=(-device "virtio-gpu-pci,id=video$h")
+done
 
 if [[ $mode == iso ]]; then
   iso=$(nix build --no-link --print-out-paths .#iso-test)

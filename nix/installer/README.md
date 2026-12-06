@@ -44,7 +44,7 @@ pick **Text installer** in the USB's boot menu, or press Ctrl+Alt+F2 and run
 | File | |
 |---|---|
 | `gui/dev-machines-installer.py` | the graphical installer |
-| `gui/session.sh` | started by cage: sets the display scale on HiDPI screens, starts the app |
+| `gui/session.sh` | started by cage: keeps the installer on one screen when several are plugged in (an external monitor over a laptop's own screen, then the boot graphics card's, then the largest), sets the display scale on HiDPI screens, starts the app |
 | `dm-install.sh` | the text wizard and the install itself |
 | `iso.nix` | the USB image |
 
@@ -125,7 +125,14 @@ ssh -p 2223 nixos@localhost         # password: test
   sudo DM_FLAKE=http://10.0.2.2:8123/dev-machines.tar.gz dm-install --answers answers.json
 nix/installer/test-vm.sh disk       # boot the installed system
 nix/installer/test-vm.sh shot a.png # screenshot of the VM
+DM_TEST_SCREENS=2 nix/installer/test-vm.sh iso   # a second screen (a second graphics card);
+DM_TEST_HEAD=1 nix/installer/test-vm.sh shot b.png  # its screenshot
 ```
+
+The VM's second screen is on a second graphics card (QEMU leaves a card's
+own second screen unplugged without a window), and cage only draws on the
+first card unless `WLR_DRM_DEVICES` lists both, so a real two-monitor
+computer is the better test.
 
 In the test image the graphical installer installs the served working tree
 (`serve` must be running), so a click-through tests uncommitted changes.

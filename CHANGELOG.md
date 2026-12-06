@@ -4,6 +4,13 @@ What changed for someone using a dev-machines computer, newest first.
 `dm-update` installs the newest release; how releases work:
 [docs/releasing.md](docs/releasing.md).
 
+## 0.2.3
+
+- **Installer with two or more monitors:** it shows on one screen instead
+  of being split across all of them; the others stay dark until the
+  installed system starts. It picks an external monitor over a laptop's
+  own screen, then the main graphics card's, then the largest.
+
 ## 0.2.2
 
 - **Download the installer:** each release now has the installer ISO and
