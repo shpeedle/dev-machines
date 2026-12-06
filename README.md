@@ -1,95 +1,103 @@
 # dev-machines
 
-My dev machines as a NixOS config: the niri desktop with Dux Shell, the
-shell setup, and the tools picked for each machine. One flake
-(`flake.nix` + `nix/`) describes every machine; a rebuild makes a machine
-match it, and a bad update rolls back from the boot menu.
+A complete developer workstation on NixOS: reproducible, resilient in the
+age of AI. Boot the installer USB, answer a few questions, and get a
+desktop with the shell, tools and coding agents set up the same way on
+every computer. Updates come as tested releases, a bad one rolls back from
+the boot menu, and your home folder is backed up.
 
-The Ubuntu version (shell scripts, `dm`) is kept on the
-[`ubuntu`](https://github.com/shpeedle/dev-machines/tree/ubuntu) branch.
+**Latest release:** see [CHANGELOG.md](CHANGELOG.md) ·
+[how releases work](docs/releasing.md)
+
+## What you get
+
+| | |
+|---|---|
+| **Desktop** | niri (scrolling tiling) with Dux Shell: bar, launcher, dock, notifications, clipboard history, lock and login screens. Files, Text Editor, image and PDF viewers, Calculator, Satty screenshots (Super+Shift+S), printing, firmware updates |
+| **Shell** | zsh with Starship, autosuggestions and fzf; tmux that survives reboots (`t`); git, ripgrep, fd, eza, bat, zoxide, btop, lazygit (`lg`), delta, jq |
+| **Coding agents** | Claude Code, Codex CLI, opencode, herdr: pick them in the installer |
+| **Backups** | [AMPM](https://github.com/shpeedle/AMPM): the home folder to Cloudflare R2, S3, a USB disk or a NAS with restic, and restores onto a new machine (on by default) |
+| **Other tools** | GitHub and GitLab CLIs, Podman, QEMU ([catalog](nix/modules/tools.json)) |
+| **Apps** | Firefox; Chrome, Brave, VS Code, Zed, Slack, Discord, Spotify, OBS and more from **Get Apps** (Super+Shift+A); anything else from Flathub |
+| **Projects** | Each project gets its own languages and versions: `dm-devshell python` (node, go, rust, c, java, cloud) writes a `flake.nix` that direnv loads on `cd`; `, cmd` runs any command once without installing it |
+
+Why each piece is set up the way it is: [docs/decisions.md](docs/decisions.md).
+Hotkeys and shortcuts: [docs/hotkeys/](docs/hotkeys/README.md).
 
 ## Install
 
-- **Any computer:** the installer USB asks a few questions (user, desktops,
-  theme, tools, disk) and installs. Build it with `nix build .#iso`; details
-  in [nix/installer/README.md](nix/installer/README.md).
-- **My own desktop and laptop:** `nix/hosts/desktop`, `nix/hosts/laptop`,
-  with shared choices in `nix/hosts/shpeedle.nix`. Manual install steps and
-  VM testing: [docs/nixos.md](docs/nixos.md).
+You need a 64-bit PC that boots in UEFI mode, with Secure Boot off, and a
+USB stick of 2 GB or more. **The install erases the whole disk.**
 
-## Updating
+1. Build the installer image (on any machine with Nix):
+   ```bash
+   nix build github:shpeedle/dev-machines/stable#iso
+   ```
+   This gives `result/iso/dev-machines-installer-<version>.iso`.
+2. Write it to the USB stick with balenaEtcher or GNOME Disks.
+3. Boot from the stick. The installer covers Wi-Fi, your account, time zone,
+   look, tools, the disk and disk encryption, then installs.
+
+Details, the text installer and testing in a VM:
+[nix/installer/README.md](nix/installer/README.md).
+
+## After installing
+
+| To | Do |
+|---|---|
+| Update to the newest release | `dm-update` |
+| Add or remove tools, change the theme | the **Dev Machines** app |
+| Add or remove apps | **Get Apps** (Super+Shift+A), or `dm-apps add slack` |
+| Set up backups | `ampm` |
+| Undo a bad update | pick the previous entry in the boot menu |
+
+A machine follows the `stable` branch, which moves only when a version is
+released, so work in progress never reaches it. Its version is in
+`/etc/dev-machines-version` and in the boot menu. Its settings are in
+`/etc/nixos/settings.json`; `/etc/nixos/configuration.nix` takes any
+other NixOS option. `~/.zshrc` and `~/.gitconfig` stay yours: they include
+the shared config from `dotfiles/` and are never overwritten.
+
+## Working on this repo
 
 ```bash
-# My machines (from this repo)
-cd ~/repos/shpeedle/dev-machines
-git pull
-nixos-rebuild switch --flake .#desktop --sudo   # .#laptop on the laptop
-
-# Newer packages: update the pins, switch, commit flake.lock
-nix flake update && nixos-rebuild switch --flake .#desktop --sudo
-
-# Installer machines: the newest release
-dm-update
+nix flake check --no-build            # every machine, the installer and templates evaluate
+nix build .#iso                       # the installer image
+nix/installer/test-vm.sh iso          # try the installer in a VM
+nix/release.sh                        # release VERSION (docs/releasing.md)
 ```
-
-Installer machines follow the `stable` branch, which moves only when a
-version is released (`VERSION`, `CHANGELOG.md`, `nix/release.sh`); see
-[docs/releasing.md](docs/releasing.md). A machine's version is in
-`/etc/dev-machines-version` and its boot menu.
-
-Installer machines also get the **Dev Machines** app: checkboxes for
-desktops, tools and theme, which edit `/etc/nixos/settings.json` and
-rebuild. Apps (Chrome, Slack, Spotify, …) are in **Get Apps**: Super+Shift+A,
-or `dm-apps add slack` in a terminal; it opens by itself at the first login.
-
-## What's installed
-
-| Group | Tools |
-|---|---|
-| Everywhere | zsh (Starship prompt, autosuggestions, fzf), tmux with resurrect/continuum (`t`), git, ripgrep, fd, eza, bat, zoxide, btop, lazygit (`lg`), delta, jq |
-| Desktop | niri (scrolling tiling) with Dux Shell (bar, launcher, dock, notifications, clipboard history, lock and login screens); Files, Text Editor, image and PDF viewers, Calculator; Satty screenshots (Super+Shift+S); printing (Print Settings); firmware updates |
-| Tools, picked per machine | Python, Node.js, Go, Rust, Java, build tools, Podman, QEMU, Claude Code, Codex CLI, opencode, herdr, AMPM backups, gh, glab, AWS CLI, OpenTofu, kubectl ([catalog](nix/modules/tools.json)) |
-| Apps | Firefox from the installer; Chrome, Brave, VS Code, Zed, Slack, Discord, Spotify, OBS and more from Get Apps (`"app": true` in the [catalog](nix/modules/tools.json)); anything else from Flathub via GNOME Software |
-| Projects | `dm-devshell python` (node, go, rust, c, java, cloud) gives a project its own tools in `flake.nix`, loaded by direnv on `cd`; `, cmd` runs a command once |
-
-The settings that choose all this are `devMachines.*`, listed in
-[nix/modules/default.nix](nix/modules/default.nix).
-
-`~/.zshrc` and `~/.gitconfig` are yours: they include the shared config from
-`dotfiles/` and are never overwritten. [docs/decisions.md](docs/decisions.md)
-explains how things are set up; [docs/roadmap.md](docs/roadmap.md) lists
-ideas for later.
-
-**Hotkeys and shortcuts** (niri, zsh, tmux, lazygit) are in
-[docs/hotkeys/](docs/hotkeys/README.md), one file per area.
-
-## Adding things
 
 - **A tool any machine can pick:** an entry in `nix/modules/tools.json`
-  (the installer, its text wizard and the Dev Machines app all read it;
-  `"app": true` puts it in Get Apps instead).
-- **Something every machine gets:** `environment.systemPackages` in the
-  matching `nix/modules/*.nix`.
-- **Just my machines:** `nix/hosts/shpeedle.nix`.
-- **A project dev-shell kind:** `templates/<kind>/flake.nix` and `.envrc`.
+  (`"app": true` puts it in Get Apps instead). The installer, the Dev
+  Machines app and CI all read it.
+- **Something every machine gets:** the matching `nix/modules/*.nix`.
+- **A project dev-shell kind:** `templates/<kind>/`.
+- New files must be `git add`ed before a flake build sees them.
 
-New files must be tracked by git (`git add`) before a flake build sees them.
+CI evaluates everything and builds a whole installed machine on every push.
+Ideas for later: [docs/roadmap.md](docs/roadmap.md).
 
-## Layout
+My own desktop and laptop are configured straight from this repo
+(`nix/hosts/`, rebuilt with `nixos-rebuild switch --flake .#desktop --sudo`);
+see [docs/nixos.md](docs/nixos.md). The old Ubuntu setup is on the
+[`ubuntu`](https://github.com/shpeedle/dev-machines/tree/ubuntu) branch.
 
 ```
-flake.nix         machines (desktop, laptop, ci), the installer ISO, templates
-VERSION           this release's version; CHANGELOG.md says what changed
-nix/modules/      the dev-machines NixOS module (devMachines.* settings)
+flake.nix         machines (desktop, laptop, ci), the installer image, templates
+VERSION           the release version; CHANGELOG.md says what changed
+nix/modules/      the NixOS module (devMachines.* settings) and tools.json
 nix/home/         per-user config via home-manager: dotfiles, niri, Dux Shell
-nix/hosts/        my machines: hardware and personal choices
 nix/installer/    installer USB: graphical app, text wizard, VM test
-nix/pkgs/         packages built here (wallpaper, Dev Machines app, Get Apps)
+nix/pkgs/         Dev Machines app, Get Apps, dm-update, wallpaper
+nix/hosts/        my own machines, and the CI machine
 templates/        project dev shells (dm-devshell)
 dotfiles/         shared zsh, git, tmux, starship config
-docs/             decisions, roadmap, releasing, hotkeys, own-machine setup
+docs/             decisions, releasing, roadmap, hotkeys
 ```
 
 ## License
 
-MIT
+MIT. Built on [NixOS](https://nixos.org),
+[home-manager](https://github.com/nix-community/home-manager),
+[niri](https://github.com/YaLTeR/niri) and
+[Dux Shell](https://duxlabs.dev).
