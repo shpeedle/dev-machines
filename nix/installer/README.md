@@ -77,6 +77,13 @@ Afterwards:
 - **Tools, theme:** the **Dev Machines** app (checkboxes;
   it edits `settings.json` and rebuilds, and puts the old settings back if
   the rebuild fails). Or edit `settings.json` and `sudo nixos-rebuild switch`.
+- **Anything else, in plain words:** `dm-ai "install tailscale"` (or just
+  `dm-ai`) starts Claude Code or Codex, whichever is picked as a tool, on a
+  copy of `/etc/nixos` with instructions for this config
+  (`nix/pkgs/dm-ai/AGENTS.md`). It edits `settings.json` or
+  `configuration.nix` and checks the result builds; when it exits you see
+  the diff and say whether to apply it. The first start asks you to log in
+  to Claude or OpenAI.
 - **Adding a tool** only downloads that tool. The catalog is
   `nix/modules/tools.json`; add an entry there to offer a new one
   everywhere (installer, text wizard, Dev Machines app).

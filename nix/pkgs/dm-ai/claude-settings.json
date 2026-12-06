@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "Bash(nixos-rebuild build:*)",
+      "Bash(nixos-rebuild dry-build:*)",
+      "Bash(nix build:*)",
+      "Bash(nix eval:*)",
+      "Bash(nix search:*)",
+      "Bash(nix flake metadata:*)",
+      "Bash(nvd diff:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git add:*)",
+      "Read(//nix/store/**)",
+      "Read(//etc/nixos/**)",
+      "Read(//run/current-system/**)",
+      "WebFetch(domain:search.nixos.org)"
+    ],
+    "deny": [
+      "Bash(sudo:*)",
+      "Bash(pkexec:*)",
+      "Bash(nixos-rebuild switch:*)",
+      "Bash(nixos-rebuild boot:*)",
+      "Bash(nixos-rebuild test:*)",
+      "Edit(./hardware-configuration.nix)"
+    ]
+  }
+}

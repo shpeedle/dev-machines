@@ -54,6 +54,7 @@ Details, the text installer and testing in a VM:
 | Update to the newest release | `dm-update` |
 | Add or remove tools, change the theme | the **Dev Machines** app |
 | Add or remove apps | **Get Apps** (Super+Shift+A), or `dm-apps add slack` |
+| Change anything else, in plain words | `dm-ai "install tailscale"`, with Claude Code or Codex picked as a tool: the agent edits a copy of the config and checks it builds; you see the diff before it's applied |
 | Set up backups | `ampm` |
 | Undo a bad update | pick the previous entry in the boot menu |
 
@@ -94,7 +95,7 @@ VERSION           the release version; CHANGELOG.md says what changed
 nix/modules/      the NixOS module (devMachines.* settings) and tools.json
 nix/home/         per-user config via home-manager: dotfiles, niri, Dux Shell
 nix/installer/    installer USB: graphical app, text wizard, VM test
-nix/pkgs/         Dev Machines app, Get Apps, dm-update, wallpaper
+nix/pkgs/         Dev Machines app, Get Apps, dm-update, dm-ai, wallpaper
 nix/hosts/        my own machines, and the CI machine
 templates/        project dev shells (dm-devshell)
 dotfiles/         shared zsh, git, tmux, starship config

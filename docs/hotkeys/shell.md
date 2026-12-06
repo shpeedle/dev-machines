@@ -69,3 +69,5 @@ project, not on the system (see
 | Back up or restore the home folder | `ampm` (dashboard; first run sets up storage), `ampm --help` |
 | List apps (`*` = installed) | `dm-apps` |
 | Install / remove apps | `dm-apps add slack zoom` / `dm-apps rm zoom` (same list as Get Apps, Super+Shift+A) |
+| Change the computer by asking an AI (Claude Code or Codex) | `dm-ai "install tailscale"`: it edits a copy of the config, then shows the diff and asks before applying |
+| Review / apply / drop AI changes not applied yet | `dm-ai diff` / `dm-ai apply` / `dm-ai reset` |

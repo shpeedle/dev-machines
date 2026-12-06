@@ -24,6 +24,7 @@ in
     ./laptop.nix
     ./settings-app.nix
     ./update.nix
+    ./ai.nix
     ./home.nix
   ];
 
