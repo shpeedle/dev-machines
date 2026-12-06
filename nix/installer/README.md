@@ -50,7 +50,7 @@ pick **Text installer** in the USB's boot menu, or press Ctrl+Alt+F2 and run
 |---|---|
 | Checks | UEFI boot, internet (offers Wi-Fi setup, `nmtui`), switches to performance power mode, warns when a laptop is on battery |
 | Detects | laptop or desktop; graphics: Intel, AMD, NVIDIA (open driver, GTX 16xx / RTX 20xx and newer), and PRIME offload with bus IDs on laptops with two GPUs |
-| Asks | name, username, password, computer name, time zone, keyboard; accent color, dark or light; tools for the whole computer one by one (GitHub and GitLab CLIs, Claude Code, Codex CLI, opencode, containers and VMs); only picked tools download; Firefox or not; disk, and whether to encrypt it |
+| Asks | name, username, password, computer name, time zone, keyboard; accent color, dark or light; tools for the whole computer one by one (GitHub and GitLab CLIs, Claude Code, Codex CLI, opencode, AMPM backups, containers and VMs); only picked tools download; Firefox or not; disk, and whether to encrypt it |
 | Installs | erases the disk (1 GiB EFI partition + ext4, optionally LUKS-encrypted), writes `/etc/nixos`, checks the config, `nixos-install`, sets the password |
 
 Each installed machine gets its own small config in `/etc/nixos`:

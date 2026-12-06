@@ -1,5 +1,26 @@
 {
   "nodes": {
+    "ampm": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796512845,
+        "narHash": "sha256-FHIayVF6ia35fWfn2jdGJWuzyb4ABCwU7jFtw1nX5hc=",
+        "owner": "shpeedle",
+        "repo": "AMPM",
+        "rev": "b5d0760887bafc725addd633670bab57f0377f19",
+        "type": "github"
+      },
+      "original": {
+        "owner": "shpeedle",
+        "ref": "v0.1.0",
+        "repo": "AMPM",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -59,6 +80,7 @@
     },
     "root": {
       "inputs": {
+        "ampm": "ampm",
         "home-manager": "home-manager",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs"

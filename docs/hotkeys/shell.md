@@ -66,5 +66,6 @@ project, not on the system (see
 | Which package has a command | type it: a missing command says |
 | Allow a project's `.envrc` after editing it | `direnv allow` |
 | Update the computer to the newest release | `dm-update` |
+| Back up or restore the home folder | `ampm` (dashboard; first run sets up storage), `ampm --help` |
 | List apps (`*` = installed) | `dm-apps` |
 | Install / remove apps | `dm-apps add slack zoom` / `dm-apps rm zoom` (same list as Get Apps, Super+Shift+A) |

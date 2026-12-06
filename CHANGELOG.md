@@ -4,6 +4,13 @@ What changed for someone using a dev-machines computer, newest first.
 `dm-update` installs the newest release; how releases work:
 [docs/releasing.md](docs/releasing.md).
 
+## 0.2.0
+
+- **AMPM backups:** back up the home folder with restic to Cloudflare R2,
+  S3, a USB disk or a NAS, and restore onto a new machine. Ticked by
+  default in the installer; on an installed machine, tick it in the Dev
+  Machines app. Run `ampm` to set it up.
+
 ## 0.1.0
 
 The first release.

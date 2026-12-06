@@ -13,6 +13,12 @@
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # AMPM: home-folder backups with restic (the "ampm" tool), pinned to a
+    # release tag; bump the tag here to ship a newer AMPM
+    ampm = {
+      url = "github:shpeedle/AMPM/v0.1.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     # Prebuilt index of which package has which command: "command not
     # found" suggestions and `, cmd` (comma) without installing
     nix-index-database = {
@@ -21,7 +27,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, nix-index-database, ... }:
+  outputs = { self, nixpkgs, home-manager, nix-index-database, ampm, ... }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -36,6 +42,7 @@
           # The small index (commands only, ~2 MB) built for stable NixOS,
           # instead of the default 113 MB one
           { programs.nix-index.package = nix-index-database.packages.${system}.nix-index-with-stable-small-db; }
+          { nixpkgs.overlays = [ ampm.overlays.default ]; } # pkgs.ampm
           self.nixosModules.default
         ] ++ modules;
       };

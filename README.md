@@ -48,7 +48,7 @@ or `dm-apps add slack` in a terminal; it opens by itself at the first login.
 |---|---|
 | Everywhere | zsh (Starship prompt, autosuggestions, fzf), tmux with resurrect/continuum (`t`), git, ripgrep, fd, eza, bat, zoxide, btop, lazygit (`lg`), delta, jq |
 | Desktop | niri (scrolling tiling) with Dux Shell (bar, launcher, dock, notifications, clipboard history, lock and login screens); Files, Text Editor, image and PDF viewers, Calculator; Satty screenshots (Super+Shift+S); printing (Print Settings); firmware updates |
-| Tools, picked per machine | Python, Node.js, Go, Rust, Java, build tools, Podman, QEMU, Claude Code, Codex CLI, opencode, herdr, gh, glab, AWS CLI, OpenTofu, kubectl ([catalog](nix/modules/tools.json)) |
+| Tools, picked per machine | Python, Node.js, Go, Rust, Java, build tools, Podman, QEMU, Claude Code, Codex CLI, opencode, herdr, AMPM backups, gh, glab, AWS CLI, OpenTofu, kubectl ([catalog](nix/modules/tools.json)) |
 | Apps | Firefox from the installer; Chrome, Brave, VS Code, Zed, Slack, Discord, Spotify, OBS and more from Get Apps (`"app": true` in the [catalog](nix/modules/tools.json)); anything else from Flathub via GNOME Software |
 | Projects | `dm-devshell python` (node, go, rust, c, java, cloud) gives a project its own tools in `flake.nix`, loaded by direnv on `cd`; `, cmd` runs a command once |
 
