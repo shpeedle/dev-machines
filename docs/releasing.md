@@ -27,10 +27,13 @@ each entry is. The installer ISO is named after it too.
 2. Install or `dm-update` a test machine from `main` (or the VM:
    `nix/installer/test-vm.sh`) and use it for a bit.
 3. `nix/release.sh`: checks that `main` is clean and pushed, that CI passed
-   on this commit and that the changelog has the version, builds the
-   installer ISO, then tags the commit, fast-forwards `stable` to it and
-   publishes a GitHub release with the ISO, `SHA256SUMS` and the changelog
-   section. Needs `gh` signed in.
+   on this commit and that the changelog has the version, then tags the
+   commit, fast-forwards `stable` to it and publishes a GitHub release with
+   the changelog section. Needs `gh` signed in.
+4. GitHub Actions (`.github/workflows/iso.yml`) then builds the installer
+   ISO and attaches it and `SHA256SUMS` to the release, in about 20
+   minutes: `gh run list --workflow iso`. If it fails, fix it and run it
+   again for that tag: `gh workflow run iso -f tag=v<version>`.
 
 A broken release is fixed forward: fix on `main`, release the next PATCH.
 Machines that already took the bad one roll back from the boot menu until
