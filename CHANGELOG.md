@@ -4,6 +4,12 @@ What changed for someone using a dev-machines computer, newest first.
 `dm-update` installs the newest release; how releases work:
 [docs/releasing.md](docs/releasing.md).
 
+## 0.2.4
+
+- **Faster Wi-Fi:** Wi-Fi power saving is off, on installed machines and
+  in the installer. Many Wi-Fi cards turn it on, and it made the
+  connection very slow.
+
 ## 0.2.3
 
 - **Installer with two or more monitors:** it shows on one screen instead

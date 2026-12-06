@@ -34,7 +34,9 @@ in
 
   # Wi-Fi: the installer profile already runs NetworkManager, which drives
   # wpa_supplicant itself. Don't turn networking.wireless off: that removes
-  # wpa_supplicant and with it every Wi-Fi device.
+  # wpa_supplicant and with it every Wi-Fi device. Power saving off, as on
+  # installed machines (nix/modules/base.nix): it slows the downloads.
+  networking.networkmanager.wifi.powersave = false;
 
   # Installs unpack and compile faster on full CPU power
   services.power-profiles-daemon.enable = true;

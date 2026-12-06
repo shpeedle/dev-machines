@@ -27,6 +27,9 @@ in
 
   networking.hostName = cfg.hostName;
   networking.networkmanager.enable = true;
+  # Wi-Fi power saving off: many drivers turn it on, and it makes the
+  # connection crawl (laptops lose a little battery for it)
+  networking.networkmanager.wifi.powersave = false;
   time.timeZone = cfg.timeZone;
   i18n.defaultLocale = cfg.locale;
   services.xserver.xkb.layout = cfg.keyboardLayout;
