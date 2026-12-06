@@ -10,6 +10,10 @@ repo for the first release.
 
 ## Make the USB stick
 
+Each release has the image on its
+[GitHub release page](https://github.com/shpeedle/dev-machines/releases/latest)
+(`nix/release.sh` builds and uploads it). To build one from this tree:
+
 ```bash
 nix build .#iso
 # Copy it to ~/Downloads (replacing the last one) and drop the result link
@@ -84,13 +88,13 @@ Afterwards:
 
 The computer itself only gets core utilities (git, neovim as `$EDITOR`,
 direnv, the terminal and the CLI tools above). Compilers, runtimes and
-project CLIs (Python, Node.js, Go, Rust, gcc, Java, AWS CLI, OpenTofu,
-kubectl) live in each project's `flake.nix`, so every project gets the
+project CLIs (Python, Node.js, Go, Rust, gcc) live in each project's
+`flake.nix`, so every project gets the
 versions it needs and nothing piles up system-wide:
 
 ```sh
 cd ~/code/my-app
-dm-devshell python     # or node, go, rust, c, java, cloud
+dm-devshell python     # or node, go, rust, c
 ```
 
 This writes `flake.nix` and `.envrc` (`use flake`); direnv then loads the

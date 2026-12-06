@@ -4,6 +4,13 @@ What changed for someone using a dev-machines computer, newest first.
 `dm-update` installs the newest release; how releases work:
 [docs/releasing.md](docs/releasing.md).
 
+## 0.2.2
+
+- **Download the installer:** each release now has the installer ISO and
+  its checksum on its GitHub release page.
+- Project dev shells offer python, node, go, rust and c; the Java and cloud
+  ones are gone for now (ask if you need them back).
+
 ## 0.2.1
 
 - **Dev Machines app:** the password prompt no longer opens behind the

@@ -27,9 +27,10 @@ each entry is. The installer ISO is named after it too.
 2. Install or `dm-update` a test machine from `main` (or the VM:
    `nix/installer/test-vm.sh`) and use it for a bit.
 3. `nix/release.sh`: checks that `main` is clean and pushed, that CI passed
-   on this commit and that the changelog has the version, then tags it and
-   fast-forwards `stable` to it.
-4. Build the installer USB from the tag if it changed: `nix build .#iso`.
+   on this commit and that the changelog has the version, builds the
+   installer ISO, then tags the commit, fast-forwards `stable` to it and
+   publishes a GitHub release with the ISO, `SHA256SUMS` and the changelog
+   section. Needs `gh` signed in.
 
 A broken release is fixed forward: fix on `main`, release the next PATCH.
 Machines that already took the bad one roll back from the boot menu until

@@ -61,7 +61,7 @@ project, not on the system (see
 
 | Task | Command |
 |---|---|
-| Give a project its tools (loaded on `cd`) | `dm-devshell python` (node, go, rust, c, java, cloud) |
+| Give a project its tools (loaded on `cd`) | `dm-devshell python` (node, go, rust, c) |
 | Run a command once without installing it | `, <cmd>` e.g. `, cowsay hi` |
 | Which package has a command | type it: a missing command says |
 | Allow a project's `.envrc` after editing it | `direnv allow` |

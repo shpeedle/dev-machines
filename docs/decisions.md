@@ -17,7 +17,7 @@ change how one is installed. The Ubuntu version's decisions are on the
   update` moves everything forward at once.
 - **Languages per project, not system-wide.** Installer machines get only
   core utilities globally (git, neovim, direnv, terminal, plus picked CLIs
-  like gh and Claude Code). Compilers, runtimes and cloud CLIs go in each
+  like gh and Claude Code). Compilers and runtimes go in each
   project's `flake.nix` (`dm-devshell`, `templates/`), loaded by direnv on
   `cd`; `, cmd` runs anything once. Projects pin their own versions and the
   system stays small. My own two machines keep their global toolchains

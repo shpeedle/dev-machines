@@ -14,7 +14,6 @@
     {"key": "node", "group": "Languages", "name": "Node.js", "description": "Current LTS, with npm", "packages": ["nodejs"], "hidden": true},
     {"key": "go", "group": "Languages", "name": "Go", "description": "The Go toolchain", "packages": ["go"], "hidden": true},
     {"key": "rust", "group": "Languages", "name": "Rust", "description": "rustup: run `rustup default stable` once", "packages": ["rustup"], "hidden": true},
-    {"key": "java", "group": "Languages", "name": "Java", "description": "OpenJDK and Maven", "packages": ["jdk", "maven"], "hidden": true},
     {"key": "build", "group": "Languages", "name": "C and C++ build tools", "description": "gcc, make, CMake, pkg-config, OpenSSL", "packages": ["gcc", "gnumake", "cmake", "pkg-config", "openssl"], "hidden": true},
     {"key": "aws", "group": "Cloud", "name": "AWS CLI", "description": "aws", "packages": ["awscli2"], "hidden": true},
     {"key": "opentofu", "group": "Cloud", "name": "OpenTofu", "description": "Open-source Terraform", "packages": ["opentofu"], "hidden": true},

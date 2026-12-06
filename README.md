@@ -19,7 +19,7 @@ the boot menu, and your home folder is backed up.
 | **Backups** | [AMPM](https://github.com/shpeedle/AMPM): the home folder to Cloudflare R2, S3, a USB disk or a NAS with restic, and restores onto a new machine (on by default) |
 | **Other tools** | GitHub and GitLab CLIs, Podman, QEMU ([catalog](nix/modules/tools.json)) |
 | **Apps** | Firefox; Chrome, Brave, VS Code, Zed, Slack, Discord, Spotify, OBS and more from **Get Apps** (Super+Shift+A); anything else from Flathub |
-| **Projects** | Each project gets its own languages and versions: `dm-devshell python` (node, go, rust, c, java, cloud) writes a `flake.nix` that direnv loads on `cd`; `, cmd` runs any command once without installing it |
+| **Projects** | Each project gets its own languages and versions: `dm-devshell python` (or node, go, rust, c) writes a `flake.nix` that direnv loads on `cd`; `, cmd` runs any command once without installing it |
 
 Why each piece is set up the way it is: [docs/decisions.md](docs/decisions.md).
 Hotkeys and shortcuts: [docs/hotkeys/](docs/hotkeys/README.md).
@@ -29,14 +29,20 @@ Hotkeys and shortcuts: [docs/hotkeys/](docs/hotkeys/README.md).
 You need a 64-bit PC that boots in UEFI mode, with Secure Boot off, and a
 USB stick of 2 GB or more. **The install erases the whole disk.**
 
-1. Build the installer image (on any machine with Nix):
-   ```bash
-   nix build github:shpeedle/dev-machines/stable#iso
-   ```
-   This gives `result/iso/dev-machines-installer-<version>.iso`.
-2. Write it to the USB stick with balenaEtcher or GNOME Disks.
-3. Boot from the stick. The installer covers Wi-Fi, your account, time zone,
-   look, tools, the disk and disk encryption, then installs.
+1. Download `dev-machines-installer-<version>.iso` from the
+   [latest release](https://github.com/shpeedle/dev-machines/releases/latest)
+   (about 1.8 GB). To check the download, put `SHA256SUMS` from the same
+   page next to it and run `sha256sum -c SHA256SUMS`.
+2. Write it to the USB stick with [balenaEtcher](https://etcher.balena.io)
+   (Windows, macOS, Linux) or GNOME Disks (Restore Disk Image).
+3. Boot the computer from the stick (its boot menu key is usually F12, F11
+   or Esc). The installer covers Wi-Fi, your account, time zone, look,
+   tools, the disk and disk encryption, then installs. It needs internet:
+   it downloads the system as it installs.
+
+To build the same image from source instead, on a machine with Nix:
+`nix build github:shpeedle/dev-machines/stable#iso` (it lands in
+`result/iso/`).
 
 Details, the text installer and testing in a VM:
 [nix/installer/README.md](nix/installer/README.md).

@@ -427,10 +427,10 @@ class Tools(Page):
 
     def build(self):
         info = group("Languages and runtimes go in each project",
-                     "Python, Node.js, Go, Rust, compilers and cloud CLIs aren't installed system-wide. Each "
+                     "Python, Node.js, Go, Rust and compilers aren't installed system-wide. Each "
                      "project lists its own in a flake.nix, and they load when you cd into it, at the "
                      "versions that project needs. In a project folder, run:")
-        for cmd, what in (("dm-devshell python", "Start a project's tools (python, node, go, rust, c, java, cloud)"),
+        for cmd, what in (("dm-devshell python", "Start a project's tools (python, node, go, rust, c)"),
                           (", go version", "Run any command once, without installing it")):
             row = Adw.ActionRow(title=cmd, subtitle=what, css_classes=["monospace-title"])
             info.add(row)
