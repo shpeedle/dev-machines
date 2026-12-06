@@ -4,6 +4,12 @@ What changed for someone using a dev-machines computer, newest first.
 `dm-update` installs the newest release; how releases work:
 [docs/releasing.md](docs/releasing.md).
 
+## 0.2.1
+
+- **Dev Machines app:** the password prompt no longer opens behind the
+  "Applying the changes" window; that window now opens once the password
+  is accepted. Cancelling the prompt just closes the app.
+
 ## 0.2.0
 
 - **AMPM backups:** back up the home folder with restic to Cloudflare R2,

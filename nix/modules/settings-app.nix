@@ -13,7 +13,7 @@ let
   };
   settings-app = pkgs.writeShellApplication {
     name = "dev-machines-settings";
-    runtimeInputs = with pkgs; [ zenity jq ];
+    runtimeInputs = with pkgs; [ zenity jq coreutils ];
     excludeShellChecks = [ "SC2016" ]; # jq programs are single-quoted on purpose
     text = builtins.replaceStrings [ "@tools@" ] [ "${./tools.json}" ]
       (builtins.readFile ../pkgs/settings-app/dev-machines-settings.sh);

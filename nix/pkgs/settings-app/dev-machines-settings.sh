@@ -60,9 +60,26 @@ if jq -e --slurpfile old "$settings" '. == $old[0]' "$new" >/dev/null; then
   exit 0
 fi
 
-if pkexec /run/current-system/sw/bin/dm-apply "$new" 2>"$err" |
-  zenity --progress --pulsate --no-cancel --auto-close --title "$title" --width 420 \
-    --text "Applying the changes. This can take several minutes when new tools download."; then
+# The password prompt comes first, on its own: the progress window opens only
+# once dm-apply runs (its first log line), or it would cover the prompt.
+log=/var/log/dm-apply.log
+size() { stat -c %s "$log" 2>/dev/null || echo 0; }
+start=$(size)
+pkexec /run/current-system/sw/bin/dm-apply "$new" 2>"$err" &
+pid=$!
+while kill -0 "$pid" 2>/dev/null && (($(size) <= start)); do sleep 0.3; done
+if kill -0 "$pid" 2>/dev/null; then
+  # Pulsates until dm-apply exits and the pipe closes
+  while kill -0 "$pid" 2>/dev/null; do sleep 1; done |
+    zenity --progress --pulsate --no-cancel --auto-close --title "$title" --width 420 \
+      --text "Applying the changes. This can take several minutes when new tools download."
+fi
+status=0
+wait "$pid" || status=$?
+if ((status == 126 || status == 127)); then
+  exit 0 # the password prompt was dismissed: nothing changed
+fi
+if ((status == 0)); then
   zenity --info --title "$title" --text "Done. Desktop and theme changes show fully after logging out and back in."
 else
   zenity --error --title "$title" --no-markup --width 600 \
