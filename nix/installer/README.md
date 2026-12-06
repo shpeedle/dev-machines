@@ -84,6 +84,9 @@ Afterwards:
   `configuration.nix` and checks the result builds; when it exits you see
   the diff and say whether to apply it. The first start asks you to log in
   to Claude or OpenAI.
+- **AI agents know where they are:** Claude Code, Codex and opencode load
+  `/etc/dev-machines/AGENTS.md` (what this computer is and how it changes:
+  `dm-apps`, `dm-ai`, `dm-update`, dev shells) in every folder.
 - **Adding a tool** only downloads that tool. The catalog is
   `nix/modules/tools.json`; add an entry there to offer a new one
   everywhere (installer, text wizard, Dev Machines app).
