@@ -86,41 +86,19 @@ The VM test is reproduced at the bottom of this file.
 
 Not tested yet: real agents, and the QML plugin on a real desktop.
 
-## Current bug (first thing to fix)
+## Fixed: overlay over home (EINVAL)
 
-On the test laptop, every `claude` start fails:
+`bwrap: Can't make overlay mount on (null) ... Invalid argument` came from
+`~/.gvfs`, a dead FUSE mount inside home. In a user namespace the kernel
+won't overlay a folder that has a mount under it. `dm-sandbox.sh` now reads
+`/proc/self/mountinfo`. When there are mounts under home, home becomes a
+tmpfs with one overlay per top-level folder. Folders holding a mount are
+read-only, dead mounts are left out, and top-level files are copied in.
 
-```
-bwrap: Can't make overlay mount on (null) with options upperdir=/tmp-overlay-upper-0,workdir=/tmp-overlay-work-0,lowerdir=/proc/self/fd/8,userxattr: Invalid argument
-```
+Also fixed: `SSH_AUTH_SOCK` can be a symlink, and bwrap can't mount on one,
+so the socket's real path is bound now.
 
-This comes from `--overlay-src "$h" --tmp-overlay "$h"` in `dm-sandbox.sh`.
-It worked in the VM test, where home was on plain ext4. Something on the
-laptop makes the kernel refuse an unprivileged overlay over home. Possible
-causes:
-
-- The filesystem home is on (btrfs subvolume, LUKS, something else).
-- tmpfs user xattrs for the upper directory.
-- The kernel version.
-
-Things to run first:
-
-```sh
-uname -r
-findmnt -T ~                      # filesystem and options under home
-findmnt -T /tmp
-# isolate: overlay over home vs. over a fresh dir
-bwrap --ro-bind / / --dev /dev --proc /proc --overlay-src ~ --tmp-overlay ~ true; echo $?
-mkdir -p /tmp/lo && bwrap --ro-bind / / --dev /dev --proc /proc --overlay-src /tmp/lo --tmp-overlay /tmp/lo true; echo $?
-sudo dmesg | grep -i overlay | tail   # the kernel usually says why
-```
-
-If overlay over home can't work on some machines, keep the design and add a
-fallback in `dm-sandbox.sh`: probe once, and if the overlay fails, use a
-read-only home with tmpfs over the usual caches. Without this, agents can't
-start at all on such machines.
-
-While the bug is open, run Claude here with `DM_NO_SANDBOX=1 claude`.
+Checked on the laptop with a stand-in `claude`. The checklist below is next.
 
 ## Laptop setup
 

@@ -67,8 +67,6 @@ a=(
   --dev /dev
   --proc /proc
   --tmpfs /tmp
-  # Home: a throwaway layer over the real one
-  --overlay-src "$h" --tmp-overlay "$h"
   # Ways out of the sandbox: the session's D-Bus, systemd --user, Wayland,
   # Podman (all in /run/user/UID), the system bus, Docker
   --unshare-pid --unshare-ipc --unshare-uts --unshare-cgroup-try
@@ -76,6 +74,44 @@ a=(
   --unsetenv DBUS_SESSION_BUS_ADDRESS --unsetenv WAYLAND_DISPLAY --unsetenv DISPLAY
   --setenv DM_SANDBOXED 1
 )
+
+# Home: a throwaway layer over the real one. In a user namespace the kernel
+# won't make an overlay (EINVAL) over a folder with another mount inside it,
+# such as a FUSE mount (~/.gvfs, sshfs, rclone). With mounts under home,
+# home is a tmpfs instead: each top-level folder gets its own overlay, a
+# folder holding a mount is read-only, and top-level files are copied in.
+submounts=()
+while read -r _ _ _ _ mp _; do
+  mp=${mp//\\134/\\\\}
+  mp=$(printf '%b' "$mp") # mountinfo writes " " as \040
+  if [[ $mp == "$h"/* ]]; then submounts+=("$mp"); fi
+done </proc/self/mountinfo
+has_mount() {
+  local m
+  for m in "${submounts[@]}"; do [[ $m == "$1" || $m == "$1"/* ]] && return 0; done
+  return 1
+}
+if ((${#submounts[@]} == 0)); then
+  a+=(--overlay-src "$h" --tmp-overlay "$h")
+else
+  a+=(--perms 0700 --tmpfs "$h")
+  shopt -s dotglob nullglob
+  for p in "$h"/*; do
+    if [[ -L $p ]]; then a+=(--symlink "$(readlink "$p")" "$p")
+    elif [[ -d $p ]]; then
+      if has_mount "$p"; then a+=(--ro-bind "$p" "$p")
+      else a+=(--overlay-src "$p" --tmp-overlay "$p")
+      fi
+    elif [[ -f $p && -r $p ]] && (($(stat -c %s -- "$p") <= 16 * 1024 * 1024)); then
+      exec {fd}<"$p"
+      a+=(--perms "$(stat -c %a -- "$p")" --file "$fd" "$p")
+    elif [[ -e $p ]]; then a+=(--ro-bind "$p" "$p") # big files, sockets
+    fi
+    # Anything else is a mount that doesn't answer (a dead FUSE mount): left out
+  done
+  shopt -u dotglob nullglob
+fi
+
 for d in "/run/user/$uid" /run/dbus; do
   if [[ -d $d ]]; then a+=(--tmpfs "$d"); fi
 done
@@ -97,7 +133,11 @@ for f in "${mine[@]}"; do
 done
 
 # ssh-agent: keys can be used for git push, not read
-if [[ -S ${SSH_AUTH_SOCK-} ]]; then a+=(--bind "$SSH_AUTH_SOCK" "$SSH_AUTH_SOCK"); fi
+# (by its real path: bwrap can't mount on a symlink, and a link to it works)
+if [[ -S ${SSH_AUTH_SOCK-} ]]; then
+  sock=$(readlink -f "$SSH_AUTH_SOCK")
+  a+=(--bind "$sock" "$sock")
+fi
 
 # The project: the whole git repo (and a worktree's main .git), else this
 # folder. Not home itself, /, or /tmp: then nothing outside the agent's
