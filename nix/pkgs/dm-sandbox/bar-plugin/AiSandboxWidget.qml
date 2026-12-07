@@ -1,7 +1,7 @@
 // The bar's AI sandbox shield (nix/modules/sandbox.nix). While AI agents
-// run: a shield and their count when all are sandboxed; a red warning and
-// the count of unsandboxed ones when any isn't. Hidden otherwise.
-// `dm-sandbox --status` does the counting.
+// run: a green shield with the count of sandboxed ones, and a red warning
+// with the count of unsandboxed ones; each only when its count isn't 0.
+// Hidden when none run. `dm-sandbox --status` does the counting.
 import QtQuick
 import Quickshell.Io
 import qs.Common
@@ -13,10 +13,6 @@ PluginComponent {
 
     property int boxed: 0
     property int open: 0
-    readonly property bool exposed: open > 0
-    readonly property string icon: exposed ? "gpp_bad" : "shield_lock"
-    readonly property color tint: exposed ? Theme.error : Theme.primary
-    readonly property string label: exposed ? open + " AI not sandboxed" : "AI " + boxed
 
     Component.onCompleted: setVisibilityOverride(false)
 
@@ -41,29 +37,40 @@ PluginComponent {
         onTriggered: status.running = true
     }
 
+    // An icon and a count, in one color
+    component Count: Row {
+        property string icon
+        property int count
+        property color tint
+        visible: count > 0
+        spacing: Theme.spacingXS
+        DIcon {
+            name: parent.icon
+            size: root.iconSize
+            color: parent.tint
+            anchors.verticalCenter: parent.verticalCenter
+        }
+        StyledText {
+            text: parent.count
+            font.pixelSize: root.textSize
+            color: parent.tint
+            anchors.verticalCenter: parent.verticalCenter
+        }
+    }
+
     horizontalBarPill: Component {
         Row {
-            spacing: Theme.spacingXS
-            DIcon {
-                name: root.icon
-                size: root.iconSize
-                color: root.tint
-                anchors.verticalCenter: parent.verticalCenter
-            }
-            StyledText {
-                text: root.label
-                font.pixelSize: root.textSize
-                color: root.exposed ? root.tint : Theme.surfaceText
-                anchors.verticalCenter: parent.verticalCenter
-            }
+            spacing: Theme.spacingS
+            Count { icon: "shield_lock"; count: root.boxed; tint: Theme.success }
+            Count { icon: "gpp_bad"; count: root.open; tint: Theme.error }
         }
     }
 
     verticalBarPill: Component {
-        DIcon {
-            name: root.icon
-            size: root.iconSize
-            color: root.tint
+        Column {
+            spacing: Theme.spacingXS
+            Count { icon: "shield_lock"; count: root.boxed; tint: Theme.success }
+            Count { icon: "gpp_bad"; count: root.open; tint: Theme.error }
         }
     }
 }

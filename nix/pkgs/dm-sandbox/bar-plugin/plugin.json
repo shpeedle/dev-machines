@@ -1,7 +1,7 @@
 {
   "id": "aiSandbox",
   "name": "AI sandbox",
-  "description": "While an AI agent runs: a shield when all of them are sandboxed, a warning when one isn't",
+  "description": "While AI agents run: a green shield with how many are sandboxed, a red warning with how many aren't",
   "version": "1.0.0",
   "author": "dev-machines",
   "icon": "shield_lock",

@@ -25,8 +25,9 @@ Two environment variables change this:
 
 The Dux Shell bar shows a shield while agents run:
 
-- "AI N" when all of them are sandboxed.
-- A red "N AI not sandboxed" when any of them isn't.
+- A green shield and a count for the sandboxed ones.
+- A red warning icon and a count for the unsandboxed ones.
+- Each shows only when its count isn't 0; both can show at once.
 - Hidden when none are running.
 
 dm-ai also got opencode as a third agent.
@@ -107,7 +108,7 @@ The laptop's `/etc/nixos/flake.nix` follows
 branch to an old commit, so pin the commit after each push:
 
 ```sh
-sudo nix flake lock --flake /etc/nixos --override-input dev-machines github:shpeedle/dev-machines/<full-commit-sha>
+sudo nix flake lock /etc/nixos --override-input dev-machines github:shpeedle/dev-machines/<full-commit-sha>
 jq -r '.nodes."dev-machines".locked.rev' /etc/nixos/flake.lock
 sudo nixos-rebuild switch --flake /etc/nixos
 ```
@@ -136,9 +137,9 @@ When done, put the laptop back: point `/etc/nixos/flake.nix` at
    - `git push` works over ssh-agent. With HTTPS and gh it needs
      `DM_SANDBOX_GH=1`.
 3. The bar shield:
-   - It appears within about 3 s with "AI 1" and disappears after the agent
-     exits.
-   - `DM_NO_SANDBOX=1 claude` turns it red.
+   - It appears within about 3 s as a green shield with 1, and disappears
+     after the agent exits.
+   - `DM_NO_SANDBOX=1 claude` adds a red warning icon with 1.
    - `dm-sandbox --status` prints the counts.
 4. Claude Code's own `/sandbox` works nested inside ours.
 5. `DM_AI_AGENT=opencode dm-ai "install tailscale"` works through to
