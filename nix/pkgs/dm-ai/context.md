@@ -12,7 +12,8 @@ The system is declared in `/etc/nixos` and rebuilt from it; every rebuild
 is a boot-menu entry to go back to. Never install or change system
 software imperatively: no `nix-env -i`, `nix profile install`, `apt`, or
 `curl | sh` installers, and don't edit files under `/etc` that Nix
-manages. Instead, tell the user (or run, if they ask) one of these:
+manages. Instead, tell the user to run one of these (you can't: you're
+sandboxed, below):
 
 | To | Use |
 |---|---|
@@ -27,6 +28,19 @@ The config: `/etc/nixos/settings.json` holds the dev-machines settings
 other NixOS option. Both are owned by root; changes take effect with a
 rebuild. If you're running inside `dm-ai` (a copy of `/etc/nixos` with its
 own AGENTS.md), follow that file's instructions.
+
+## You run in a sandbox
+
+Claude Code, Codex and opencode start inside bubblewrap (`dm-sandbox`).
+Only the project (the git repo you started in) and your own login folder
+are kept; the rest of the home folder is a throwaway copy, so changes to
+`~/.zshrc` or other files outside the project vanish when you exit: tell
+the user what to change instead. Hidden: `~/.ssh`, `~/.gnupg`, cloud and
+GitHub CLI logins, browser profiles, other agents' logins. No `sudo`,
+D-Bus, `systemctl --user`, Podman/Docker or display. `.git/hooks` and
+`.git/config` are read-only. Network and `nix` work. If something needs
+more, say so: the user can run you with `DM_SANDBOX_GH=1` (GitHub CLI) or
+`DM_NO_SANDBOX=1`.
 
 ## Programs and projects
 
@@ -48,7 +62,8 @@ own AGENTS.md), follow that file's instructions.
 `~/.zshrc` and `~/.gitconfig` are the user's: they include the shared
 dev-machines config and then hold personal settings (aliases, git name).
 Edit below the include line; don't touch `~/.config/dev-machines/`, which
-is rewritten on every rebuild.
+is rewritten on every rebuild. From the sandbox, tell the user the lines
+to add rather than editing them.
 
 Keyboard shortcuts and how-tos (niri windows and workspaces, zsh, tmux,
 git): `/etc/dev-machines/hotkeys/` (`rg -i '<task words>'

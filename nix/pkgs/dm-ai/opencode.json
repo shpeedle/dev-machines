@@ -1,0 +1,24 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "edit": "allow",
+    "bash": {
+      "*": "ask",
+      "nixos-rebuild build*": "allow",
+      "nixos-rebuild dry-build*": "allow",
+      "nix build*": "allow",
+      "nix eval*": "allow",
+      "nix search*": "allow",
+      "nix flake metadata*": "allow",
+      "nvd diff*": "allow",
+      "git status*": "allow",
+      "git diff*": "allow",
+      "git add*": "allow",
+      "sudo*": "deny",
+      "pkexec*": "deny",
+      "nixos-rebuild switch*": "deny",
+      "nixos-rebuild boot*": "deny",
+      "nixos-rebuild test*": "deny"
+    }
+  }
+}

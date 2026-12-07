@@ -54,7 +54,7 @@ Details, the text installer and testing in a VM:
 | Update to the newest release | `dm-update` |
 | Add or remove tools, change the theme | the **Dev Machines** app |
 | Add or remove apps | **Get Apps** (Super+Shift+A), or `dm-apps add slack` |
-| Change anything else, in plain words | `dm-ai "install tailscale"`, with Claude Code or Codex picked as a tool: the agent edits a copy of the config and checks it builds; you see the diff before it's applied |
+| Change anything else, in plain words | `dm-ai "install tailscale"`, with Claude Code, Codex or opencode picked as a tool: the agent edits a copy of the config and checks it builds; you see the diff before it's applied |
 | Set up backups | `ampm` |
 | Undo a bad update | pick the previous entry in the boot menu |
 

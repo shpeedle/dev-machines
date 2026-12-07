@@ -69,5 +69,10 @@ project, not on the system (see
 | Back up or restore the home folder | `ampm` (dashboard; first run sets up storage), `ampm --help` |
 | List apps (`*` = installed) | `dm-apps` |
 | Install / remove apps | `dm-apps add slack zoom` / `dm-apps rm zoom` (same list as Get Apps, Super+Shift+A) |
-| Change the computer by asking an AI (Claude Code or Codex) | `dm-ai "install tailscale"`: it edits a copy of the config, then shows the diff and asks before applying |
+| Change the computer by asking an AI (Claude Code, Codex or opencode) | `dm-ai "install tailscale"`: it edits a copy of the config, then shows the diff and asks before applying |
+| Pick the AI agent when several are installed | `DM_AI_AGENT=opencode dm-ai "..."` (claude, codex, opencode) |
+| AI agents are sandboxed: what they can reach | the project folder and their own login; the rest of home is a throwaway copy, secrets (`~/.ssh`, gh, cloud, browsers) hidden, no `sudo` (`dm-sandbox`) |
+| Let an AI agent use the GitHub CLI (push over https, open PRs) | `DM_SANDBOX_GH=1 claude` (codex, opencode) |
+| Run an AI agent without the sandbox | `DM_NO_SANDBOX=1 claude` |
+| Sandbox another program the same way | `dm-sandbox <cmd>` |
 | Review / apply / drop AI changes not applied yet | `dm-ai diff` / `dm-ai apply` / `dm-ai reset` |

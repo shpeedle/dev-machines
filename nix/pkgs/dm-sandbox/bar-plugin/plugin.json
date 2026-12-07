@@ -1,0 +1,15 @@
+{
+  "id": "aiSandbox",
+  "name": "AI sandbox",
+  "description": "While an AI agent runs: a shield when all of them are sandboxed, a warning when one isn't",
+  "version": "1.0.0",
+  "author": "dev-machines",
+  "icon": "shield_lock",
+  "type": "composite",
+  "capabilities": ["daemon", "dankbar-widget"],
+  "components": {
+    "daemon": "./AiSandboxPlace.qml",
+    "widget": "./AiSandboxWidget.qml"
+  },
+  "permissions": ["process", "settings_read", "settings_write"]
+}

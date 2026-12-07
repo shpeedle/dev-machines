@@ -25,6 +25,7 @@ in
     ./settings-app.nix
     ./update.nix
     ./ai.nix
+    ./sandbox.nix
     ./home.nix
   ];
 

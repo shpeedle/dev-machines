@@ -8,7 +8,8 @@
 # - dm-ai: change the computer in plain words. The agent edits a copy of
 #   /etc/nixos with instructions on how it's laid out
 #   (nix/pkgs/dm-ai/AGENTS.md) and checks that it builds; the user sees the
-#   diff, and dm-apply rebuilds with it.
+#   diff, and dm-apply rebuilds with it. Claude Code, Codex or opencode, all
+#   sandboxed (sandbox.nix).
 { config, lib, pkgs, ... }:
 let
   cfg = config.devMachines;
@@ -18,7 +19,9 @@ let
     name = "dm-ai";
     # Also on the agent's PATH: it builds and compares with these
     runtimeInputs = with pkgs; [ git gnutar coreutils nvd ];
-    text = builtins.replaceStrings [ "@guide@" "@claudeSettings@" ] [ "${guide}" "${../pkgs/dm-ai/claude-settings.json}" ]
+    text = builtins.replaceStrings
+      [ "@guide@" "@claudeSettings@" "@opencodeConfig@" ]
+      [ "${guide}" "${../pkgs/dm-ai/claude-settings.json}" "${../pkgs/dm-ai/opencode.json}" ]
       (builtins.readFile ../pkgs/dm-ai/dm-ai.sh);
   };
   # Per-user instruction files of the agents picked as tools

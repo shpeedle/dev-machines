@@ -49,13 +49,15 @@ lib.mkIf osConfig.devMachines.desktops.niri {
   # race with its own startup, no flash of its defaults). It reloads both
   # files when they change. Done once per theme (marker), so a theme or
   # wallpaper picked later in Dux Shell stays until devMachines.theme
-  # changes; the dock option once per user.
+  # changes; the dock option and the AI sandbox shield once per user.
   home.activation.duxDefaults = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     settings="$HOME/.config/dms/settings.json"
     session="$HOME/.local/state/dms/session.json"
     marks="$HOME/.local/state/dev-machines"
     themeMark="$marks/dux-theme-${duxTheme}-${mode}"
     dockMark="$marks/dms-dock-overview"
+    sandboxMark="$marks/dms-ai-sandbox-plugin"
+    plugins="$HOME/.config/dms/plugin_settings.json"
     run mkdir -p "$(dirname "$settings")" "$(dirname "$session")" "$marks"
     # edit FILE JQ-ARGS...: apply a jq filter to a JSON file, creating it
     edit() {
@@ -75,6 +77,12 @@ lib.mkIf osConfig.devMachines.desktops.niri {
         | if length == 0 then [{id: "dock", name: "Dock"}] else . end
         | .[0].openOnOverview = true)'
       touch "$dockMark"
+    fi
+    # The AI sandbox shield (nix/modules/sandbox.nix): switched on once; the
+    # plugin then puts itself on the bar
+    if [ ! -e "$sandboxMark" ] && [[ ! -v DRY_RUN ]]; then
+      edit "$plugins" '.aiSandbox.enabled = true'
+      touch "$sandboxMark"
     fi
   '';
 }

@@ -12,6 +12,11 @@ screen.
 The top bar, launcher, notifications, clipboard history and lock screen are
 Dux Shell (formerly DankMaterialShell).
 
+While an AI agent (Claude Code, Codex, opencode) runs, the bar shows a
+shield and how many are running in their sandbox; a red warning means one
+runs without it (`DM_NO_SANDBOX=1`). To remove it: Dux Shell settings,
+the bar's widgets.
+
 The dock shows in the overview (Super+Tab); right-click
 an app in the launcher, "Add to dock", to pin it. Super on its own does
 nothing: niri can't bind a lone modifier key. To keep the dock on all the

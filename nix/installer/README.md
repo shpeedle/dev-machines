@@ -78,12 +78,12 @@ Afterwards:
   it edits `settings.json` and rebuilds, and puts the old settings back if
   the rebuild fails). Or edit `settings.json` and `sudo nixos-rebuild switch`.
 - **Anything else, in plain words:** `dm-ai "install tailscale"` (or just
-  `dm-ai`) starts Claude Code or Codex, whichever is picked as a tool, on a
-  copy of `/etc/nixos` with instructions for this config
-  (`nix/pkgs/dm-ai/AGENTS.md`). It edits `settings.json` or
-  `configuration.nix` and checks the result builds; when it exits you see
-  the diff and say whether to apply it. The first start asks you to log in
-  to Claude or OpenAI.
+  `dm-ai`) starts Claude Code, Codex or opencode, whichever are picked as
+  tools (`DM_AI_AGENT` picks one), on a copy of `/etc/nixos` with
+  instructions for this config (`nix/pkgs/dm-ai/AGENTS.md`). It edits
+  `settings.json` or `configuration.nix` and checks the result builds;
+  when it exits you see the diff and say whether to apply it. The first
+  start asks you to log in to the agent's provider.
 - **AI agents know where they are:** Claude Code, Codex and opencode load
   `/etc/dev-machines/AGENTS.md` (what this computer is and how it changes:
   `dm-apps`, `dm-ai`, `dm-update`, dev shells) in every folder.
