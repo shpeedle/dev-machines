@@ -15,23 +15,40 @@
 # DM_SANDBOX_GH=1 lets the GitHub CLI's login in (for gh pr create, git push
 # over https). DM_NO_SANDBOX=1 runs the agent without the sandbox.
 
-# dm-sandbox --status: "<sandboxed> <not sandboxed>", counting the AI agents
-# running now (for the bar's shield, nix/pkgs/dm-sandbox/bar-plugin). One in
-# another mount namespace than this is in a sandbox; that can't be faked
-# from outside one.
-if [[ ${1-} == --status ]]; then
+# dm-sandbox --list: one line per AI agent running now, tab-separated:
+#   sandboxed|open  agent  pid  start (Unix time)  folder it runs in
+# dm-sandbox --status: "<sandboxed> <open>", the counts.
+# For the bar's shield (nix/pkgs/dm-sandbox/bar-plugin). One in another
+# mount namespace than this is in a sandbox; that can't be faked from
+# outside one.
+if [[ ${1-} == --list || ${1-} == --status ]]; then
   self=$(readlink /proc/self/ns/mnt)
+  boot=0
+  while read -r key val _; do
+    if [[ $key == btime ]]; then boot=$val; break; fi
+  done </proc/stat
   boxed=0 open=0
   for p in /proc/[0-9]*; do
     read -r comm <"$p/comm" 2>/dev/null || continue
     case $comm in
-      claude | codex | opencode | .claude* | .codex* | .opencode*) ;;
+      claude | .claude*) agent=claude ;;
+      codex | .codex*) agent=codex ;;
+      opencode | .opencode*) agent=opencode ;;
       *) continue ;;
     esac
     ns=$(readlink "$p/ns/mnt" 2>/dev/null) || continue
-    if [[ $ns == "$self" ]]; then open=$((open + 1)); else boxed=$((boxed + 1)); fi
+    if [[ $ns == "$self" ]]; then state=open open=$((open + 1))
+    else state=sandboxed boxed=$((boxed + 1))
+    fi
+    if [[ $1 == --list ]]; then
+      # /proc/PID/stat field 22: start, in ticks (100 a second) after boot
+      stat=$(<"$p/stat") || continue
+      read -ra f <<<"${stat##*) }"
+      cwd=$(readlink "$p/cwd" 2>/dev/null) || cwd=
+      printf '%s\t%s\t%s\t%s\t%s\n' "$state" "$agent" "${p#/proc/}" "$((boot + f[19] / 100))" "$cwd"
+    fi
   done
-  echo "$boxed $open"
+  if [[ $1 == --status ]]; then echo "$boxed $open"; fi
   exit 0
 fi
 

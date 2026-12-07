@@ -14,7 +14,9 @@ Dux Shell (formerly DankMaterialShell).
 
 While an AI agent (Claude Code, Codex, opencode) runs, the bar shows a
 green shield and how many are running in their sandbox, and a red warning
-and how many run without it (`DM_NO_SANDBOX=1`). To remove it: Dux Shell settings,
+and how many run without it (`DM_NO_SANDBOX=1`). Click it for each
+agent's folder, PID and how long it has run (`dm-sandbox --list` in a
+terminal). To remove it: Dux Shell settings,
 the bar's widgets.
 
 The dock shows in the overview (Super+Tab); right-click

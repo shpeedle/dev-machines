@@ -140,7 +140,9 @@ When done, put the laptop back: point `/etc/nixos/flake.nix` at
    - It appears within about 3 s as a green shield with 1, and disappears
      after the agent exits.
    - `DM_NO_SANDBOX=1 claude` adds a red warning icon with 1.
-   - `dm-sandbox --status` prints the counts.
+   - `dm-sandbox --status` prints the counts, `dm-sandbox --list` each agent.
+   - Clicking it opens a list of the agents: sandboxed or not, which one, how
+     long it has run, its folder and PID.
 4. Claude Code's own `/sandbox` works nested inside ours.
 5. `DM_AI_AGENT=opencode dm-ai "install tailscale"` works through to
    `dm-apply`. Also try codex and claude.
