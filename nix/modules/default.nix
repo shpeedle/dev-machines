@@ -67,10 +67,22 @@ in
     };
 
     desktops = {
-      niri = bool true "The desktop: niri (scrolling tiling) with Dux Shell. Off: no desktop.";
+      niri = bool true "The desktop: niri (scrolling tiling). Off: no desktop.";
       # GNOME was removed on 2026-12-05. Kept so settings.json files that
       # still say `"gnome": true` load; it does nothing.
       gnome = bool false "Ignored (GNOME was removed).";
+    };
+
+    desktopShell = mkOption {
+      type = types.enum [ "dux" "simple" ];
+      default = "dux";
+      description = ''
+        What draws the bar, launcher, notifications, clipboard history and lock
+        screen on niri. dux: Dux Shell, one polished app. simple: waybar (with a
+        news and stocks ticker), fuzzel, mako and swaylock, small tools with a
+        config each (nix/home/simple-shell.nix). Switch any time and log out
+        and back in.
+      '';
     };
 
     projectShells = bool true ''

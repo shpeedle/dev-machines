@@ -1,7 +1,8 @@
 # niri hotkeys
 
 Keywords: niri, tiling, scrolling, windows, workspaces, focus, move window,
-width, column, stack, floating, launcher, dock, Dux Shell, Super key.
+width, column, stack, floating, launcher, dock, Dux Shell, simple shell,
+waybar, fuzzel, mako, swaylock, ticker, Super key.
 
 niri is the desktop: scrolling tiling, where windows sit in a row of
 columns that scrolls sideways. Its keys follow PaperWM's (the GNOME
@@ -10,7 +11,9 @@ Config: `nix/home/niri.kdl`. **Super+Shift+/** shows every binding on
 screen.
 
 The top bar, launcher, notifications, clipboard history and lock screen are
-Dux Shell (formerly DankMaterialShell).
+Dux Shell (formerly DankMaterialShell), or the simple shell when
+`desktopShell` is `"simple"` (see [The simple shell](#the-simple-shell)).
+The keys below work in both, except where marked.
 
 The dock shows in the overview (Super+Tab); right-click
 an app in the launcher, "Add to dock", to pin it. Super on its own does
@@ -25,11 +28,11 @@ time (or auto-hiding at the screen edge): Dux Shell settings, Dock.
 | Super+Shift+A | Install or remove apps (Get Apps; installer machines) |
 | Super+Enter or Super+T | New terminal (Ptyxis) |
 | Super+Shift+V | Clipboard history |
-| Super+V | Notifications |
+| Super+V | Notifications (simple shell: bring back the last one) |
 | Super+L | Lock screen |
-| Super+Alt+C | Keep the screen awake (like Caffeine) |
+| Super+Alt+C | Keep the screen awake (like Caffeine); simple shell: click ☾ in the bar instead |
 | Super+Shift+Q | Power menu (log out, restart, shut down) |
-| Super+Tab | Overview of all workspaces, with the dock |
+| Super+Tab | Overview of all workspaces, with the dock (Dux Shell) |
 | Super+Backspace or Super+Q | Close the window |
 
 ## Focus and move
@@ -82,3 +85,21 @@ New windows open at half width, so two fill the screen.
 | Ctrl+. or Ctrl+; | Emoji picker, in text fields of GTK apps (Files, Text Editor, ...) |
 | Ctrl+? | Show a GTK app's own shortcuts |
 | Super+Shift+E | Log out of niri |
+
+## The simple shell
+
+`devMachines.desktopShell = "simple"` (or the Dev Machines app, Desktop
+shell; log out and back in) swaps Dux Shell for small tools, configured in
+`nix/home/simple-shell.nix`:
+
+| Part | Tool | Notes |
+|---|---|---|
+| Top bar | waybar | Workspaces, window title, clock, volume, network, battery, tray, ⏻ power menu |
+| Ticker | waybar, `dm-ticker` | Thin bar under the top bar: news headlines (RSS) and stock prices (Yahoo), scrolling. Feeds and symbols: the `custom/ticker` exec line |
+| Script in the bar | waybar | Like GNOME's Executor: make `~/.local/bin/bar-status` (executable); the bar shows what it prints, every 30 s |
+| Launcher, clipboard, power menu | fuzzel | Super+Space, Super+Shift+V, Super+Shift+Q |
+| Notifications | mako | `makoctl dismiss -a` clears them all |
+| Lock | swaylock, swayidle | Locks after 10 minutes idle and before sleep; screens off at 15 |
+
+No dock. The login screen stays Dux Shell's.
+

@@ -1,6 +1,7 @@
-# niri: the desktop, a scrolling-tiling compositor. Dux Shell (formerly
-# DankMaterialShell) provides the top bar, launcher, notifications,
-# clipboard history and lock screen. Keys: docs/hotkeys/niri.md.
+# niri: the desktop, a scrolling-tiling compositor. The top bar, launcher,
+# notifications, clipboard history and lock screen come from Dux Shell
+# (formerly DankMaterialShell) or the simple shell (devMachines.desktopShell;
+# its config is nix/home/simple-shell.nix). Keys: docs/hotkeys/niri.md.
 { config, lib, pkgs, ... }:
 let
   # Dux Shell opens terminal apps (btop, htop, ...) as `$TERMINAL -e cmd args`
@@ -10,11 +11,23 @@ let
     [ "$1" = "-e" ] && shift
     exec ${pkgs.ptyxis}/bin/ptyxis -x "$(printf '%q ' "$@")"
   '';
+  shell = config.devMachines.desktopShell;
 in
-lib.mkIf config.devMachines.desktops.niri {
+lib.mkIf config.devMachines.desktops.niri (lib.mkMerge [{
   programs.niri.enable = true;
+  environment.sessionVariables.TERMINAL = "ptyxis-term";
+
+  environment.systemPackages = with pkgs; [
+    xwayland-satellite # X11 apps (Steam, some games) in niri; niri starts it
+    ptyxis # the terminal Super+Enter opens
+    ptyxis-term
+    satty # screenshot annotation (Super+Shift+S)
+    adwaita-icon-theme # icons in the shell and GTK apps
+  ];
+}
+
+(lib.mkIf (shell == "dux") {
   environment.sessionVariables = {
-    TERMINAL = "ptyxis-term";
     # Super+Shift+S: Dux Shell takes a niri screenshot and opens it in Satty
     # to annotate (arrows, boxes, text, blur), like Flameshot did.
     DMS_SCREENSHOT_EDITOR = "satty";
@@ -28,12 +41,15 @@ lib.mkIf config.devMachines.desktops.niri {
     # Start the shell with niri's session
     systemd.target = "niri.service";
   };
+})
 
+(lib.mkIf (shell == "simple") {
+  # swaylock checks the password through PAM
+  security.pam.services.swaylock = { };
   environment.systemPackages = with pkgs; [
-    xwayland-satellite # X11 apps (Steam, some games) in niri; niri starts it
-    ptyxis # the terminal Super+Enter opens
-    ptyxis-term
-    satty # screenshot annotation (Super+Shift+S)
-    adwaita-icon-theme # QS_ICON_THEME above, and GTK apps' icons
+    grim slurp # Super+Shift+S: pick an area for Satty
+    wireplumber playerctl # volume and media keys
+    pavucontrol networkmanagerapplet # the bar's volume and network clicks
   ];
-}
+  fonts.packages = [ pkgs.adwaita-fonts ];
+})])

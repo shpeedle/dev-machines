@@ -1,0 +1,14 @@
+    // Simple shell (devMachines.desktopShell = "simple", nix/home/simple-shell.nix)
+    Mod+Space hotkey-overlay-title="App launcher" { spawn "fuzzel"; }
+    Mod+A hotkey-overlay-title="App launcher" { spawn "fuzzel"; }
+    Mod+Shift+V hotkey-overlay-title="Clipboard history" { spawn "sh" "-c" "cliphist list | fuzzel --dmenu --prompt 'Clipboard: ' | cliphist decode | wl-copy"; }
+    Mod+V hotkey-overlay-title="Last notification" { spawn "makoctl" "restore"; }
+    Mod+L hotkey-overlay-title="Lock screen" { spawn "swaylock" "-f"; }
+    Mod+Shift+Q hotkey-overlay-title="Power menu" { spawn "dm-power-menu"; }
+    Mod+Shift+S hotkey-overlay-title="Screenshot and annotate (Satty)" { spawn "sh" "-c" "grim -g \"$(slurp)\" -t ppm - | satty -f -"; }
+
+    XF86AudioRaiseVolume allow-when-locked=true { spawn "wpctl" "set-volume" "-l" "1.0" "@DEFAULT_AUDIO_SINK@" "5%+"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "5%-"; }
+    XF86AudioMute        allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
+    XF86AudioPlay        allow-when-locked=true { spawn "playerctl" "play-pause"; }
+    XF86AudioNext        allow-when-locked=true { spawn "playerctl" "next"; }

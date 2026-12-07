@@ -6,11 +6,8 @@ let
   duxTheme = { teal = "cyan"; yellow = "amber"; }.${theme.accent} or theme.accent;
   mode = if theme.dark then "dark" else "light";
   jq = lib.getExe pkgs.jq;
-  # Dux Shell's dark-theme primary colors, so the border matches its bar
-  accentColor = {
-    blue = "#42a5f5"; teal = "#00bcd4"; green = "#4caf50"; yellow = "#ffc107";
-    orange = "#ff6d00"; red = "#f44336"; pink = "#e91e63"; purple = "#d0bcff";
-  }.${osConfig.devMachines.theme.accent};
+  accentColor = (import ./accent-colors.nix).${theme.accent};
+  dux = osConfig.devMachines.desktopShell == "dux";
 in
 lib.mkIf osConfig.devMachines.desktops.niri {
   # Dark style and accent color for GTK apps (Files, Get Apps, ...), which
@@ -22,14 +19,16 @@ lib.mkIf osConfig.devMachines.desktops.niri {
 
   xdg.configFile = {
     "niri/config.kdl".text =
-      builtins.replaceStrings [ "@accent@" "@getApps@" ] [
+      builtins.replaceStrings [ "@accent@" "@getApps@" "@shellKeys@" ] [
         accentColor
         # Super+Shift+A: Get Apps, on installer machines (nix/modules/settings-app.nix)
         (if osConfig.devMachines.settingsApp
          then ''Mod+Shift+A hotkey-overlay-title="Get Apps" { spawn "dev-machines-apps"; }''
          else "")
+        # The launcher, clipboard, lock, volume ... keys of the chosen shell
+        (builtins.readFile (if dux then ./niri-dux.kdl else ./niri-simple.kdl))
       ] (builtins.readFile ./niri.kdl);
-
+  } // lib.optionalAttrs dux {
     # Dux Shell's full-screen first-run wizard ("Welcome to Dux Modular
     # Shell") and its "what's new" popup after updates: skipped, since
     # dev-machines sets the shell up already. They show only while these
@@ -50,7 +49,7 @@ lib.mkIf osConfig.devMachines.desktops.niri {
   # files when they change. Done once per theme (marker), so a theme or
   # wallpaper picked later in Dux Shell stays until devMachines.theme
   # changes; the dock option once per user.
-  home.activation.duxDefaults = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+  home.activation.duxDefaults = lib.mkIf dux (lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     settings="$HOME/.config/dms/settings.json"
     session="$HOME/.local/state/dms/session.json"
     marks="$HOME/.local/state/dev-machines"
@@ -76,5 +75,5 @@ lib.mkIf osConfig.devMachines.desktops.niri {
         | .[0].openOnOverview = true)'
       touch "$dockMark"
     fi
-  '';
+  '');
 }

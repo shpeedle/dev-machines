@@ -4,6 +4,15 @@ What changed for someone using a dev-machines computer, newest first.
 `dm-update` installs the newest release; how releases work:
 [docs/releasing.md](docs/releasing.md).
 
+## Unreleased
+
+- **A second desktop shell to try:** the Dev Machines app (Desktop shell)
+  or `"desktopShell": "simple"` in settings.json swaps Dux Shell for
+  waybar, fuzzel, mako and swaylock. It has a thin ticker bar with news
+  headlines and stock prices, and shows a script's output in the bar
+  (`~/.local/bin/bar-status`), like GNOME's Executor did. Dux Shell stays
+  the default.
+
 ## 0.2.4
 
 - **Faster Wi-Fi:** Wi-Fi power saving is off, on installed machines and

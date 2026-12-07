@@ -3,7 +3,9 @@
 // Keys follow PaperWM's (the GNOME extension these machines used before)
 // where niri has the same action. Full list in docs/hotkeys/niri.md; Super+Shift+/ shows them.
 // The top bar, launcher, notifications, clipboard and lock screen are
-// Dux Shell (dms), started by systemd with niri.
+// Dux Shell (dms) or the simple shell (devMachines.desktopShell), started by
+// systemd with niri. Their keys come from niri-dux.kdl or niri-simple.kdl
+// (nix/home/niri.nix fills them in under "Apps").
 
 input {
     keyboard {
@@ -68,23 +70,12 @@ window-rule {
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
 
-    // Apps and shell (Dux Shell)
+    // Apps
     Mod+Return hotkey-overlay-title="Terminal" { spawn "ptyxis" "--new-window"; }
     Mod+T hotkey-overlay-title="Terminal" { spawn "ptyxis" "--new-window"; }
-    Mod+Space hotkey-overlay-title="App launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
-    Mod+A hotkey-overlay-title="App launcher" { spawn "dms" "ipc" "call" "spotlight" "toggle"; }
     @getApps@
-    Mod+Shift+V hotkey-overlay-title="Clipboard history" { spawn "dms" "ipc" "call" "clipboard" "toggle"; }
-    Mod+V hotkey-overlay-title="Notifications" { spawn "dms" "ipc" "call" "notifications" "toggle"; }
-    Mod+L hotkey-overlay-title="Lock screen" { spawn "dms" "ipc" "call" "lock" "lock"; }
-    Mod+Alt+C hotkey-overlay-title="Keep awake (Caffeine)" { spawn "dms" "ipc" "call" "inhibit" "toggle"; }
-    Mod+Shift+Q hotkey-overlay-title="Power menu" { spawn "dms" "ipc" "call" "powermenu" "toggle"; }
 
-    XF86AudioRaiseVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "increment" "5"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "decrement" "5"; }
-    XF86AudioMute        allow-when-locked=true { spawn "dms" "ipc" "call" "audio" "mute"; }
-    XF86AudioPlay        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "playPause"; }
-    XF86AudioNext        allow-when-locked=true { spawn "dms" "ipc" "call" "mpris" "next"; }
+@shellKeys@
 
     // Overview of all workspaces (GNOME's Super key / Activities)
     Mod+Tab repeat=false { toggle-overview; }
@@ -165,7 +156,6 @@ binds {
     Mod+Shift+Escape { switch-focus-between-floating-and-tiling; }
 
     // Screenshots (saved to ~/Pictures/Screenshots and copied to the clipboard)
-    Mod+Shift+S hotkey-overlay-title="Screenshot and annotate (Satty)" { spawn "dms" "ipc" "call" "niri" "screenshot"; }
     Print      { screenshot; }
     Ctrl+Print { screenshot-screen; }
     Alt+Print  { screenshot-window; }
