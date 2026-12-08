@@ -77,6 +77,17 @@ Afterwards:
 - **Tools, theme:** the **Dev Machines** app (checkboxes;
   it edits `settings.json` and rebuilds, and puts the old settings back if
   the rebuild fails). Or edit `settings.json` and `sudo nixos-rebuild switch`.
+- **Anything else, in plain words:** ask Claude Code, Codex or opencode
+  (picked as tools). Every one of them loads `/etc/dev-machines/AGENTS.md`,
+  which tells it to use `dm-nixos`:
+  1. `edit` makes a copy of `/etc/nixos` the user owns, with a guide to its
+     layout (`nix/pkgs/dm-nixos/guide.md`).
+  2. `check` builds it without root and shows what changes.
+  3. `apply` asks for the password, rebuilds and commits the change in
+     `/etc/nixos`. If the rebuild fails, the previous config comes back.
+  4. `undo` reverts the last change.
+
+  The commands work by hand too.
 - **Adding a tool** only downloads that tool. The catalog is
   `nix/modules/tools.json`; add an entry there to offer a new one
   everywhere (installer, text wizard, Dev Machines app).

@@ -69,3 +69,6 @@ project, not on the system (see
 | Back up or restore the home folder | `ampm` (dashboard; first run sets up storage), `ampm --help` |
 | List apps (`*` = installed) | `dm-apps` |
 | Install / remove apps | `dm-apps add slack zoom` / `dm-apps rm zoom` (same list as Get Apps, Super+Shift+A) |
+| Change anything else on the computer | ask an AI agent (`claude`, `codex`, `opencode`): it uses `dm-nixos`, and you approve with your password |
+| Change the config by hand | `dm-nixos edit` (a copy to edit), `dm-nixos check` (build it, see what changes), `dm-nixos apply "what"` |
+| Undo the last config change | `dm-nixos undo` (or the boot menu) |
