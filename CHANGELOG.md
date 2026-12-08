@@ -12,8 +12,11 @@ What changed for someone using a dev-machines computer, newest first.
   idle) and a text login (tuigreet). Same keys, except Super+V brings back
   the last notification and keep-awake is the ☾ button in the bar. No
   dock; Super+Tab still shows every window.
+- **Super opens the launcher:** a quick tap of Super on its own, like
+  GNOME (Super+Space and Super+A still work).
 - **A script in the bar:** whatever `~/.local/bin/bar-status` prints
-  shows in the top bar every 30 seconds, like GNOME's Executor did.
+  shows in the top bar every 30 seconds, like GNOME's Executor did. A
+  starter shows load and memory; click it to edit.
 
 ## 0.2.4
 

@@ -15,6 +15,21 @@ lib.mkIf config.devMachines.desktops.niri {
   programs.niri.enable = true;
   environment.sessionVariables.TERMINAL = "ptyxis-term";
 
+  # Super on its own opens the launcher, like GNOME. niri can't bind a lone
+  # modifier, so keyd turns a quick tap of the left Super key into
+  # Super+Space (the launcher's key); held with another key, or for more than
+  # 200 ms, it stays Super.
+  services.keyd = {
+    enable = true;
+    keyboards.default = {
+      ids = [ "*" ];
+      settings = {
+        main.leftmeta = "overload(meta, M-space)";
+        global.overload_tap_timeout = 200;
+      };
+    };
+  };
+
   # swaylock checks the password through PAM
   security.pam.services.swaylock = { };
 

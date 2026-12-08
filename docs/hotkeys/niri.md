@@ -12,13 +12,14 @@ screen.
 
 The top bar, launcher, notifications, clipboard history and lock screen are
 small separate tools (see [Bar, launcher and lock](#bar-launcher-and-lock)).
-Super on its own does nothing: niri can't bind a lone modifier key.
+A quick tap of Super on its own opens the launcher (keyd turns it into
+Super+Space, since niri can't bind a lone modifier key).
 
 ## Apps and shell
 
 | Keys | Does |
 |---|---|
-| Super+Space or Super+A | App launcher |
+| Super (tap), Super+Space or Super+A | App launcher |
 | Super+Shift+A | Install or remove apps (Get Apps; installer machines) |
 | Super+Enter or Super+T | New terminal (Ptyxis) |
 | Super+Shift+V | Clipboard history |
@@ -86,7 +87,7 @@ Small tools, each doing one job, configured in `nix/home/desktop.nix`:
 | Part | Tool | Notes |
 |---|---|---|
 | Top bar | waybar | Workspaces, window title, clock, volume, network, battery, tray, ⏻ power menu. Click ☾ to keep the screen awake (like Caffeine) |
-| Script in the bar | waybar | Like GNOME's Executor: make `~/.local/bin/bar-status` (executable); the bar shows what it prints, every 30 s |
+| Script in the bar | waybar | Like GNOME's Executor: the bar shows what `~/.local/bin/bar-status` prints, every 30 s. A starter one shows load and memory; click it in the bar to edit, delete it to hide it |
 | Launcher, clipboard, power menu | fuzzel | Super+Space, Super+Shift+V, Super+Shift+Q |
 | Notifications | mako | `makoctl dismiss -a` clears them all |
 | Lock | swaylock, swayidle | Locks after 10 minutes idle and before sleep; screens off at 15 |

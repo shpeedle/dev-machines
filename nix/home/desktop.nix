@@ -31,11 +31,13 @@ lib.mkIf osConfig.devMachines.desktops.niri {
       "niri/window" = { max-length = 60; };
       clock = { format = "{:%a %b %-d  %H:%M}"; tooltip-format = "<tt>{calendar}</tt>"; };
       # Like GNOME's Executor: whatever ~/.local/bin/bar-status prints,
-      # refreshed every 30 seconds. No script, nothing shown.
+      # refreshed every 30 seconds. Click it to edit the script; a starter
+      # one is made below. Delete the script to hide it.
       "custom/status" = {
         exec = "test -x ~/.local/bin/bar-status && ~/.local/bin/bar-status";
         interval = 30;
         escape = true;
+        on-click = "gnome-text-editor ~/.local/bin/bar-status";
       };
       # Caffeine: click to keep the screen awake
       idle_inhibitor = { format = "{icon}"; format-icons = { activated = "☕"; deactivated = "☾"; }; };
@@ -108,6 +110,25 @@ lib.mkIf osConfig.devMachines.desktops.niri {
 
   # Password prompts for apps (Get Apps, GNOME Software)
   services.polkit-gnome.enable = true;
+
+  # The bar script's starter, made once: yours to edit (never overwritten)
+  home.activation.barStatus = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    script="$HOME/.local/bin/bar-status"
+    marker="$HOME/.local/state/dev-machines/bar-status-made"
+    if [ ! -e "$script" ] && [ ! -e "$marker" ] && [[ ! -v DRY_RUN ]]; then
+      mkdir -p "$(dirname "$script")" "$(dirname "$marker")"
+      install -m 755 ${pkgs.writeText "bar-status" ''
+        #!/bin/sh
+        # Shown in the top bar, run every 30 seconds (like GNOME's Executor).
+        # Print one short line. Edit freely: click it in the bar to open this
+        # file. Delete the file to hide it from the bar.
+        load=$(cut -d' ' -f1 /proc/loadavg)
+        mem=$(free -h | awk '/^Mem/ {print $3}')
+        echo "load $load · mem $mem"
+      ''} "$script"
+      touch "$marker"
+    fi
+  '';
 
   systemd.user.services.swaybg = {
     Unit = { Description = "Wallpaper"; PartOf = [ "graphical-session.target" ]; After = [ "graphical-session.target" ]; };
