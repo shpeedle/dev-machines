@@ -13,7 +13,7 @@ the boot menu, and your home folder is backed up.
 
 | | |
 |---|---|
-| **Desktop** | niri (scrolling tiling) with Dux Shell: bar, launcher, dock, notifications, clipboard history, lock and login screens. Files, Text Editor, image and PDF viewers, Calculator, Satty screenshots (Super+Shift+S), printing, firmware updates |
+| **Desktop** | niri (scrolling tiling) with small, plain tools: waybar, fuzzel launcher, mako notifications, clipboard history, swaylock, tuigreet login. Files, Text Editor, image and PDF viewers, Calculator, Satty screenshots (Super+Shift+S), printing, firmware updates |
 | **Shell** | zsh with Starship, autosuggestions and fzf; tmux that survives reboots (`t`); git, ripgrep, fd, eza, bat, zoxide, btop, lazygit (`lg`), delta, jq |
 | **Coding agents** | Claude Code, Codex CLI, opencode, herdr: pick them in the installer |
 | **Backups** | [AMPM](https://github.com/shpeedle/AMPM): the home folder to Cloudflare R2, S3, a USB disk or a NAS with restic, and restores onto a new machine (on by default) |
@@ -92,7 +92,7 @@ see [docs/nixos.md](docs/nixos.md). The old Ubuntu setup is on the
 flake.nix         machines (desktop, laptop, ci), the installer image, templates
 VERSION           the release version; CHANGELOG.md says what changed
 nix/modules/      the NixOS module (devMachines.* settings) and tools.json
-nix/home/         per-user config via home-manager: dotfiles, niri, Dux Shell
+nix/home/         per-user config via home-manager: dotfiles, niri, bar and launcher
 nix/installer/    installer USB: graphical app, text wizard, VM test
 nix/pkgs/         Dev Machines app, Get Apps, dm-update, wallpaper
 nix/hosts/        my own machines, and the CI machine
@@ -105,5 +105,6 @@ docs/             decisions, releasing, roadmap, hotkeys
 
 MIT. Built on [NixOS](https://nixos.org),
 [home-manager](https://github.com/nix-community/home-manager),
-[niri](https://github.com/YaLTeR/niri) and
-[Dux Shell](https://duxlabs.dev).
+[niri](https://github.com/YaLTeR/niri), [waybar](https://github.com/Alexays/Waybar),
+[fuzzel](https://codeberg.org/dnkl/fuzzel), [mako](https://github.com/emersion/mako)
+and [swaylock](https://github.com/swaywm/swaylock).

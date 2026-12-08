@@ -24,7 +24,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 APP_ID = "io.github.shpeedle.DevMachinesInstaller"
 
-# Accent colors (GNOME's palette, for this window; Dux Shell has matching themes)
+# Accent colors (GNOME's palette, for this window)
 ACCENTS = [
     ("blue", "#3584e4"), ("teal", "#2190a4"), ("green", "#3a944a"), ("yellow", "#c88800"),
     ("orange", "#ed5b00"), ("red", "#e62d42"), ("pink", "#d56199"), ("purple", "#9141ac"),
@@ -133,7 +133,7 @@ class Welcome(Page):
     def build(self):
         hw = self.win.hw
         status = Adw.StatusPage(icon_name="computer-symbolic", title="Dev Machines",
-                                description=f"NixOS {hw.get('release', '')} with niri and Dux Shell, "
+                                description=f"NixOS {hw.get('release', '')} with niri, "
                                             "set up with your tools, apps and theme.\n"
                                             "This erases the disk you choose.")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)

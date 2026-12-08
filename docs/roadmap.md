@@ -16,26 +16,14 @@ Ideas for later, not commitments. When one is done, move the reasoning to
    them from the USB stick instead of downloading them. Speeds up every part
    of the install, at the cost of a bigger ISO.
 
-## A slim Rust shell for niri (side project)
+## News and stocks ticker
 
-Dux Shell (MIT) stays the default. Measured 2026-12-04: it adds ~530 MiB
-unpacked beyond GNOME + niri, about 340 MiB of it Qt 6. A shell written with
-gtk4-rs would reuse GNOME's GTK4 and add only its own binary (~10-20 MiB).
-
-Plan, in stages, each usable on its own:
-
-1. **Bar:** workspaces and windows (`niri-ipc` crate), clock, tray,
-   volume, battery. Offered as an alternative to Dux Shell, not a
-   replacement.
-2. **Launcher and dock:** apps from `.desktop` files, pinned apps.
-3. **Notifications** (`zbus`, `org.freedesktop.Notifications`) and
-   **clipboard history.**
-4. **Lock screen:** use an existing one (swaylock or gtklock), not our own;
-   a bug there leaves the screen unlocked.
-
-Replace Dux Shell only once it covers daily use. A quicker alternative, if
-size matters before then: existing tools (ironbar, anyrun or walker, swaync),
-at the cost of configuring several tools instead of one.
+A thin bar under the top bar scrolling headlines (RSS) and stock prices
+(Yahoo's chart endpoint, no key but unofficial). Tried as a waybar module
+in commit 80f0732 (`nix/pkgs/ticker/dm-ticker.py`): it worked but scrolled
+a character at a time and couldn't pause or open links. Next try: a small
+GTK 4 window on gtk4-layer-shell (Python, PyGObject) for smooth scrolling,
+pause on hover and click to open the article or quote.
 
 ## Stronger testing
 

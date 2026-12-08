@@ -4,7 +4,7 @@ let
   tmuxPlugin = p: name: "${p}/share/tmux-plugins/${name}";
 in
 {
-  imports = [ ./niri.nix ./simple-shell.nix ];
+  imports = [ ./niri.nix ./desktop.nix ];
 
   home.stateVersion = osConfig.system.stateVersion;
 

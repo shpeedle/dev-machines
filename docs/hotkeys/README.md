@@ -8,7 +8,7 @@ To search: `rg -i '<task words>' docs/hotkeys/`
 
 | File | Covers | Keywords |
 |---|---|---|
-| [niri.md](niri.md) | The desktop: windows, workspaces, launcher, dock, clipboard history, screenshots, lock, Get Apps, emoji | niri, Dux Shell, DankMaterialShell, simple shell, waybar, fuzzel, ticker, windows, workspaces, screenshot, install apps, Get Apps, clipboard, keep awake, Super |
+| [niri.md](niri.md) | The desktop: windows, workspaces, launcher, dock, clipboard history, screenshots, lock, Get Apps, emoji | niri, waybar, fuzzel, mako, swaylock, bar, windows, workspaces, screenshot, install apps, Get Apps, clipboard, keep awake, Super |
 | [shell.md](shell.md) | zsh line editing, history search, fuzzy finding, jumping to folders, aliases | zsh, fzf, zoxide, autosuggestions, ll, cat, bat, eza, dm-apps, dm-update, ampm, backup, restore |
 | [tmux.md](tmux.md) | Terminal sessions, panes, windows, save/restore | tmux, prefix, split, pane, detach, resurrect |
 | [git.md](git.md) | lazygit and delta (git in the terminal, readable diffs) | git, lazygit, lg, delta, diff, stage, commit |

@@ -1,4 +1,4 @@
-# dm-install: set up this computer with dev-machines (NixOS + niri with Dux
+# dm-install: set up this computer with dev-machines (NixOS + niri with
 # Shell). Detects the hardware, asks a few questions, erases the chosen
 # disk and installs. Packaged by dm-install.nix (which runs shellcheck and
 # sets errexit, nounset and pipefail).
@@ -172,7 +172,7 @@ fi
 clear || true
 gum style --border normal --border-foreground "$BLUE" --padding "1 3" --margin "1 0" \
   "$(gum style --bold --foreground "$BLUE" "dev-machines installer")" \
-  "NixOS $RELEASE · niri with Dux Shell" \
+  "NixOS $RELEASE · niri" \
   "" \
   "This sets up the whole computer: desktop, apps and settings." \
   "It erases the disk you pick. Quit any time before the last question with Ctrl+C."

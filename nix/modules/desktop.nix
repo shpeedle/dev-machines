@@ -1,20 +1,23 @@
 # The desktop's system side: login screen, everyday services and apps,
-# Flatpak, clipboard tools and the wallpaper. niri and Dux Shell themselves:
-# niri.nix.
+# Flatpak, clipboard tools and the wallpaper. niri itself: niri.nix; the bar,
+# launcher and lock screen: nix/home/desktop.nix.
 { config, lib, pkgs, ... }:
 lib.mkIf config.devMachines.desktops.niri {
-  # Dux Shell's login screen (on greetd), with the user's Dux theme and
-  # wallpaper copied in at boot
-  services.displayManager.dux-greeter = {
+  # Login screen: greetd with tuigreet, a plain text prompt that starts niri.
+  # It remembers the last user (its cache folder below).
+  services.greetd = {
     enable = true;
-    compositor.name = "niri";
-    configHome = config.users.users.${config.devMachines.user.name}.home;
+    settings.default_session.command = lib.concatStringsSep " " [
+      (lib.getExe pkgs.tuigreet)
+      "--time --remember --asterisks --cmd niri-session"
+    ];
   };
+  systemd.tmpfiles.rules = [ "d /var/cache/tuigreet 0755 greeter greeter -" ];
   # Unlock the keyring (saved passwords for browsers, VS Code, ...) with
   # the login password
   security.pam.services.greetd.enableGnomeKeyring = true;
 
-  # What GNOME used to switch on: Bluetooth, battery (Dux Shell's bar), and
+  # What GNOME used to switch on: Bluetooth, battery (the bar), and
   # Trash, phones and network folders in Files (gvfs)
   hardware.bluetooth.enable = true;
   services.upower.enable = true;
@@ -75,7 +78,7 @@ lib.mkIf config.devMachines.desktops.niri {
     # The wallpaper: NixOS dark gray (nix/pkgs/wallpaper.nix)
     (callPackage ../pkgs/wallpaper.nix { })
   ];
-  fonts.packages = [ pkgs.adwaita-fonts ]; # GTK apps' default font
+  fonts.packages = [ pkgs.adwaita-fonts ]; # GTK apps' and the bar's font
 
   # Pick up share/backgrounds from the packages above
   environment.pathsToLink = [ "/share/backgrounds" ];

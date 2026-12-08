@@ -73,17 +73,9 @@ in
       gnome = bool false "Ignored (GNOME was removed).";
     };
 
-    desktopShell = mkOption {
-      type = types.enum [ "dux" "simple" ];
-      default = "dux";
-      description = ''
-        What draws the bar, launcher, notifications, clipboard history and lock
-        screen on niri. dux: Dux Shell, one polished app. simple: waybar (with a
-        news and stocks ticker), fuzzel, mako and swaylock, small tools with a
-        config each (nix/home/simple-shell.nix). Switch any time and log out
-        and back in.
-      '';
-    };
+    # Dux Shell was removed on 2026-12-08 (simple-shell branch). Kept so
+    # settings.json files that tried the switch still load; it does nothing.
+    desktopShell = mkOption { type = types.str; default = "simple"; description = "Ignored (Dux Shell was removed)."; };
 
     projectShells = bool true ''
       Project dev shells, the Nix way to get compilers and runtimes: direnv
@@ -148,7 +140,7 @@ in
       accent = mkOption {
         type = types.enum [ "blue" "teal" "green" "yellow" "orange" "red" "pink" "purple" ];
         default = "blue";
-        description = "Accent color in Dux Shell and niri's window border.";
+        description = "Accent color of the bar, launcher and niri's window border.";
       };
       dark = bool true "Dark style.";
     };

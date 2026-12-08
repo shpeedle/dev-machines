@@ -1,4 +1,4 @@
-# The Dev Machines app: tools, theme and desktop shell as checkboxes. Saves
+# The Dev Machines app: tools and theme as checkboxes. Saves
 # them to /etc/nixos/settings.json and rebuilds (dm-apply, via pkexec).
 # Desktop apps (tools.json entries with app: true) are Get Apps' job; they're
 # left as they are here.
@@ -44,23 +44,17 @@ style=$(zenity --list --radiolist --title "$title" --width 300 --height 220 --te
   "$([[ $dark == true ]] && echo TRUE || echo FALSE)" Dark \
   "$([[ $dark == true ]] && echo FALSE || echo TRUE)" Light) || exit 0
 
-dux=$(jq -r '(.desktopShell // "dux") == "dux"' "$settings")
-shell=$(zenity --list --radiolist --title "$title" --width 520 --height 240 --text "Desktop shell (bar, launcher, notifications, lock screen)" \
-  --column "" --column key --column Shell --hide-column 2 --print-column 2 \
-  "$([[ $dux == true ]] && echo TRUE || echo FALSE)" dux "Dux Shell: one polished app" \
-  "$([[ $dux == true ]] && echo FALSE || echo TRUE)" simple "Simple: waybar with a news and stocks ticker, fuzzel, mako") || exit 0
-
 new=$(mktemp --suffix=.json)
 err=$(mktemp)
 trap 'rm -f "$new" "$err"' EXIT
 # Saves the tools one by one (and drops the older group switches); apps stay
 jq --argjson tools "$(jq -c --arg picked "$picked" --argjson have "$have" '($picked | split(" ")) as $p
     | [.tools[] | select((.app != true and (.key | IN($p[]))) or (.app == true and (.key | IN($have[])))) | .key]' "$catalog")" \
-  --arg accent "$accent" --arg shell "$shell" --argjson dark "$([[ $style == Dark ]] && echo true || echo false)" \
+  --arg accent "$accent" --argjson dark "$([[ $style == Dark ]] && echo true || echo false)" \
   'del(.desktops.gnome)
    | .tools = $tools | del(.apps.dev, .apps.cloud, .apps.gaming)
    | .theme.accent = $accent | .theme.dark = $dark
-   | .desktopShell = $shell' "$settings" >"$new"
+   | del(.desktopShell)' "$settings" >"$new"
 
 if jq -e --slurpfile old "$settings" '. == $old[0]' "$new" >/dev/null; then
   zenity --info --title "$title" --text "Nothing changed."

@@ -29,9 +29,8 @@ change how one is installed. The Ubuntu version's decisions are on the
   below that line and are never overwritten.
 - **Settings in Nix win.** niri's config (`nix/home/niri.kdl`) and the GTK
   style are applied on every rebuild: one changed elsewhere goes back
-  unless it's changed there too. Dux Shell is the exception: dev-machines
-  gets its theme and wallpaper once per `devMachines.theme` (home-manager
-  writes them into its files, `nix/home/niri.nix`), then is left alone.
+  unless it's changed there too. The same goes for the bar, launcher,
+  notifications and lock screen (`nix/home/desktop.nix`).
 - **Keep it simple.** No feature until a real need shows up.
 
 ## Security
@@ -49,10 +48,9 @@ change how one is installed. The Ubuntu version's decisions are on the
 |---|---|---|
 | CLI tools (ripgrep, fd, fzf, eza, bat, zoxide, btop, lazygit, delta, starship) | nixpkgs, every machine | Current versions without a separate tool manager. eza provides `ll`, `la` and `tree`, and bat replaces `cat`, through aliases in `dotfiles/zshrc.sh`. Plain `ls` is left alone, because eza's options differ. |
 | Prebuilt binaries (uv-downloaded Pythons, npm binaries, `~/.local/bin`) | `nix-ld` | They expect the usual library paths, which NixOS doesn't have. |
-| Desktop | **niri** with **Dux Shell** (MIT), the only desktop | Scrolling tiling as a compositor: windows sit in a row of columns that scrolls. Dux Shell draws the bar, launcher, notifications, dock and lock screen. Keys follow PaperWM's, the GNOME extension used before. GNOME with PaperWM was the first desktop and niri a second one; GNOME was dropped on 2026-12-05 because it went unused, which cut about 0.6 GB from each install's download. GNOME's everyday apps (Files, Text Editor, Loupe, Papers, Calculator, GNOME Software) stay. |
-| Shell option | `desktopShell`: **Dux Shell** (default) or **simple** (waybar, fuzzel, mako, swaylock, swayidle, cliphist, swaybg) | Dux Shell looks great but does a lot in one Qt app. The simple shell is the set niri's own docs suggest: each tool small with one config, easy to read and change, and waybar's script modules give back GNOME's Executor. It adds a news and stocks ticker bar (RSS needs no key; Yahoo's chart endpoint needs none either but is unofficial, so stocks may drop out). Kept as a switch until one wins. |
-| Login screen | **Dux Greeter** (greetd) | Dux Shell's own, matching its look and theme. GDM, the login screen before, brought GNOME Shell along even without GNOME. |
-| niri dock | Dux Shell's dock, shown in the overview (Super+Tab) | niri can't bind a lone Super key, so the overview stands in for GNOME's Activities. Off otherwise, leaving the screen to windows. |
+| Desktop | **niri**, the only desktop | Scrolling tiling as a compositor: windows sit in a row of columns that scrolls. Keys follow PaperWM's, the GNOME extension used before. GNOME with PaperWM was the first desktop and niri a second one; GNOME was dropped on 2026-12-05 because it went unused, which cut about 0.6 GB from each install's download. GNOME's everyday apps (Files, Text Editor, Loupe, Papers, Calculator, GNOME Software) stay. |
+| Bar, launcher, notifications, lock | **waybar**, **fuzzel**, **mako**, **swaylock** + swayidle, plus cliphist (clipboard history) and swaybg (wallpaper) | Lightweight, minimal and reliable: the tools niri's own default config expects, each small with one config (`nix/home/desktop.nix`), and one failing leaves the rest working. Dux Shell (formerly DankMaterialShell) did all of it in one Qt app and looked great, but was a lot going on and ~530 MiB; it was replaced on 2026-12-08. waybar's script modules give back GNOME's Executor (`~/.local/bin/bar-status`). No dock: niri's overview (Super+Tab) shows every window. |
+| Login screen | **tuigreet** (greetd) | A text prompt: nothing to theme or break, no Qt. Dux Greeter before it, and GDM before that, which brought GNOME Shell along. |
 | Screenshots with annotation | **Satty**, on Super+Shift+S | Flameshot can't capture under niri. Plain Print is niri's own tool. |
 | Session restore | tmux-resurrect/continuum | Terminal contents survive reboots: continuum saves every 10 minutes and restores when tmux starts (`t`). |
 | NVIDIA | NVIDIA's open kernel modules (`nix/modules/nvidia.nix`), PRIME offload on laptops | GTX 16xx / RTX 20xx and newer; older cards get nouveau. The installer detects the GPUs and bus IDs. |

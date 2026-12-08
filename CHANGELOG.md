@@ -6,12 +6,14 @@ What changed for someone using a dev-machines computer, newest first.
 
 ## Unreleased
 
-- **A second desktop shell to try:** the Dev Machines app (Desktop shell)
-  or `"desktopShell": "simple"` in settings.json swaps Dux Shell for
-  waybar, fuzzel, mako and swaylock. It has a thin ticker bar with news
-  headlines and stock prices, and shows a script's output in the bar
-  (`~/.local/bin/bar-status`), like GNOME's Executor did. Dux Shell stays
-  the default.
+- **A simpler desktop:** Dux Shell is replaced by small, plain tools:
+  waybar (top bar), fuzzel (launcher, clipboard history, power menu),
+  mako (notifications), swaylock (lock screen, also after 10 minutes
+  idle) and a text login (tuigreet). Same keys, except Super+V brings back
+  the last notification and keep-awake is the ☾ button in the bar. No
+  dock; Super+Tab still shows every window.
+- **A script in the bar:** whatever `~/.local/bin/bar-status` prints
+  shows in the top bar every 30 seconds, like GNOME's Executor did.
 
 ## 0.2.4
 

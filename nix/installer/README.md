@@ -1,7 +1,7 @@
 # dev-machines installer (prototype)
 
 A USB installer that sets up a computer with this repo's NixOS desktop:
-niri with Dux Shell, and the tools you pick. It
+niri with a plain bar, launcher and lock screen, and the tools you pick. It
 detects the hardware, asks a few questions and installs; no NixOS
 knowledge needed.
 
@@ -145,15 +145,9 @@ it on a USB stick.
 Built on [NixOS](https://nixos.org) and
 [home-manager](https://github.com/nix-community/home-manager), with
 GNOME's apps,
-[niri](https://github.com/YaLTeR/niri) and
-[Dux Shell](https://duxlabs.dev) by Dux Labs (MIT license; formerly
-DankMaterialShell), which draws niri's bar, launcher, notifications and lock
-screen. The wallpaper is NixOS's "nineish dark gray" from
+[niri](https://github.com/YaLTeR/niri), waybar, fuzzel, mako, swaylock and
+tuigreet. The wallpaper is NixOS's "nineish dark gray" from
 [nixos-artwork](https://github.com/NixOS/nixos-artwork).
-
-Dux Shell is set up rather than re-branded: its first-run wizard and
-"what's new" popup are skipped (the installer already sets it up) and its
-launcher button shows the NixOS logo. Its own settings pages keep its name.
 
 ## Not done yet
 
