@@ -1,7 +1,8 @@
 # niri hotkeys
 
 Keywords: niri, tiling, scrolling, windows, workspaces, focus, move window,
-width, column, stack, floating, launcher, dock, Dux Shell, Super key.
+width, column, stack, floating, launcher, bar, waybar, fuzzel, mako,
+swaylock, Super key.
 
 niri is the desktop: scrolling tiling, where windows sit in a row of
 columns that scrolls sideways. Its keys follow PaperWM's (the GNOME
@@ -10,26 +11,22 @@ Config: `nix/home/niri.kdl`. **Super+Shift+/** shows every binding on
 screen.
 
 The top bar, launcher, notifications, clipboard history and lock screen are
-Dux Shell (formerly DankMaterialShell).
-
-The dock shows in the overview (Super+Tab); right-click
-an app in the launcher, "Add to dock", to pin it. Super on its own does
-nothing: niri can't bind a lone modifier key. To keep the dock on all the
-time (or auto-hiding at the screen edge): Dux Shell settings, Dock.
+small separate tools (see [Bar, launcher and lock](#bar-launcher-and-lock)).
+A quick tap of Super on its own opens the launcher (keyd turns it into
+Super+Space, since niri can't bind a lone modifier key).
 
 ## Apps and shell
 
 | Keys | Does |
 |---|---|
-| Super+Space or Super+A | App launcher |
-| Super+Shift+A | Install or remove apps (Get Apps; installer machines) |
+| Super (tap), Super+Space or Super+A | App launcher; the same key again closes it |
+| Super+Shift+A | Install or remove apps (Get Apps: `dm` at Apps; installer machines) |
 | Super+Enter or Super+T | New terminal (Ptyxis) |
 | Super+Shift+V | Clipboard history |
-| Super+V | Notifications |
+| Super+V | Bring back the last notification |
 | Super+L | Lock screen |
-| Super+Alt+C | Keep the screen awake (like Caffeine) |
 | Super+Shift+Q | Power menu (log out, restart, shut down) |
-| Super+Tab | Overview of all workspaces, with the dock |
+| Super+Tab | Overview of all workspaces |
 | Super+Backspace or Super+Q | Close the window |
 
 ## Focus and move
@@ -82,3 +79,20 @@ New windows open at half width, so two fill the screen.
 | Ctrl+. or Ctrl+; | Emoji picker, in text fields of GTK apps (Files, Text Editor, ...) |
 | Ctrl+? | Show a GTK app's own shortcuts |
 | Super+Shift+E | Log out of niri |
+
+## Bar, launcher and lock
+
+Small tools, each doing one job, configured in `nix/home/desktop.nix`:
+
+| Part | Tool | Notes |
+|---|---|---|
+| Top bar | waybar | Workspaces, window title, clock, volume, Bluetooth, network, battery, tray, ⏻ power menu. Click ☾ to keep the screen awake (like Caffeine) |
+| Bar clicks | small floating terminals | Wi-Fi: nmtui · volume: wiremix · bt: bluetui · clock: calcurse (calendar) · status script: btop. Close with q or Esc as each tool says |
+| Script in the bar | waybar | Like GNOME's Executor: the bar shows what `~/.local/bin/bar-status` prints, every 30 s. A starter one shows load and memory; right-click it in the bar to edit, delete it to hide it |
+| Launcher, clipboard, power menu | fuzzel | Super+Space, Super+Shift+V, Super+Shift+Q |
+| Notifications | mako | `makoctl dismiss -a` clears them all |
+| Lock | swaylock, swayidle | Locks after 10 minutes idle and before sleep; screens off at 15 |
+
+No dock: the overview (Super+Tab) shows every window. Login is tuigreet, a
+text prompt (greetd).
+

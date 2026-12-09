@@ -22,7 +22,7 @@ in
     ./niri.nix
     ./nvidia.nix
     ./laptop.nix
-    ./settings-app.nix
+    ./dm.nix
     ./update.nix
     ./home.nix
   ];
@@ -67,11 +67,15 @@ in
     };
 
     desktops = {
-      niri = bool true "The desktop: niri (scrolling tiling) with Dux Shell. Off: no desktop.";
+      niri = bool true "The desktop: niri (scrolling tiling). Off: no desktop.";
       # GNOME was removed on 2026-12-05. Kept so settings.json files that
       # still say `"gnome": true` load; it does nothing.
       gnome = bool false "Ignored (GNOME was removed).";
     };
+
+    # Dux Shell was removed on 2026-12-08 (simple-shell branch). Kept so
+    # settings.json files that tried the switch still load; it does nothing.
+    desktopShell = mkOption { type = types.str; default = "simple"; description = "Ignored (Dux Shell was removed)."; };
 
     projectShells = bool true ''
       Project dev shells, the Nix way to get compilers and runtimes: direnv
@@ -93,7 +97,7 @@ in
       description = ''
         Tools and desktop apps, one by one: the keys in tools.json (gh,
         claude-code, podman, qemu, ...; apps such as vscode, slack, steam,
-        which Get Apps and dm-apps add and remove).
+        which Get Apps and `dm add` / `dm remove` change).
       '';
     };
 
@@ -127,16 +131,30 @@ in
     };
 
     settingsApp = bool true ''
-      The "Dev Machines" app: checkboxes for desktops, tool groups and theme
-      that edit /etc/nixos/settings.json and rebuild. For machines set up by
-      the installer; off for machines configured from a repo.
+      `dm`: apps, tools, settings and updates in one terminal app (and a
+      command line for AI agents), editing /etc/nixos/settings.json and
+      rebuilding. For machines set up by the installer; off for machines
+      configured from a repo.
     '';
+
+    greeter = {
+      greeting = mkOption {
+        type = types.str;
+        default = "";
+        description = "Text above the login prompt. Empty: the computer's name.";
+      };
+      battery = mkOption {
+        type = types.nullOr types.bool;
+        default = null;
+        description = "Battery level on the login screen. null: on for laptops.";
+      };
+    };
 
     theme = {
       accent = mkOption {
         type = types.enum [ "blue" "teal" "green" "yellow" "orange" "red" "pink" "purple" ];
         default = "blue";
-        description = "Accent color in Dux Shell and niri's window border.";
+        description = "Accent color of the bar, launcher and niri's window border.";
       };
       dark = bool true "Dark style.";
     };

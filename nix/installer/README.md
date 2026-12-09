@@ -1,7 +1,7 @@
 # dev-machines installer (prototype)
 
 A USB installer that sets up a computer with this repo's NixOS desktop:
-niri with Dux Shell, and the tools you pick. It
+niri with a plain bar, launcher and lock screen, and the tools you pick. It
 detects the hardware, asks a few questions and installs; no NixOS
 knowledge needed.
 
@@ -68,19 +68,23 @@ Each installed machine gets its own small config in `/etc/nixos`:
 
 Afterwards:
 
-- **Apps:** **Get Apps** opens at the first login, and any time with
-  Super+Shift+A: tick apps (Chrome, VS Code, Slack, Spotify, …), Install,
-  one password prompt. Keyboard: type to search, ↓, Space, Enter. In a
-  terminal: `dm-apps`, `dm-apps add slack zoom`, `dm-apps rm zoom`. They
-  come from nixpkgs, so they're pinned and roll back with the system.
-  Anything not listed: GNOME Software (Flathub).
-- **Tools, theme:** the **Dev Machines** app (checkboxes;
-  it edits `settings.json` and rebuilds, and puts the old settings back if
-  the rebuild fails). Or edit `settings.json` and `sudo nixos-rebuild switch`.
+- **`dm`** (Dev Machines in the launcher) does the rest in one terminal
+  app: Apps, Tools, Settings (accent, style, login screen, time zone,
+  keyboard) and Update. Space ticks, `/` searches, `a` applies everything
+  picked in one rebuild with one password prompt; if the rebuild fails the
+  old settings come back. **Get Apps** (Super+Shift+A) opens it at Apps,
+  and opens by itself at the first login. Apps come from nixpkgs, so
+  they're pinned and roll back with the system; anything not listed:
+  GNOME Software (Flathub).
+- **From a terminal or an AI agent:** `dm add slack zoom`, `dm set
+  theme.accent=teal`, `dm update` (each shows the plan and asks first;
+  `dm commands` lists them). Claude Code (a skill) and Codex
+  (`/etc/nixos/AGENTS.md`) know `dm`, so asking them to change the machine
+  works. Or edit `settings.json` and `sudo nixos-rebuild switch`.
 - **Adding a tool** only downloads that tool. The catalog is
   `nix/modules/tools.json`; add an entry there to offer a new one
-  everywhere (installer, text wizard, Dev Machines app).
-- **Updates:** `dm-update` moves the computer to the newest release (the
+  everywhere (installer, text wizard, `dm`).
+- **Updates:** `dm update` (or `dm-update`) moves the computer to the newest release (the
   `stable` branch) and says which version it went from and to; if the
   rebuild fails nothing changes. Older versions stay in the boot menu.
 
@@ -145,15 +149,9 @@ it on a USB stick.
 Built on [NixOS](https://nixos.org) and
 [home-manager](https://github.com/nix-community/home-manager), with
 GNOME's apps,
-[niri](https://github.com/YaLTeR/niri) and
-[Dux Shell](https://duxlabs.dev) by Dux Labs (MIT license; formerly
-DankMaterialShell), which draws niri's bar, launcher, notifications and lock
-screen. The wallpaper is NixOS's "nineish dark gray" from
+[niri](https://github.com/YaLTeR/niri), waybar, fuzzel, mako, swaylock and
+tuigreet. The wallpaper is NixOS's "nineish dark gray" from
 [nixos-artwork](https://github.com/NixOS/nixos-artwork).
-
-Dux Shell is set up rather than re-branded: its first-run wizard and
-"what's new" popup are skipped (the installer already sets it up) and its
-launcher button shows the NixOS logo. Its own settings pages keep its name.
 
 ## Not done yet
 
@@ -161,5 +159,5 @@ launcher button shows the NixOS logo. Its own settings pages keep its name.
 - NVIDIA cards older than GTX 16xx / RTX 20xx (they get the nouveau driver)
 - An installer test and ISO builds in GitHub Actions (CI builds a whole
   installed machine; see docs/roadmap.md)
-- Automated checks of the Dev Machines app and Get Apps windows (checked
-  by hand in the VM; their rebuild helper, `dm-apply`, is tested)
+- Automated checks of the `dm` dashboard (checked by hand; its command
+  line and the rebuild helper, `dm-apply`, are tested)

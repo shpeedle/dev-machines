@@ -29,9 +29,8 @@ change how one is installed. The Ubuntu version's decisions are on the
   below that line and are never overwritten.
 - **Settings in Nix win.** niri's config (`nix/home/niri.kdl`) and the GTK
   style are applied on every rebuild: one changed elsewhere goes back
-  unless it's changed there too. Dux Shell is the exception: dev-machines
-  gets its theme and wallpaper once per `devMachines.theme` (home-manager
-  writes them into its files, `nix/home/niri.nix`), then is left alone.
+  unless it's changed there too. The same goes for the bar, launcher,
+  notifications and lock screen (`nix/home/desktop.nix`).
 - **Keep it simple.** No feature until a real need shows up.
 
 ## Security
@@ -49,13 +48,14 @@ change how one is installed. The Ubuntu version's decisions are on the
 |---|---|---|
 | CLI tools (ripgrep, fd, fzf, eza, bat, zoxide, btop, lazygit, delta, starship) | nixpkgs, every machine | Current versions without a separate tool manager. eza provides `ll`, `la` and `tree`, and bat replaces `cat`, through aliases in `dotfiles/zshrc.sh`. Plain `ls` is left alone, because eza's options differ. |
 | Prebuilt binaries (uv-downloaded Pythons, npm binaries, `~/.local/bin`) | `nix-ld` | They expect the usual library paths, which NixOS doesn't have. |
-| Desktop | **niri** with **Dux Shell** (MIT), the only desktop | Scrolling tiling as a compositor: windows sit in a row of columns that scrolls. Dux Shell draws the bar, launcher, notifications, dock and lock screen. Keys follow PaperWM's, the GNOME extension used before. GNOME with PaperWM was the first desktop and niri a second one; GNOME was dropped on 2026-12-05 because it went unused, which cut about 0.6 GB from each install's download. GNOME's everyday apps (Files, Text Editor, Loupe, Papers, Calculator, GNOME Software) stay. |
-| Login screen | **Dux Greeter** (greetd) | Dux Shell's own, matching its look and theme. GDM, the login screen before, brought GNOME Shell along even without GNOME. |
-| niri dock | Dux Shell's dock, shown in the overview (Super+Tab) | niri can't bind a lone Super key, so the overview stands in for GNOME's Activities. Off otherwise, leaving the screen to windows. |
+| Desktop | **niri**, the only desktop | Scrolling tiling as a compositor: windows sit in a row of columns that scrolls. Keys follow PaperWM's, the GNOME extension used before. GNOME with PaperWM was the first desktop and niri a second one; GNOME was dropped on 2026-12-05 because it went unused, which cut about 0.6 GB from each install's download. GNOME's everyday apps (Files, Text Editor, Loupe, Papers, Calculator, GNOME Software) stay. |
+| Bar, launcher, notifications, lock | **waybar**, **fuzzel**, **mako**, **swaylock** + swayidle, plus cliphist (clipboard history) and swaybg (wallpaper) | Lightweight, minimal and reliable: the tools niri's own default config expects, each small with one config (`nix/home/desktop.nix`), and one failing leaves the rest working. Dux Shell (formerly DankMaterialShell) did all of it in one Qt app and looked great, but was a lot going on and ~530 MiB; it was replaced on 2026-12-08. waybar's script modules give back GNOME's Executor (`~/.local/bin/bar-status`). No dock: niri's overview (Super+Tab) shows every window. |
+| Super key alone | **keyd**: a tap of left Super under 200 ms sends Super+Space (the launcher) | niri can't bind a lone modifier. keyd's `overload` with `overload_tap_timeout` leaves Super combos and slow presses alone, with no typing delay. It remaps every keyboard system-wide, so the tap also reaches a VM or the login prompt as Super+Space. |
+| Login screen | **tuigreet** (greetd), in the accent color, with the computer's name, time and (laptops) battery | A text prompt: little to break, no Qt. Its colors are the text screen's 16 (`console.colors`), with blue set to the accent. Dux Greeter before it, and GDM before that, which brought GNOME Shell along. |
 | Screenshots with annotation | **Satty**, on Super+Shift+S | Flameshot can't capture under niri. Plain Print is niri's own tool. |
 | Session restore | tmux-resurrect/continuum | Terminal contents survive reboots: continuum saves every 10 minutes and restores when tmux starts (`t`). |
 | NVIDIA | NVIDIA's open kernel modules (`nix/modules/nvidia.nix`), PRIME offload on laptops | GTX 16xx / RTX 20xx and newer; older cards get nouveau. The installer detects the GPUs and bus IDs. |
-| GUI apps | nixpkgs, picked in **Get Apps** (Super+Shift+A, opens at the first login) or `dm-apps`; Flathub through GNOME Software for anything not listed | Out of the installer so it reaches the desktop sooner. nixpkgs apps are pinned, rolled back with the system and see Nix tools and dev shells; Flathub builds are often unofficial repackages (VS Code warned about it). Costs a rebuild per change, which Get Apps hides behind one password prompt. |
+| GUI apps | nixpkgs, picked in **Get Apps** (Super+Shift+A, `dm` at Apps; opens at the first login) or `dm add`; Flathub through GNOME Software for anything not listed | Out of the installer so it reaches the desktop sooner. nixpkgs apps are pinned, rolled back with the system and see Nix tools and dev shells; Flathub builds are often unofficial repackages (VS Code warned about it). Costs a rebuild per change, which `dm` batches into one rebuild and one password prompt. |
 | VS Code | nixpkgs (`vscode` tool), not Flathub | Flathub's build is unofficial and sandboxed: it warns about that on every start (`flatpak-warning.txt`) and can't see Nix's tools or a project's direnv dev shell. nixpkgs packages Microsoft's own build. |
 | Containers | Podman (nixpkgs) | Rootless, no daemon. Docker can be added if something needs the real daemon. |
 | Text-to-speech, screen reader | Off (`services.speechd`, `services.orca` in `nix/modules/desktop.nix`) | NixOS turns them on for every desktop; their mbrola voices were 553 MiB of a ~2.6 GB install download (measured 2026-12-05). |
@@ -65,7 +65,8 @@ change how one is installed. The Ubuntu version's decisions are on the
 | Backups | **AMPM** (restic; R2, S3, USB disk, NAS), a tool ticked by default in the installer; `ampm` sets it up | Our own tool, built for this: a terminal dashboard plus a JSON command line agents can drive, secrets in the keyring, and restores onto a new machine. Pinned to an AMPM release tag in `flake.nix` (`ampm` input), so it changes only when a dev-machines release bumps the tag. |
 | Printing | CUPS with Avahi (network printers found on their own, driverless IPP Everywhere / AirPrint), Print Settings (`system-config-printer`) for USB and older printers | Covers most printers with no drivers to pick; GNOME's printer settings went with GNOME. |
 | Firmware updates | `fwupd` on every machine (GNOME Software, `fwupdmgr update`) | Desktops get BIOS and SSD updates too, not only laptops. |
-| Installer machines' config | `/etc/nixos/settings.json` + a small flake following this repo | The installer and the Dev Machines app edit JSON, not Nix code; `configuration.nix` stays free for the user's own additions. |
+| Machine settings app | **`dm`**: one terminal app (Python, no libraries) with a dashboard for people and `dm COMMAND --json` for scripts and AI agents; a Claude Code skill and `/etc/nixos/AGENTS.md` teach agents to use it | Replaced the Dev Machines app (zenity), Get Apps (GTK 4) and `dm-apps`: one place, the terminal look the desktop has, and built the way AMPM is. Agents use the same commands, which show a plan and change nothing without `--yes`, and applying asks the person for the password (pkexec), so an agent can't change the machine on its own. |
+| Installer machines' config | `/etc/nixos/settings.json` + a small flake following this repo | The installer and `dm` edit JSON, not Nix code; `configuration.nix` stays free for the user's own additions. |
 
 ## Not doing (yet)
 

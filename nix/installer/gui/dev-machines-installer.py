@@ -24,7 +24,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk  # noqa: E402
 
 APP_ID = "io.github.shpeedle.DevMachinesInstaller"
 
-# Accent colors (GNOME's palette, for this window; Dux Shell has matching themes)
+# Accent colors (GNOME's palette, for this window)
 ACCENTS = [
     ("blue", "#3584e4"), ("teal", "#2190a4"), ("green", "#3a944a"), ("yellow", "#c88800"),
     ("orange", "#ed5b00"), ("red", "#e62d42"), ("pink", "#d56199"), ("purple", "#9141ac"),
@@ -133,7 +133,7 @@ class Welcome(Page):
     def build(self):
         hw = self.win.hw
         status = Adw.StatusPage(icon_name="computer-symbolic", title="Dev Machines",
-                                description=f"NixOS {hw.get('release', '')} with niri and Dux Shell, "
+                                description=f"NixOS {hw.get('release', '')} with niri, "
                                             "set up with your tools, apps and theme.\n"
                                             "This erases the disk you choose.")
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
@@ -446,7 +446,7 @@ class Tools(Page):
                                 active=tool["key"] in CATALOG["default"])
             self.rows[tool["key"]] = row
             groups[-1].add(row)
-        groups[1].set_description("For the whole computer. Change them later in the Dev Machines app.")
+        groups[1].set_description("For the whole computer. Change them later in Dev Machines (dm).")
         web = group("Web browser", "Other apps (Chrome, VS Code, Slack, Steam, …): Get Apps, which opens "
                                    "after you log in.")
         self.firefox = Adw.SwitchRow(title="Firefox", subtitle="Web browser", active=True)
@@ -691,8 +691,8 @@ class Finished(Page):
             self.status.set_title("All Set")
             self.status.set_description("Remove the USB stick, then restart and log in.\n"
                                         "Get Apps opens after you log in, to install apps like Chrome, VS Code "
-                                        "or Slack (Super+Shift+A any time). Tools and theme: the "
-                                        "Dev Machines app.")
+                                        "or Slack (Super+Shift+A any time). Tools, theme and "
+                                        "updates: Dev Machines (dm).")
             b = Gtk.Button(label="Restart", css_classes=["pill", "suggested-action"])
             b.connect("clicked", lambda *_: sh("sudo", "systemctl", "reboot"))
             self.buttons.append(b)

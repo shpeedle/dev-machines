@@ -4,6 +4,35 @@ What changed for someone using a dev-machines computer, newest first.
 `dm-update` installs the newest release; how releases work:
 [docs/releasing.md](docs/releasing.md).
 
+## Unreleased
+
+- **A simpler desktop:** Dux Shell is replaced by small, plain tools:
+  waybar (top bar), fuzzel (launcher, clipboard history, power menu),
+  mako (notifications), swaylock (lock screen, also after 10 minutes
+  idle) and a text login (tuigreet) in your accent color, showing the
+  computer's name, the time and, on laptops, the battery. Same keys, except Super+V brings back
+  the last notification and keep-awake is the ☾ button in the bar. No
+  dock; Super+Tab still shows every window.
+- **Super opens the launcher:** a quick tap of Super on its own, like
+  GNOME (Super+Space and Super+A still work).
+- **A script in the bar:** whatever `~/.local/bin/bar-status` prints
+  shows in the top bar every 30 seconds, like GNOME's Executor did. A
+  starter shows load and memory; click it to edit.
+
+- **`dm`, one app for the computer:** apps, tools, settings (accent,
+  style, login screen, time zone, keyboard) and updates in one terminal
+  dashboard; pick several changes and apply them in one go. It replaces
+  the Dev Machines app, Get Apps (Super+Shift+A now opens `dm` at Apps)
+  and `dm-apps`.
+- **AI agents know the computer:** Claude Code and Codex can change
+  settings, install apps and update through `dm` (`dm commands`). They
+  show what will change first, and you enter the password to apply.
+- **Login screen settings:** a greeting and the battery level, in `dm`.
+- **Bar clicks open terminal tools** in a small floating window: Wi-Fi
+  (nmtui), volume (wiremix), Bluetooth (bluetui, new in the bar), the
+  clock (calcurse calendar) and the status script (btop; right-click to
+  edit it).
+
 ## 0.2.4
 
 - **Faster Wi-Fi:** Wi-Fi power saving is off, on installed machines and

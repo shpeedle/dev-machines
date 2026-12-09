@@ -1,5 +1,5 @@
 # dm-apply SETTINGS.json: make SETTINGS.json this computer's
-# /etc/nixos/settings.json and rebuild. The Dev Machines app runs it through
+# /etc/nixos/settings.json and rebuild. dm runs it through
 # pkexec (which asks for the password). If the rebuild fails, the previous
 # settings come back. Log: /var/log/dm-apply.log.
 
@@ -24,7 +24,7 @@ if nixos-rebuild switch --flake "$dir" >>"$log" 2>&1; then
   rm -f "$dir/settings.json.previous"
   git -C "$dir" add settings.json
   git -C "$dir" -c user.name=dev-machines -c user.email=dev-machines@localhost \
-    commit -qm "Settings changed in the Dev Machines app" >>"$log" 2>&1 || true
+    commit -qm "Settings changed with dm" >>"$log" 2>&1 || true
 else
   mv "$dir/settings.json.previous" "$dir/settings.json"
   echo "The rebuild failed, so the previous settings are back. Last lines of $log:" >&2

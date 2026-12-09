@@ -10,7 +10,7 @@ let
   dm-update = pkgs.writeShellApplication {
     name = "dm-update";
     runtimeInputs = with pkgs; [ git util-linux diffutils ];
-    text = builtins.readFile ../pkgs/settings-app/dm-update.sh;
+    text = builtins.readFile ../pkgs/dm/dm-update.sh;
   };
 in
 {

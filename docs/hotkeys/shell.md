@@ -65,7 +65,10 @@ project, not on the system (see
 | Run a command once without installing it | `, <cmd>` e.g. `, cowsay hi` |
 | Which package has a command | type it: a missing command says |
 | Allow a project's `.envrc` after editing it | `direnv allow` |
-| Update the computer to the newest release | `dm-update` |
+| Apps, tools, settings, updates (dashboard) | `dm` |
+| Update the computer to the newest release | `dm update` (or `dm-update`) |
 | Back up or restore the home folder | `ampm` (dashboard; first run sets up storage), `ampm --help` |
-| List apps (`*` = installed) | `dm-apps` |
-| Install / remove apps | `dm-apps add slack zoom` / `dm-apps rm zoom` (same list as Get Apps, Super+Shift+A) |
+| List apps and tools (`*` = installed) | `dm list` |
+| Install / remove apps or tools | `dm add slack zoom` / `dm remove zoom` (same list as Get Apps, Super+Shift+A) |
+| Change a setting | `dm settings` lists them; `dm set theme.accent=teal greeter.battery=on` |
+| Why did the last change fail | `dm log` |

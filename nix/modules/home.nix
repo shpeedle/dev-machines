@@ -1,5 +1,5 @@
 # The user's own config via home-manager: the shared dotfiles, plus niri
-# and Dux Shell settings (nix/home/).
+# and the desktop's bar, launcher and lock screen (nix/home/).
 { config, ... }:
 {
   home-manager = {

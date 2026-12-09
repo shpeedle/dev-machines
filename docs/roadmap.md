@@ -16,26 +16,24 @@ Ideas for later, not commitments. When one is done, move the reasoning to
    them from the USB stick instead of downloading them. Speeds up every part
    of the install, at the cost of a bigger ISO.
 
-## A slim Rust shell for niri (side project)
+## Small fixes
 
-Dux Shell (MIT) stays the default. Measured 2026-12-04: it adds ~530 MiB
-unpacked beyond GNOME + niri, about 340 MiB of it Qt 6. A shell written with
-gtk4-rs would reuse GNOME's GTK4 and add only its own binary (~10-20 MiB).
+- **Super again doesn't close the launcher** (reported 2026-12-09 on the
+  test laptop). The launcher keys run `pkill -x fuzzel || fuzzel`
+  (`nix/home/niri.kdl`), but a second Super tap leaves fuzzel open. To
+  check: does Super+Space close it (then it's keyd's tap while fuzzel holds
+  the keyboard), does niri see the key at all while fuzzel is open
+  (`wev`, niri's debug log), and is the process named `fuzzel` (`pgrep -a
+  fuzzel`). Esc closes it meanwhile.
 
-Plan, in stages, each usable on its own:
+## News and stocks ticker
 
-1. **Bar:** workspaces and windows (`niri-ipc` crate), clock, tray,
-   volume, battery. Offered as an alternative to Dux Shell, not a
-   replacement.
-2. **Launcher and dock:** apps from `.desktop` files, pinned apps.
-3. **Notifications** (`zbus`, `org.freedesktop.Notifications`) and
-   **clipboard history.**
-4. **Lock screen:** use an existing one (swaylock or gtklock), not our own;
-   a bug there leaves the screen unlocked.
-
-Replace Dux Shell only once it covers daily use. A quicker alternative, if
-size matters before then: existing tools (ironbar, anyrun or walker, swaync),
-at the cost of configuring several tools instead of one.
+A thin bar under the top bar scrolling headlines (RSS) and stock prices
+(Yahoo's chart endpoint, no key but unofficial). Tried as a waybar module
+in commit 80f0732 (`nix/pkgs/ticker/dm-ticker.py`): it worked but scrolled
+a character at a time and couldn't pause or open links. Next try: a small
+GTK 4 window on gtk4-layer-shell (Python, PyGObject) for smooth scrolling,
+pause on hover and click to open the article or quote.
 
 ## Stronger testing
 

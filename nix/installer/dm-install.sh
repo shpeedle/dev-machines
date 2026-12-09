@@ -1,4 +1,4 @@
-# dm-install: set up this computer with dev-machines (NixOS + niri with Dux
+# dm-install: set up this computer with dev-machines (NixOS + niri with
 # Shell). Detects the hardware, asks a few questions, erases the chosen
 # disk and installs. Packaged by dm-install.nix (which runs shellcheck and
 # sets errexit, nounset and pipefail).
@@ -172,7 +172,7 @@ fi
 clear || true
 gum style --border normal --border-foreground "$BLUE" --padding "1 3" --margin "1 0" \
   "$(gum style --bold --foreground "$BLUE" "dev-machines installer")" \
-  "NixOS $RELEASE · niri with Dux Shell" \
+  "NixOS $RELEASE · niri" \
   "" \
   "This sets up the whole computer: desktop, apps and settings." \
   "It erases the disk you pick. Quit any time before the last question with Ctrl+C."
@@ -243,7 +243,7 @@ if ask; then
   title "Tools"
   note "Languages and runtimes (Python, Node.js, Go, Rust, ...) go in each project's"
   note "flake.nix instead: run 'dm-devshell python' in a project folder. Here: tools"
-  note "for the whole computer; change them later in the Dev Machines app."
+  note "for the whole computer; change them later with dm (Dev Machines in the launcher)."
   mapfile -t tool_names < <(jq -r '.tools[] | select(.hidden != true and .app != true) | .name' "$TOOLS")
   picked_tools=$(choose_many --height 20 --header "Tools (x to tick or untick, Enter to continue)" \
     --selected "$(jq -r '.default as $d | [.tools[] | select(.key | IN($d[])) | .name] | join(",")' "$TOOLS")" \
@@ -445,8 +445,8 @@ gum style --border normal --border-foreground 42 --padding "1 3" \
   "$(gum style --bold --foreground 42 "Done!")" \
   "" \
   "Remove the USB stick and restart. Log in as $username." \
-  "Get Apps opens after you log in (Super+Shift+A any time; dm-apps in a terminal)." \
-  "Tools and theme: the Dev Machines app." \
+  "Get Apps opens after you log in (Super+Shift+A any time)." \
+  "Apps, tools, theme and updates: dm (Dev Machines in the launcher)." \
   "Your config is in /etc/nixos (settings.json); after changing it run:" \
   "  sudo nixos-rebuild switch"
 if ask; then
