@@ -73,9 +73,10 @@ binds {
     Mod+T hotkey-overlay-title="Terminal" { spawn "ptyxis" "--new-window"; }
     @getApps@
 
-    // Desktop tools (nix/home/desktop.nix)
-    Mod+Space hotkey-overlay-title="App launcher" { spawn "fuzzel"; }
-    Mod+A hotkey-overlay-title="App launcher" { spawn "fuzzel"; }
+    // Desktop tools (nix/home/desktop.nix). The launcher keys toggle it:
+    // pressed again (or Super tapped again), they close it.
+    Mod+Space hotkey-overlay-title="App launcher" { spawn "sh" "-c" "pkill -x fuzzel || fuzzel"; }
+    Mod+A hotkey-overlay-title="App launcher" { spawn "sh" "-c" "pkill -x fuzzel || fuzzel"; }
     Mod+Shift+V hotkey-overlay-title="Clipboard history" { spawn "sh" "-c" "cliphist list | fuzzel --dmenu --prompt 'Clipboard: ' | cliphist decode | wl-copy"; }
     Mod+V hotkey-overlay-title="Last notification" { spawn "makoctl" "restore"; }
     Mod+L hotkey-overlay-title="Lock screen" { spawn "swaylock" "-f"; }

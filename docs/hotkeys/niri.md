@@ -19,7 +19,7 @@ Super+Space, since niri can't bind a lone modifier key).
 
 | Keys | Does |
 |---|---|
-| Super (tap), Super+Space or Super+A | App launcher |
+| Super (tap), Super+Space or Super+A | App launcher; the same key again closes it |
 | Super+Shift+A | Install or remove apps (Get Apps; installer machines) |
 | Super+Enter or Super+T | New terminal (Ptyxis) |
 | Super+Shift+V | Clipboard history |
