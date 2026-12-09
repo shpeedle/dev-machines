@@ -4,7 +4,11 @@ What changed for someone using a dev-machines computer, newest first.
 `dm-update` installs the newest release; how releases work:
 [docs/releasing.md](docs/releasing.md).
 
-## Unreleased
+## 1.0.0
+
+**After updating, log out and back in once** so the new bar starts (the
+old Dux bar keeps running until then). Settings, apps and keys stay as
+they were.
 
 - **A simpler desktop:** Dux Shell is replaced by small, plain tools:
   waybar (top bar), fuzzel (launcher, clipboard history, power menu),
@@ -17,8 +21,7 @@ What changed for someone using a dev-machines computer, newest first.
   GNOME (Super+Space and Super+A still work).
 - **A script in the bar:** whatever `~/.local/bin/bar-status` prints
   shows in the top bar every 30 seconds, like GNOME's Executor did. A
-  starter shows load and memory; click it to edit.
-
+  starter shows load and memory; right-click it to edit.
 - **`dm`, one app for the computer:** apps, tools, settings (accent,
   style, login screen, time zone, keyboard) and updates in one terminal
   dashboard; pick several changes and apply them in one go. It replaces
