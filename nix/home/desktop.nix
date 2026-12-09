@@ -9,7 +9,7 @@
 # Clicking the bar opens small terminal tools in a floating window
 # (dm-popup): Wi-Fi nmtui, sound wiremix, Bluetooth bluetui, the clock
 # calcurse, the status script btop. Their keys are in nix/home/niri.kdl.
-{ config, lib, pkgs, osConfig, ... }:
+{ lib, pkgs, osConfig, ... }:
 let
   theme = osConfig.devMachines.theme;
   accent = (import ./accent-colors.nix).${theme.accent};
@@ -140,17 +140,6 @@ lib.mkIf osConfig.devMachines.desktops.niri {
       touch "$marker"
     fi
   '';
-
-  # When the bar's config or colours change (dm set theme.accent=...),
-  # home-manager would reload waybar with SIGUSR2, which often leaves no
-  # bar at all. Restart it instead.
-  systemd.user.services.waybar.Unit = {
-    X-Reload-Triggers = lib.mkForce [ ];
-    X-Restart-Triggers = [
-      "${config.xdg.configFile."waybar/config".source}"
-      "${config.xdg.configFile."waybar/style.css".source}"
-    ];
-  };
 
   systemd.user.services.swaybg = {
     Unit = { Description = "Wallpaper"; PartOf = [ "graphical-session.target" ]; After = [ "graphical-session.target" ]; };
