@@ -16,6 +16,16 @@ Ideas for later, not commitments. When one is done, move the reasoning to
    them from the USB stick instead of downloading them. Speeds up every part
    of the install, at the cost of a bigger ISO.
 
+## Small fixes
+
+- **Super again doesn't close the launcher** (reported 2026-12-09 on the
+  test laptop). The launcher keys run `pkill -x fuzzel || fuzzel`
+  (`nix/home/niri.kdl`), but a second Super tap leaves fuzzel open. To
+  check: does Super+Space close it (then it's keyd's tap while fuzzel holds
+  the keyboard), does niri see the key at all while fuzzel is open
+  (`wev`, niri's debug log), and is the process named `fuzzel` (`pgrep -a
+  fuzzel`). Esc closes it meanwhile.
+
 ## News and stocks ticker
 
 A thin bar under the top bar scrolling headlines (RSS) and stock prices
