@@ -20,7 +20,7 @@ Super+Space, since niri can't bind a lone modifier key).
 | Keys | Does |
 |---|---|
 | Super (tap), Super+Space or Super+A | App launcher; the same key again closes it |
-| Super+Shift+A | Install or remove apps (Get Apps; installer machines) |
+| Super+Shift+A | Install or remove apps (Get Apps: `dm` at Apps; installer machines) |
 | Super+Enter or Super+T | New terminal (Ptyxis) |
 | Super+Shift+V | Clipboard history |
 | Super+V | Bring back the last notification |
@@ -86,8 +86,9 @@ Small tools, each doing one job, configured in `nix/home/desktop.nix`:
 
 | Part | Tool | Notes |
 |---|---|---|
-| Top bar | waybar | Workspaces, window title, clock, volume, network, battery, tray, ⏻ power menu. Click ☾ to keep the screen awake (like Caffeine) |
-| Script in the bar | waybar | Like GNOME's Executor: the bar shows what `~/.local/bin/bar-status` prints, every 30 s. A starter one shows load and memory; click it in the bar to edit, delete it to hide it |
+| Top bar | waybar | Workspaces, window title, clock, volume, Bluetooth, network, battery, tray, ⏻ power menu. Click ☾ to keep the screen awake (like Caffeine) |
+| Bar clicks | small floating terminals | Wi-Fi: nmtui · volume: wiremix · bt: bluetui · clock: calcurse (calendar) · status script: btop. Close with q or Esc as each tool says |
+| Script in the bar | waybar | Like GNOME's Executor: the bar shows what `~/.local/bin/bar-status` prints, every 30 s. A starter one shows load and memory; right-click it in the bar to edit, delete it to hide it |
 | Launcher, clipboard, power menu | fuzzel | Super+Space, Super+Shift+V, Super+Shift+Q |
 | Notifications | mako | `makoctl dismiss -a` clears them all |
 | Lock | swaylock, swayidle | Locks after 10 minutes idle and before sleep; screens off at 15 |

@@ -6,7 +6,9 @@
 #   mako      notifications
 #   swaylock  lock screen; swayidle locks after 10 minutes idle
 #   swaybg    wallpaper
-# Their keys are in nix/home/niri.kdl.
+# Clicking the bar opens small terminal tools in a floating window
+# (dm-popup): Wi-Fi nmtui, sound wiremix, Bluetooth bluetui, the clock
+# calcurse, the status script btop. Their keys are in nix/home/niri.kdl.
 { lib, pkgs, osConfig, ... }:
 let
   theme = osConfig.devMachines.theme;
@@ -26,27 +28,36 @@ lib.mkIf osConfig.devMachines.desktops.niri {
       height = 30;
       modules-left = [ "niri/workspaces" "niri/window" ];
       modules-center = [ "clock" ];
-      modules-right = [ "custom/status" "idle_inhibitor" "wireplumber" "network" "battery" "tray" "custom/power" ];
+      modules-right = [ "custom/status" "idle_inhibitor" "wireplumber" "bluetooth" "network" "battery" "tray" "custom/power" ];
 
       "niri/window" = { max-length = 60; };
-      clock = { format = "{:%a %b %-d  %H:%M}"; tooltip-format = "<tt>{calendar}</tt>"; };
+      clock = {
+        format = "{:%a %b %-d  %H:%M}";
+        tooltip-format = "<tt>{calendar}</tt>";
+        on-click = "dm-popup Calendar calcurse";
+      };
       # Like GNOME's Executor: whatever ~/.local/bin/bar-status prints,
-      # refreshed every 30 seconds. Click it to edit the script; a starter
-      # one is made below. Delete the script to hide it.
+      # refreshed every 30 seconds. Click: btop; right-click: edit the
+      # script (a starter one is made below). Delete the script to hide it.
       "custom/status" = {
         exec = "test -x ~/.local/bin/bar-status && ~/.local/bin/bar-status";
         interval = 30;
         escape = true;
-        on-click = "gnome-text-editor ~/.local/bin/bar-status";
+        on-click = "dm-popup System btop";
+        on-click-right = "gnome-text-editor ~/.local/bin/bar-status";
       };
       # Caffeine: click to keep the screen awake
       idle_inhibitor = { format = "{icon}"; format-icons = { activated = "☕"; deactivated = "☾"; }; };
-      wireplumber = { format = "vol {volume}%"; format-muted = "muted"; on-click = "pavucontrol"; };
+      wireplumber = { format = "vol {volume}%"; format-muted = "muted"; on-click = "dm-popup Sound wiremix"; };
+      bluetooth = {
+        format = "bt"; format-off = "bt off"; format-disabled = ""; format-connected = "bt {num_connections}";
+        on-click = "dm-popup Bluetooth bluetui";
+      };
       network = {
         format-wifi = "{essid}";
         format-ethernet = "wired";
         format-disconnected = "offline";
-        on-click = "nm-connection-editor";
+        on-click = "dm-popup Wi-Fi nmtui";
       };
       battery = { format = "bat {capacity}%"; format-charging = "bat {capacity}% +"; };
       tray = { spacing = 8; };
@@ -58,7 +69,7 @@ lib.mkIf osConfig.devMachines.desktops.niri {
       window#waybar { background: ${bg}; color: ${fg}; }
       #workspaces button { padding: 0 8px; color: ${dim}; border-radius: 0; }
       #workspaces button.active { color: ${fg}; box-shadow: inset 0 -2px ${accent}; }
-      #window, #clock, #custom-status, #idle_inhibitor, #wireplumber, #network, #battery, #tray, #custom-power {
+      #window, #clock, #custom-status, #idle_inhibitor, #wireplumber, #bluetooth, #network, #battery, #tray, #custom-power {
         padding: 0 10px;
       }
       #clock { font-weight: bold; }
@@ -108,7 +119,7 @@ lib.mkIf osConfig.devMachines.desktops.niri {
   # Clipboard history (Super+Shift+V picks from it in fuzzel)
   services.cliphist.enable = true;
 
-  # Password prompts for apps (Get Apps, GNOME Software)
+  # Password prompts for apps (dm, GNOME Software)
   services.polkit-gnome.enable = true;
 
   # The bar script's starter, made once: yours to edit (never overwritten)
@@ -137,6 +148,12 @@ lib.mkIf osConfig.devMachines.desktops.niri {
   };
 
   home.packages = [
+    # dm-popup TITLE CMD...: CMD in a small floating terminal (niri.kdl's
+    # "popup: " window rule)
+    (pkgs.writeShellScriptBin "dm-popup" ''
+      title=$1; shift
+      exec ptyxis --new-window -T "popup: $title" -x "$(printf '%q ' "$@")"
+    '')
     (pkgs.writeShellScriptBin "dm-power-menu" ''
       choice=$(printf '%s\n' Lock Suspend "Log out" Restart "Shut down" |
         fuzzel --dmenu --prompt "Power: " --lines 5) || exit 0

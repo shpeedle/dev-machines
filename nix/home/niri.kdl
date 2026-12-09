@@ -60,6 +60,14 @@ window-rule {
     open-floating true
 }
 
+// The bar's small terminal tools (dm-popup in nix/home/desktop.nix)
+window-rule {
+    match title="^popup: "
+    open-floating true
+    default-column-width { fixed 960; }
+    default-window-height { fixed 620; }
+}
+
 window-rule {
     geometry-corner-radius 8
     clip-to-geometry true

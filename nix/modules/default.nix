@@ -22,7 +22,7 @@ in
     ./niri.nix
     ./nvidia.nix
     ./laptop.nix
-    ./settings-app.nix
+    ./dm.nix
     ./update.nix
     ./home.nix
   ];
@@ -97,7 +97,7 @@ in
       description = ''
         Tools and desktop apps, one by one: the keys in tools.json (gh,
         claude-code, podman, qemu, ...; apps such as vscode, slack, steam,
-        which Get Apps and dm-apps add and remove).
+        which Get Apps and `dm add` / `dm remove` change).
       '';
     };
 
@@ -131,10 +131,24 @@ in
     };
 
     settingsApp = bool true ''
-      The "Dev Machines" app: checkboxes for desktops, tool groups and theme
-      that edit /etc/nixos/settings.json and rebuild. For machines set up by
-      the installer; off for machines configured from a repo.
+      `dm`: apps, tools, settings and updates in one terminal app (and a
+      command line for AI agents), editing /etc/nixos/settings.json and
+      rebuilding. For machines set up by the installer; off for machines
+      configured from a repo.
     '';
+
+    greeter = {
+      greeting = mkOption {
+        type = types.str;
+        default = "";
+        description = "Text above the login prompt. Empty: the computer's name.";
+      };
+      battery = mkOption {
+        type = types.nullOr types.bool;
+        default = null;
+        description = "Battery level on the login screen. null: on for laptops.";
+      };
+    };
 
     theme = {
       accent = mkOption {

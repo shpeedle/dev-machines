@@ -446,7 +446,7 @@ class Tools(Page):
                                 active=tool["key"] in CATALOG["default"])
             self.rows[tool["key"]] = row
             groups[-1].add(row)
-        groups[1].set_description("For the whole computer. Change them later in the Dev Machines app.")
+        groups[1].set_description("For the whole computer. Change them later in Dev Machines (dm).")
         web = group("Web browser", "Other apps (Chrome, VS Code, Slack, Steam, …): Get Apps, which opens "
                                    "after you log in.")
         self.firefox = Adw.SwitchRow(title="Firefox", subtitle="Web browser", active=True)
@@ -691,8 +691,8 @@ class Finished(Page):
             self.status.set_title("All Set")
             self.status.set_description("Remove the USB stick, then restart and log in.\n"
                                         "Get Apps opens after you log in, to install apps like Chrome, VS Code "
-                                        "or Slack (Super+Shift+A any time). Tools and theme: the "
-                                        "Dev Machines app.")
+                                        "or Slack (Super+Shift+A any time). Tools, theme and "
+                                        "updates: Dev Machines (dm).")
             b = Gtk.Button(label="Restart", css_classes=["pill", "suggested-action"])
             b.connect("clicked", lambda *_: sh("sudo", "systemctl", "reboot"))
             self.buttons.append(b)

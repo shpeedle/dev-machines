@@ -2,10 +2,14 @@
 # Flatpak, clipboard tools and the wallpaper. niri itself: niri.nix; the bar,
 # launcher and lock screen: nix/home/desktop.nix.
 { config, lib, pkgs, ... }:
+let
+  greeter = config.devMachines.greeter;
+in
 lib.mkIf config.devMachines.desktops.niri {
   # Login screen: greetd with tuigreet, a plain text prompt that starts niri.
   # It remembers the last user (its cache folder below), shows the computer's
-  # name, the time, and the battery on laptops. Its "blue" is the accent
+  # name (or devMachines.greeter.greeting), the time, and the battery on
+  # laptops (devMachines.greeter.battery). Its "blue" is the accent
   # color: console.colors below sets the text screens' 16 colors.
   services.greetd = {
     enable = true;
@@ -13,10 +17,10 @@ lib.mkIf config.devMachines.desktops.niri {
       (lib.getExe pkgs.tuigreet)
       "--cmd" "niri-session"
       "--remember" "--asterisks"
-      "--greeting" config.devMachines.hostName
+      "--greeting" (if greeter.greeting != "" then greeter.greeting else config.devMachines.hostName)
       "--time" "--time-format" "%a %b %-d  %H:%M"
       "--theme" "border=blue;title=blue;greet=white;prompt=blue;input=white;text=white;time=gray;action=blue;button=blue;container=black"
-    ] ++ lib.optional config.devMachines.laptop "--battery");
+    ] ++ lib.optional (if greeter.battery == null then config.devMachines.laptop else greeter.battery) "--battery");
   };
   console.colors = let accent = lib.removePrefix "#" (import ../home/accent-colors.nix).${config.devMachines.theme.accent}; in [
     "1e1e1e" "e01b24" "2ec27e" "f5c211" accent "c061cb" "33c7de" "c0bfbc"

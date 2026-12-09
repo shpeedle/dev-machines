@@ -18,7 +18,7 @@ the boot menu, and your home folder is backed up.
 | **Coding agents** | Claude Code, Codex CLI, opencode, herdr: pick them in the installer |
 | **Backups** | [AMPM](https://github.com/shpeedle/AMPM): the home folder to Cloudflare R2, S3, a USB disk or a NAS with restic, and restores onto a new machine (on by default) |
 | **Other tools** | GitHub and GitLab CLIs, Podman, QEMU ([catalog](nix/modules/tools.json)) |
-| **Apps** | Firefox; Chrome, Brave, VS Code, Zed, Slack, Discord, Spotify, OBS and more from **Get Apps** (Super+Shift+A); anything else from Flathub |
+| **Apps** | Firefox; Chrome, Brave, VS Code, Zed, Slack, Discord, Spotify, OBS and more from **Get Apps** (Super+Shift+A, in `dm`); anything else from Flathub |
 | **Projects** | Each project gets its own languages and versions: `dm-devshell python` (or node, go, rust, c) writes a `flake.nix` that direnv loads on `cd`; `, cmd` runs any command once without installing it |
 
 Why each piece is set up the way it is: [docs/decisions.md](docs/decisions.md).
@@ -51,9 +51,8 @@ Details, the text installer and testing in a VM:
 
 | To | Do |
 |---|---|
-| Update to the newest release | `dm-update` |
-| Add or remove tools, change the theme | the **Dev Machines** app |
-| Add or remove apps | **Get Apps** (Super+Shift+A), or `dm-apps add slack` |
+| Apps, tools, theme, login screen, updates | `dm` (or **Dev Machines** in the launcher; **Get Apps**, Super+Shift+A, opens it at Apps) |
+| The same from the command line or an AI agent | `dm add slack`, `dm set theme.accent=teal`, `dm update`; Claude Code and Codex know `dm` already |
 | Set up backups | `ampm` |
 | Undo a bad update | pick the previous entry in the boot menu |
 
@@ -74,8 +73,8 @@ nix/release.sh                        # release VERSION (docs/releasing.md)
 ```
 
 - **A tool any machine can pick:** an entry in `nix/modules/tools.json`
-  (`"app": true` puts it in Get Apps instead). The installer, the Dev
-  Machines app and CI all read it.
+  (`"app": true` puts it in Get Apps instead). The installer, `dm` and CI
+  all read it.
 - **Something every machine gets:** the matching `nix/modules/*.nix`.
 - **A project dev-shell kind:** `templates/<kind>/`.
 - New files must be `git add`ed before a flake build sees them.
@@ -94,7 +93,7 @@ VERSION           the release version; CHANGELOG.md says what changed
 nix/modules/      the NixOS module (devMachines.* settings) and tools.json
 nix/home/         per-user config via home-manager: dotfiles, niri, bar and launcher
 nix/installer/    installer USB: graphical app, text wizard, VM test
-nix/pkgs/         Dev Machines app, Get Apps, dm-update, wallpaper
+nix/pkgs/         dm (apps, settings, updates; AGENTS.md for AI agents), wallpaper
 nix/hosts/        my own machines, and the CI machine
 templates/        project dev shells (dm-devshell)
 dotfiles/         shared zsh, git, tmux, starship config

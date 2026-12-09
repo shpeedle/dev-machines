@@ -39,7 +39,7 @@ lib.mkIf config.devMachines.desktops.niri {
     ptyxis-term
     satty grim slurp # Super+Shift+S: pick an area and annotate it
     wireplumber playerctl # volume and media keys
-    pavucontrol networkmanagerapplet # the bar's volume and network clicks
+    wiremix bluetui calcurse # the bar's clicks (dm-popup); also btop, and nmtui for Wi-Fi
     adwaita-icon-theme # icons in the launcher, tray and GTK apps
   ];
 }

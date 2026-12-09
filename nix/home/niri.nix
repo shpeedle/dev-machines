@@ -5,7 +5,7 @@ let
   accentColor = (import ./accent-colors.nix).${theme.accent};
 in
 lib.mkIf osConfig.devMachines.desktops.niri {
-  # Dark style and accent color for GTK apps (Files, Get Apps, ...), which
+  # Dark style and accent color for GTK apps (Files, Text Editor, ...), which
   # read GNOME's settings through the desktop portal.
   dconf.settings."org/gnome/desktop/interface" = {
     color-scheme = if theme.dark then "prefer-dark" else "default";
@@ -16,9 +16,9 @@ lib.mkIf osConfig.devMachines.desktops.niri {
     "niri/config.kdl".text =
       builtins.replaceStrings [ "@accent@" "@getApps@" ] [
         accentColor
-        # Super+Shift+A: Get Apps, on installer machines (nix/modules/settings-app.nix)
+        # Super+Shift+A: Get Apps (dm's apps), on installer machines (nix/modules/dm.nix)
         (if osConfig.devMachines.settingsApp
-         then ''Mod+Shift+A hotkey-overlay-title="Get Apps" { spawn "dev-machines-apps"; }''
+         then ''Mod+Shift+A hotkey-overlay-title="Get Apps" { spawn "ptyxis" "--new-window" "-x" "dm --section apps"; }''
          else "")
       ] (builtins.readFile ./niri.kdl);
   };
