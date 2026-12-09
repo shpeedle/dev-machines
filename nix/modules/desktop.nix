@@ -4,14 +4,24 @@
 { config, lib, pkgs, ... }:
 lib.mkIf config.devMachines.desktops.niri {
   # Login screen: greetd with tuigreet, a plain text prompt that starts niri.
-  # It remembers the last user (its cache folder below).
+  # It remembers the last user (its cache folder below), shows the computer's
+  # name, the time, and the battery on laptops. Its "blue" is the accent
+  # color: console.colors below sets the text screens' 16 colors.
   services.greetd = {
     enable = true;
-    settings.default_session.command = lib.concatStringsSep " " [
+    settings.default_session.command = lib.escapeShellArgs ([
       (lib.getExe pkgs.tuigreet)
-      "--time --remember --asterisks --cmd niri-session"
-    ];
+      "--cmd" "niri-session"
+      "--remember" "--asterisks"
+      "--greeting" config.devMachines.hostName
+      "--time" "--time-format" "%a %b %-d  %H:%M"
+      "--theme" "border=blue;title=blue;greet=white;prompt=blue;input=white;text=white;time=gray;action=blue;button=blue;container=black"
+    ] ++ lib.optional config.devMachines.laptop "--battery");
   };
+  console.colors = let accent = lib.removePrefix "#" (import ../home/accent-colors.nix).${config.devMachines.theme.accent}; in [
+    "1e1e1e" "e01b24" "2ec27e" "f5c211" accent "c061cb" "33c7de" "c0bfbc"
+    "5e5c64" "f66151" "57e389" "f8e45c" accent "dc8add" "93ddc2" "f6f5f4"
+  ];
   systemd.tmpfiles.rules = [ "d /var/cache/tuigreet 0755 greeter greeter -" ];
   # Unlock the keyring (saved passwords for browsers, VS Code, ...) with
   # the login password

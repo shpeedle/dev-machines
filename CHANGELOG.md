@@ -9,7 +9,8 @@ What changed for someone using a dev-machines computer, newest first.
 - **A simpler desktop:** Dux Shell is replaced by small, plain tools:
   waybar (top bar), fuzzel (launcher, clipboard history, power menu),
   mako (notifications), swaylock (lock screen, also after 10 minutes
-  idle) and a text login (tuigreet). Same keys, except Super+V brings back
+  idle) and a text login (tuigreet) in your accent color, showing the
+  computer's name, the time and, on laptops, the battery. Same keys, except Super+V brings back
   the last notification and keep-awake is the ☾ button in the bar. No
   dock; Super+Tab still shows every window.
 - **Super opens the launcher:** a quick tap of Super on its own, like
