@@ -32,7 +32,7 @@ lib.mkIf osConfig.devMachines.desktops.niri {
 
       "niri/window" = { max-length = 60; };
       clock = {
-        format = "{:%a %b %-d  %H:%M}";
+        format = "{:%a %b %e  %H:%M}";
         tooltip-format = "<tt>{calendar}</tt>";
         on-click = "dm-popup Calendar calcurse";
       };
