@@ -68,6 +68,7 @@ dm set theme.accent=teal greeter.battery=on --yes --json  # after the person agr
 dm list apps --json
 dm add slack zoom --yes --json        # desktop apps and command-line tools alike
 dm remove steam --yes --json
+dm open slack --json                  # start an installed app (no --yes needed: it changes nothing)
 dm update --check --json              # is there a newer release? (changelog link included)
 dm update --yes --json                # install it
 dm log apply -n 60 --json             # why did the last change fail?
