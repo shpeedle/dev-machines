@@ -20,10 +20,11 @@ let
     text = builtins.readFile ../pkgs/dm/dm-update.sh;
   };
   dm = pkgs.writers.writePython3Bin "dm" { doCheck = false; }
-    (builtins.replaceStrings [ "@tools@" "@accents@" "@git@" ] [
+    (builtins.replaceStrings [ "@tools@" "@accents@" "@git@" "@lspci@" ] [
       "${./tools.json}"
       (builtins.toJSON (import ../home/accent-colors.nix))
       "${pkgs.git}/bin/git"
+      "${pkgs.pciutils}/bin/lspci"
     ] (builtins.readFile ../pkgs/dm/dm.py));
 
   # Plain-language password prompts for dm-apply and dm-update (instead of

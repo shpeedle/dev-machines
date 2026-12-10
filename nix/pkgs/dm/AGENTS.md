@@ -10,7 +10,7 @@ and don't run nixos-rebuild yourself.
 
 ```bash
 dm commands --json   # every command, flags and exit codes
-dm status --json     # version, where updates come from, settings, tools and apps
+dm status --json     # version, specs (CPU, memory, graphics, disk, battery), settings, tools, apps
 dm settings --json   # every setting: value, allowed values, what it does
 dm list --json       # apps and tools: key, name, installed or not
 ```
