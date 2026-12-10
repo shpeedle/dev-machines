@@ -4,7 +4,7 @@ What changed for someone using a dev-machines computer, newest first.
 `dm-update` installs the newest release; how releases work:
 [docs/releasing.md](docs/releasing.md).
 
-## Unreleased
+## 1.1.0
 
 - **Open apps from `dm`:** press `o` on an installed app in the Apps
   list, or run `dm open slack`.
