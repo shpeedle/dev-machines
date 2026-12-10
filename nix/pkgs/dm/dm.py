@@ -31,6 +31,7 @@ ACCENTS = json.loads(os.environ.get("DM_ACCENTS") or '@accents@')
 ORDER = ["blue", "teal", "green", "yellow", "orange", "red", "pink", "purple"]
 ACCENTS = {k: ACCENTS[k] for k in sorted(ACCENTS, key=lambda k: ORDER.index(k) if k in ORDER else 99)}
 GIT = "@git@"
+LSPCI = os.environ.get("DM_LSPCI", "@lspci@")
 FLAKE_LOCK = os.path.join(os.path.dirname(SETTINGS), "flake.lock")
 SW = "/run/current-system/sw/bin"
 APPLY = os.environ.get("DM_APPLY", f"{SW}/dm-apply")
@@ -351,12 +352,74 @@ def render_plan(plan):
 REBUILD_NOTE = "It rebuilds the system (minutes when something new downloads) and asks for the password."
 
 
+def read(path, default=""):
+    try:
+        with open(path) as f:
+            return f.read().strip()
+    except OSError:
+        return default
+
+
+def specs():
+    """What this computer is: label -> text, for people (dm status, the dashboard)."""
+    out = {}
+    dmi = {k: read(f"/sys/class/dmi/id/{k}") for k in
+           ("sys_vendor", "product_name", "product_version", "board_vendor", "board_name")}
+    junk = re.compile(r"default string|to be filled|system product name|^none$|^$|o\.e\.m", re.I)
+    vendor, product = dmi["sys_vendor"], dmi["product_name"]
+    if vendor.upper() == "LENOVO" and not junk.search(dmi["product_version"]):
+        product = dmi["product_version"]   # ThinkPad X1 Carbon, not 21KC...
+    if junk.search(product):
+        vendor, product = dmi["board_vendor"], dmi["board_name"]
+    model = " ".join(x for x in (vendor, product) if not junk.search(x))
+    if model:
+        out["Machine"] = model
+    cpu = next((l.split(":", 1)[1] for l in read("/proc/cpuinfo").splitlines() if l.startswith("model name")), "")
+    cpu = re.sub(r"\((R|TM)\)|\bCPU\b|\s\d+-Core Processor|\s@.*", "", cpu)
+    out["CPU"] = " ".join((cpu + f" · {os.cpu_count()} threads").split())
+    mem = {l.split(":")[0]: int(l.split()[1]) for l in read("/proc/meminfo").splitlines() if l.split()[1:2]}
+    if "MemTotal" in mem:
+        gb = lambda kb: f"{kb / 1024 ** 2:.0f} GB"
+        out["Memory"] = f"{gb(mem['MemTotal'])}, {gb(mem['MemTotal'] - mem.get('MemAvailable', 0))} in use"
+    try:
+        pci = subprocess.run([LSPCI], capture_output=True, text=True, timeout=3).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        pci = ""
+    gpus = []
+    for l in pci.splitlines():
+        if re.search(r"VGA compatible|3D controller|Display controller", l):
+            name = re.sub(r"\s*\(rev \w+\)", "", l.split(": ", 1)[-1])
+            brand = next((b for b in ("NVIDIA", "AMD", "Intel") if b.lower() in name.lower()), "")
+            names = [x for x in re.findall(r"\[([^]]+)\]", name) if x != "AMD/ATI"]
+            name = names[-1] if names else name
+            gpus.append(name if not brand or name.startswith(brand) else f"{brand} {name}")
+    if gpus:
+        out["Graphics"] = ", ".join(gpus)
+    try:
+        st = os.statvfs("/")
+        out["Disk"] = f"{st.f_blocks * st.f_frsize / 1e9:.0f} GB, {st.f_bavail * st.f_frsize / 1e9:.0f} GB free"
+    except OSError:
+        pass
+    for bat in sorted(os.listdir("/sys/class/power_supply")) if os.path.isdir("/sys/class/power_supply") else []:
+        if bat.startswith("BAT"):
+            d = f"/sys/class/power_supply/{bat}"
+            out["Battery"] = f"{read(d + '/capacity', '?')}%, {read(d + '/status', '').lower()}".rstrip(", ")
+            break
+    osr = dict(l.split("=", 1) for l in read("/etc/os-release").splitlines() if "=" in l)
+    up = float(read("/proc/uptime", "0").split()[0]) // 60
+    out["System"] = (f"{osr.get('NAME', 'Linux').strip(chr(34))} {osr.get('VERSION_ID', '').strip(chr(34))}"
+                     f" · Linux {os.uname().release} · up "
+                     + (f"{up // 1440:.0f} d {up % 1440 // 60:.0f} h" if up >= 1440 else
+                        f"{up // 60:.0f} h {up % 60:.0f} min" if up >= 60 else f"{up:.0f} min"))
+    return out
+
+
 def cmd_status(args):
     s, c = load_settings(), load_catalog()
     have = installed(s, c)
     app_keys = {t["key"] for t in c["tools"] if t.get("app")}
     return {"version": version(), "hostName": s.get("hostName"), "user": get_path(s, "user.name"),
-            "source": source(),
+            "source": source(), "specs": specs(),
             "settings": {x["key"]: setting_value(s, x) for x in SCHEMA},
             "tools": [k for k in have if k not in app_keys], "apps": [k for k in have if k in app_keys],
             "logs": LOGS}
@@ -679,6 +742,7 @@ class Dashboard:
         self.job_lines, self.job_done, self.job_title, self.job_error = [], True, "", ""
         self.update_info, self.update_error, self.checking = None, "", False
         self.lock = threading.Lock()
+        self.specs, self.specs_at = {}, 0
         self.resized = True
         if section:
             for i, (_, key) in enumerate(self.MENU):
@@ -966,13 +1030,14 @@ class Dashboard:
             src = source() or {}
             add("This computer", BOLD + self.accent)
             add("")
-            add(f"dev-machines {version()}, from github:{src.get('owner')}/{src.get('repo')}/{src.get('ref')}")
             add(f"{s.get('hostName')} · user {get_path(s, 'user.name')} · {self.value(SCHEMA_BY_KEY['timeZone'])}")
             add("")
-            add("Here", BOLD + self.accent)
-            add("Apps and Tools: space ticks what this computer should have.", DIM)
-            add("Settings: accent color, style, login screen, time zone, keyboard.", DIM)
-            add("Changes wait until you press a (Apply changes): one rebuild for all.", DIM)
+            if not self.specs or time.time() - self.specs_at > 30:   # memory, uptime, battery change
+                self.specs, self.specs_at = specs(), time.time()
+            for label, text in self.specs.items():
+                add(f"{label:<9} {text}")
+            add(f"{'Release':<9} dev-machines {version()}, from github:{src.get('owner')}/{src.get('repo')}"
+                f"/{src.get('ref')}")
             add("")
             add("Ask an AI agent", BOLD + self.accent)
             add("Claude Code and Codex know dm: ask them, in any folder,", DIM)

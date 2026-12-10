@@ -4,6 +4,12 @@ What changed for someone using a dev-machines computer, newest first.
 `dm-update` installs the newest release; how releases work:
 [docs/releasing.md](docs/releasing.md).
 
+## Unreleased
+
+- **Your computer's specs in `dm`:** the Overview shows the model, CPU,
+  memory, graphics, disk, battery and system version (also in
+  `dm status`).
+
 ## 1.1.0
 
 - **Open apps from `dm`:** press `o` on an installed app in the Apps
