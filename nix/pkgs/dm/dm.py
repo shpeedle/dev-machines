@@ -12,6 +12,7 @@ import json
 import os
 import re
 import select
+import shlex
 import shutil
 import signal
 import subprocess
@@ -37,6 +38,7 @@ UPDATE = os.environ.get("DM_UPDATE", f"{SW}/dm-update")
 PKEXEC = os.environ.get("DM_PKEXEC", "/run/wrappers/bin/pkexec")
 LOGS = {"apply": "/var/log/dm-apply.log", "update": "/var/log/dm-update.log"}
 VERSION_FILE = "/etc/dev-machines-version"
+APPS = os.environ.get("DM_APPS", "/etc/dev-machines/apps.json")   # app key -> its packages (store paths)
 CHANGELOG = "https://github.com/shpeedle/dev-machines/blob/stable/CHANGELOG.md"
 
 EXIT = {"ok": 0, "failed": 1, "usage": 2, "confirmation_required": 3, "not_found": 4,
@@ -312,6 +314,7 @@ COMMANDS = {
     "get": {"args": "KEY", "does": "One setting's value."},
     "set": {"args": "KEY=VALUE...", "does": "Change settings (one rebuild). Needs --yes.", "changes": True},
     "list": {"args": "[apps|tools]", "does": "Apps and tools: key, name, installed or not."},
+    "open": {"args": "APP", "does": "Start an installed app (dm open slack)."},
     "add": {"args": "KEY...", "does": "Install apps or tools (one rebuild). Needs --yes.", "changes": True},
     "remove": {"args": "KEY...", "does": "Remove apps or tools (one rebuild). Needs --yes.", "changes": True},
     "update": {"args": "[--check]", "does": "Check for or install the newest release. Installing needs --yes.",
@@ -417,6 +420,58 @@ def cmd_list(args):
         out[kind] = [{"key": t["key"], "name": t["name"], "group": t["group"], "description": t["description"],
                       "installed": t["key"] in have} for t in entries(c, have, kind)]
     return out
+
+
+def desktop_entries(key):
+    """The launcher entries (.desktop files) of an installed app, best first."""
+    try:
+        with open(APPS) as f:
+            paths = json.load(f).get(key) or []
+    except (OSError, ValueError):
+        paths = []
+    found = []
+    for p in paths:
+        d = os.path.join(p, "share", "applications")
+        for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+            if not name.endswith(".desktop"):
+                continue
+            entry, group = {}, None
+            with open(os.path.join(d, name), errors="replace") as f:
+                for line in f:
+                    line = line.strip()
+                    if line.startswith("["):
+                        group = line
+                    elif group == "[Desktop Entry]" and "=" in line:
+                        k, v = line.split("=", 1)
+                        entry.setdefault(k.strip(), v.strip())
+            if entry.get("Exec") and entry.get("NoDisplay") != "true" and entry.get("Hidden") != "true":
+                found.append(entry)
+    return found
+
+
+def open_app(key):
+    c = load_catalog()
+    app = next((t for t in c["tools"] if t["key"] == key and t.get("app")), None)
+    if not app:
+        raise Fail("not_found", f"no app '{key}'", "dm list apps shows them")
+    found = desktop_entries(key)
+    if not found:
+        if key in installed(load_settings(), c):
+            raise Fail("not_found", f"{app['name']} isn't installed yet", "apply your changes first")
+        raise Fail("not_found", f"{app['name']} isn't installed", f"dm add {key}")
+    # The entry named like the app (LibreOffice's start center, not Writer)
+    entry = next((e for e in found if e.get("Name", "").lower() == app["name"].lower()), found[0])
+    # Exec= minus its field codes (%U, %f, ...), which are for opening files
+    argv = [a.replace("%%", "%") for a in shlex.split(entry["Exec"]) if not re.fullmatch(r"%[a-zA-Z]", a)]
+    subprocess.Popen(argv, cwd=os.path.expanduser("~"), start_new_session=True, stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return {"opened": key, "name": app["name"], "message": f"Opened {app['name']}."}
+
+
+def cmd_open(args):
+    if len(args["rest"]) != 1:
+        raise Fail("usage", "usage: dm open APP   (dm list apps shows them)")
+    return open_app(args["rest"][0])
 
 
 def tools_change(settings, catalog, add=(), remove=()):
@@ -543,12 +598,12 @@ def cli(argv):
     if os.environ.get("DM_JSON") == "1":
         args["json"] = True
     cmd = args["rest"].pop(0) if args["rest"] else "commands"
-    aliases = {"ls": "list", "install": "add", "rm": "remove", "uninstall": "remove"}
+    aliases = {"launch": "open", "run": "open", "ls": "list", "install": "add", "rm": "remove", "uninstall": "remove"}
     cmd = aliases.get(cmd, cmd)
     handlers = {"status": cmd_status, "settings": cmd_settings, "get": cmd_get, "set": cmd_set,
                 "list": cmd_list, "add": lambda a: cmd_add_remove(a, "add"),
                 "remove": lambda a: cmd_add_remove(a, "remove"), "update": cmd_update, "log": cmd_log,
-                "commands": cmd_commands}
+                "open": cmd_open, "commands": cmd_commands}
     try:
         if cmd not in handlers:
             raise Fail("usage", f"unknown command '{cmd}'", "dm commands lists them")
@@ -710,9 +765,12 @@ class Dashboard:
 
     def do_apply(self):
         new = self.new_settings()
+        added = [t["name"] for t in entries(self.catalog, self.want, "apps") if t["key"] in self.want - self.have()]
 
         def work(line):
             apply_settings(new, line)
+            if added:
+                line(f"Installed {', '.join(added)}: open it from Apps with o, or from the launcher.")
             self.settings = load_settings()
             self.pending.clear()
             self.want = set(installed(self.settings, self.catalog))
@@ -826,6 +884,11 @@ class Dashboard:
             self.row = max(0, self.row - 10)
         elif k == "pgdn":
             self.row = min(len(rows) - 1, self.row + 10)
+        elif self.section == "apps" and k == "o" and rows:
+            try:
+                self.say(open_app(rows[self.row]["key"])["message"])
+            except Fail as e:
+                self.say(e.message + (f": {e.hint}" if e.hint else "") + ".")
         elif self.section in ("apps", "tools") and k in (" ", "enter") and rows:
             key = rows[self.row]["key"]
             self.want ^= {key}
@@ -923,7 +986,8 @@ class Dashboard:
             if self.focus == "search" or self.search:
                 add(f"search: {self.search}" + ("▏" if self.focus == "search" else ""), WARM)
             else:
-                add("✓ installed   + to install   − to remove   / search", DIM)
+                add("✓ installed" + ("  (o opens it)" if sec == "apps" else "") +
+                    "   + to install   − to remove   / search", DIM)
             if not rows:
                 add("")
                 add("Nothing matches.", DIM)
@@ -1012,7 +1076,10 @@ class Dashboard:
             keys = [("type", "to search"), ("enter", "to the list"), ("esc", "clear")]
         elif f == "menu":
             keys = [("↑↓", "move"), ("enter", "open"), ("a", "apply"), ("q", "quit")]
-        elif self.section in ("apps", "tools"):
+        elif self.section == "apps":
+            keys = [("↑↓", "move"), ("space", "tick"), ("o", "open"), ("/", "search"), ("a", "apply"),
+                    ("esc", "back")]
+        elif self.section == "tools":
             keys = [("↑↓", "move"), ("space", "tick"), ("/", "search"), ("a", "apply"), ("esc", "back")]
         elif self.section == "settings":
             keys = [("↑↓", "move"), ("←→", "change"), ("enter", "type"), ("a", "apply"), ("esc", "back")]

@@ -70,5 +70,6 @@ project, not on the system (see
 | Back up or restore the home folder | `ampm` (dashboard; first run sets up storage), `ampm --help` |
 | List apps and tools (`*` = installed) | `dm list` |
 | Install / remove apps or tools | `dm add slack zoom` / `dm remove zoom` (same list as Get Apps, Super+Shift+A) |
+| Open an installed app | `dm open slack`, or `o` on it in `dm`'s Apps list |
 | Change a setting | `dm settings` lists them; `dm set theme.accent=teal greeter.battery=on` |
 | Why did the last change fail | `dm log` |

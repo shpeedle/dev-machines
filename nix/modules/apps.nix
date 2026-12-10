@@ -25,6 +25,14 @@ lib.mkMerge [
     environment.systemPackages = lib.concatMap packagesOf installable;
   }
 
+  (lib.mkIf desktop {
+    # Which packages each installed app came from, so `dm open` can find
+    # its launcher entry (share/applications/*.desktop)
+    environment.etc."dev-machines/apps.json".text = builtins.toJSON (lib.genAttrs
+      (lib.filter (k: has k) apps)
+      (k: map toString (if k == "steam" then [ config.programs.steam.package ] else packagesOf k)));
+  })
+
   (lib.mkIf (has "podman") {
     virtualisation.podman = {
       enable = true;
