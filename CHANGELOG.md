@@ -4,6 +4,14 @@ What changed for someone using a dev-machines computer, newest first.
 `dm-update` installs the newest release; how releases work:
 [docs/releasing.md](docs/releasing.md).
 
+## 1.3.0
+
+- **A new prompt:** terminals on the desktop show the catppuccin
+  powerline prompt (directory, git branch, languages, command time).
+  Over SSH and on the text console you get the plain prompt as before,
+  because the other end's font can't draw its icons. If your `~/.zshrc`
+  sets `STARSHIP_CONFIG`, remove that line to get this behaviour.
+
 ## 1.2.0
 
 - **Your computer's specs in `dm`:** the Overview shows the model, CPU,
