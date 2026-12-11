@@ -14,6 +14,7 @@ in
     ".config/dev-machines/env.sh".source = "${dotfiles}/env.sh";
     ".config/dev-machines/gitconfig".source = "${dotfiles}/gitconfig";
     ".config/starship.toml".source = "${dotfiles}/starship.toml";
+    ".config/starship-catppuccin.toml".source = "${dotfiles}/starship-catppuccin.toml";
     ".config/tmux/tmux.conf".source = "${dotfiles}/tmux.conf";
     # tmux.conf loads these from ~/.local/share/tmux/plugins
     ".local/share/tmux/plugins/tmux-resurrect".source = tmuxPlugin pkgs.tmuxPlugins.resurrect "resurrect";

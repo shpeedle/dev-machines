@@ -20,9 +20,17 @@ autoload -Uz compinit && compinit
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'   # case-insensitive
 
-# Prompt: Starship (dotfiles/starship.toml) with ✓/✗ status and git info.
+# Prompt: Starship. The catppuccin powerline prompt in the desktop's
+# terminals (needs the desktop's Nerd Font); the plain one (✓/✗, git info)
+# over SSH and on the text console, where the font is the other end's.
+# Set either way, as tmux hands its first shell's value to later panes.
 # Fallback if it isn't installed: cwd (git branch) %
 if command -v starship >/dev/null; then
+  if [[ -n $WAYLAND_DISPLAY && -z $SSH_CONNECTION && -f ~/.config/starship-catppuccin.toml ]]; then
+    export STARSHIP_CONFIG=~/.config/starship-catppuccin.toml
+  else
+    export STARSHIP_CONFIG=~/.config/starship.toml
+  fi
   eval "$(starship init zsh)"
 else
   autoload -Uz vcs_info
