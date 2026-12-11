@@ -20,9 +20,14 @@ autoload -Uz compinit && compinit
 zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'   # case-insensitive
 
-# Prompt: Starship (dotfiles/starship.toml) with ✓/✗ status and git info.
+# Prompt: Starship. The catppuccin powerline prompt in local terminals
+# (needs a Nerd Font); the plain one (✓/✗, git info) over SSH and on the
+# text console, where the font is the other end's.
 # Fallback if it isn't installed: cwd (git branch) %
 if command -v starship >/dev/null; then
+  if [[ -z $SSH_CONNECTION && $TERM != linux && -f ~/.config/starship-catppuccin.toml ]]; then
+    export STARSHIP_CONFIG=~/.config/starship-catppuccin.toml
+  fi
   eval "$(starship init zsh)"
 else
   autoload -Uz vcs_info

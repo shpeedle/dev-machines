@@ -92,7 +92,10 @@ lib.mkIf config.devMachines.desktops.niri {
     # The wallpaper: NixOS dark gray (nix/pkgs/wallpaper.nix)
     (callPackage ../pkgs/wallpaper.nix { })
   ];
-  fonts.packages = [ pkgs.adwaita-fonts ]; # GTK apps' and the bar's font
+  fonts.packages = [
+    pkgs.adwaita-fonts # GTK apps' and the bar's font
+    pkgs.nerd-fonts.symbols-only # the prompt's icons (dotfiles/starship-catppuccin.toml), by fallback
+  ];
 
   # Pick up share/backgrounds from the packages above
   environment.pathsToLink = [ "/share/backgrounds" ];
