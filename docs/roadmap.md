@@ -26,6 +26,29 @@ Ideas for later, not commitments. When one is done, move the reasoning to
   (`wev`, niri's debug log), and is the process named `fuzzel` (`pgrep -a
   fuzzel`). Esc closes it meanwhile.
 
+## AI agents
+
+`dm` and its agent instructions (`nix/pkgs/dm/AGENTS.md`) cover settings,
+apps, tools and updates. Three ideas from earlier branches, written before
+`dm` and kept as tags (the code won't merge as it is, but the designs hold):
+
+1. **Agents in a sandbox** (tag `archive/worktree-ai-config`,
+   `nix/modules/sandbox.nix`, `nix/pkgs/dm-sandbox/`, `HANDOFF.md`):
+   `claude`, `codex` and `opencode` start in bubblewrap with the project
+   writable, the rest of home a throwaway overlay, secrets and other
+   agents' logins hidden, no sudo, D-Bus or container sockets, and
+   `.git/hooks` read-only. Its bar shield was a Dux Shell plugin; it would
+   be a waybar module now.
+2. **Any change to the system, with undo** (tag `archive/ai-nixos`,
+   `nix/pkgs/dm-nixos/`): the agent edits its own copy of `/etc/nixos`,
+   builds it without root, and applies it after the person's password;
+   each change is a commit in `/etc/nixos`, and `undo` reverts the last.
+   For what `dm`'s settings can't reach.
+3. **Agent instructions in every folder** (also `archive/ai-nixos`):
+   Claude Code gets the dm skill anywhere, but Codex and opencode only read
+   `AGENTS.md` when started in `/etc/nixos`. Link `~/.codex/AGENTS.md` and
+   `~/.config/opencode/AGENTS.md` to it unless the person has their own.
+
 ## News and stocks ticker
 
 A thin bar under the top bar scrolling headlines (RSS) and stock prices
