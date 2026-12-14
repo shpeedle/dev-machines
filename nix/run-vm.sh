@@ -14,8 +14,12 @@ host_qemu=/usr/bin/qemu-system-x86_64
 
 nix build .#nixosConfigurations.desktop.config.system.build.vm -o result
 
-script=$(mktemp --suffix=-run-vm)
-trap 'rm -f "$script"' EXIT
+# A throwaway disk, deleted when the VM exits, so each run starts fresh and
+# no image builds up. (It's in ~/.cache, not /tmp, which may be in RAM.)
+tmp=$(mktemp -d "${XDG_CACHE_HOME:-$HOME/.cache}/dm-run-vm.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+export NIX_DISK_IMAGE=$tmp/disk.qcow2
+script=$tmp/run-vm
 sed -E "s|/nix/store/[^ ]+/bin/qemu-system-x86_64|$host_qemu|" result/bin/run-*-vm > "$script"
 grep -q "$host_qemu" "$script" || { echo "run-vm: couldn't find the QEMU command in the VM script" >&2; exit 1; }
 bash "$script" "$@"

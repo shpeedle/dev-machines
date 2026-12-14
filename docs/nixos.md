@@ -20,7 +20,8 @@ can't load Ubuntu's graphics libraries.
 
 Log in as `shpeedle`, password `test`. From this machine,
 `ssh -p 2222 shpeedle@localhost` gets a shell in the VM (localhost only). The VM's disk is
-`shpeedle-AMD.qcow2` in the current folder; delete it to start fresh.
+thrown away when it exits, so each run starts fresh and leaves nothing
+behind.
 Files must be tracked by git (`git add`) before a flake build sees them.
 
 The VM uses the generic display driver, so it can't test the NVIDIA setup.
