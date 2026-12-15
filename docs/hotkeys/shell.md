@@ -2,7 +2,8 @@
 
 Keywords: zsh, terminal, command line, history, search history, fzf, fuzzy
 find, zoxide, jump to folder, cd, autosuggestions, suggestions, completion,
-tab, aliases, ll, la, tree, cat, bat, eza, lg.
+tab, aliases, ll, la, tree, cat, bat, eza, lg, dm, dashboard, Get Apps,
+settings, apply.
 
 Config: dotfiles/zshrc.sh. Line editing is emacs-style.
 
@@ -73,3 +74,23 @@ project, not on the system (see
 | Open an installed app | `dm open slack`, or `o` on it in `dm`'s Apps list |
 | Change a setting | `dm settings` lists them; `dm set theme.accent=teal greeter.battery=on` |
 | Why did the last change fail | `dm log` |
+
+## The `dm` dashboard
+
+`dm` with no command (Dev Machines in the launcher; Get Apps,
+Super+Shift+A, opens it at Apps). The bottom line shows the keys for where
+you are. Code: nix/pkgs/dm/dm.py.
+
+| Task | Keys | Notes |
+|---|---|---|
+| Move | ↑ ↓ or `j` `k` | PgUp/PgDn jump 10 rows |
+| Open a section (Overview, Apps, Tools, Settings, Update) | Enter, → or `l` | |
+| Back to the menu | Esc, ← or `h` | In Settings ← → change the value instead, so use Esc |
+| Tick an app or tool to add or remove | Space or Enter | Nothing changes until you apply |
+| Search apps or tools | `/`, then type | Enter goes to the list; Esc clears |
+| Open an installed app | `o` | Apps only |
+| Change a setting | ← → (or Space) | Enter types a value for text settings |
+| Apply everything picked | `a` | One rebuild and one password prompt; answer `y` or `n` |
+| Check for or install an update | Enter | In Update |
+| Scroll the rebuild's output | ↑ ↓ | Esc goes back once it's done |
+| Quit | `q` (or Esc in the menu) | |
