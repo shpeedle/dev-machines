@@ -32,8 +32,15 @@ change how one is installed.
 - **Latest by default.** Machines set up months apart can differ until
   `dm upgrade`. Set `NODE_VERSION=22` or `GO_VERSION=1.25.4` on the command
   line if a specific version is needed.
-- **Keep it simple.** No per-machine config, and no state tracking. Add those
-  only when a real need shows up.
+- **Keep it simple.** The only per-machine state is which modules run
+  (`~/.config/dev-machines/modules`) and which mise tools were picked
+  (`~/.config/mise/conf.d/dev-machines.toml`). Whether an app is installed is
+  asked of the system (dpkg, Flatpak), never stored, so it can't drift.
+- **One `dm` on both flavours.** `bin/dm` is the NixOS version's dashboard
+  and `--json` commands, with an Ubuntu backend: apply runs one bash script of
+  apt, Flatpak, mise and module steps, with one sudo prompt (a zenity window
+  when an AI agent runs it, since it has no terminal). The whiptail menu it
+  replaced only chose modules; apps were all-or-nothing in the desktop module.
 - **amd64 and arm64.** Arch-specific downloads use `dpkg --print-architecture`
   or `uname -m`, so ARM VMs (e.g. on Apple Silicon hosts) work too.
 
@@ -69,7 +76,7 @@ change how one is installed.
 | NVIDIA driver | `ubuntu-drivers install` (`modules/gpu.sh`) | Runs only when an NVIDIA GPU has no `nvidia-driver-*` installed. Ubuntu picks the recommended, signed driver for the card and kernel. The 24.04 → 26.04 upgrade removed the 595 driver as "obsolete", and this brings a driver back on the next `dm update`. |
 | ripgrep, fd, fzf, eza, bat, zoxide, btop, shellcheck | **mise** (from mise's signed apt repo) | Ubuntu's copies are in universe and years behind (fzf 0.44 vs 0.75). mise installs upstream releases, verifies checksums and signatures/provenance where published, and puts them first in PATH via shims. `dm upgrade` runs `mise upgrade`. eza provides `ll`, `la` and `tree`, and bat replaces `cat`, through aliases in `dotfiles/zshrc.sh`. Plain `ls` is left alone, because eza's options differ. |
 | Python | system `python3` + **uv** | System Python stays for OS tools. uv handles project venvs, other Python versions (`uv python install 3.13`) and CLI tools (`uv tool install ruff`), and it's far faster than pip. `pipx` is also installed for tools that document it. |
-| Node.js | **nvm**, LTS by default | Per-user (no sudo for `npm i -g`), and switching versions per project is easy. Trade-off: sourcing nvm adds roughly 0.3s to shell startup. If that becomes annoying, fnm is the faster drop-in. |
+| Node.js, pnpm | **mise** (`node = "lts"`), picked in dm | Per-user (no sudo for `npm i -g`), checksum-verified, and no shell startup cost, unlike nvm (which it replaced, after the first machine had moved to mise by hand). Per-project versions: a `mise.toml` in the project. |
 | Go | official tarball in `/usr/local/go` | The official method. Ubuntu's `golang` package is usually a few versions behind. The sha256 is checked against go.dev's JSON release feed. |
 | Rust | rustup | The only sensible way to get Rust. Uses the default profile (rustc, cargo, clippy, rustfmt, docs) plus rust-analyzer for editors. |
 | Podman | Ubuntu apt (4.9 on 24.04, universe) | Podman's developers publish no Ubuntu packages, so the Ubuntu release decides the version. Accepted, for now, over switching to Docker Engine. A user-level `registries.conf` lets short names like `nginx` resolve to Docker Hub. |
@@ -80,10 +87,15 @@ change how one is installed.
 | glab | GitLab's release `.deb`, sha256-verified | Ubuntu's `glab` is roughly 100 releases behind, and GitLab publishes no apt repo or signature. |
 | xclip, wl-clipboard | apt, desktop profile only | Ubuntu 24.04 GNOME runs on Wayland by default (`wl-copy`/`wl-paste`). xclip covers X11 apps and sessions. |
 | VS Code | Microsoft apt repo, desktop profile only | Updates through apt. A debconf preseed stops the package from adding a duplicate repo entry. |
-| GUI apps | Flathub, desktop profile only | One list file (`packages/flatpak.txt`), sandboxed, auto-updating, and nearly every app is there. `flatpak update` also installs the GL runtime matching the NVIDIA driver. |
+| GUI apps | Flathub, picked in dm (`lib/catalog.json`), desktop profile only | Sandboxed, auto-updating, and nearly every app is there. Each app is its own catalog entry, so a machine gets only the ones ticked. `flatpak update` also installs the GL runtime matching the NVIDIA driver. |
 | Chromium | Flathub | Ubuntu's apt package only installs the snap. Flathub's build is current and also covers arm64, where Chrome isn't available. |
 | Brave | Brave's signed apt repo | Brave's official Linux install; the Flathub build isn't Brave's. amd64 and arm64. `/etc/default/brave-browser` stops the package from adding its own, conflicting repo entry (same mechanism as Chrome). |
 | Google Chrome | Google's signed apt repo | apt verifies every package. `/etc/default/google-chrome` stops the package from rewriting the repo entry. The Flathub build is unofficial. amd64 only. |
+| ChatGPT | OpenAI's apt repo, key pinned in `keys/chatgpt.gpg` (fingerprint checked) | OpenAI's own Linux package. The repo entry is written exactly as the package writes it (`chatgpt.sources`), so the two never conflict. amd64 only. |
+| NordVPN | NordVPN's apt repo (`apps/nordvpn.sh`) | Their official package; the entry replaces the one NordVPN's installer writes (`nordvpn-app.list`), with the key scoped to the repo instead of trusted for all of apt. |
+| PlanetScale CLI, balenaEtcher | the project's newest GitHub `.deb`, sha256-checked against the release's checksum file | Neither publishes an apt repo. They don't update by themselves: remove and add them in dm to move to a newer release. |
+| Claude Code | Anthropic's installer (`claude.ai/install.sh`), per user | The native build, which updates itself. Codex and opencode come through mise instead (checksums, `dm upgrade`). |
+| Prompt | Starship; catppuccin powerline preset in desktop terminals, plain over SSH and on the console | The preset's icons need a Nerd Font: Symbols Nerd Font (icons only, sha256-checked) is installed per user, and fontconfig fills the icons into the terminal's own font. Over SSH the other end's font draws the prompt, so `zshrc.sh` picks the plain one there. |
 | WoW / Battle.net | Lutris (Flathub) | Lutris has a Battle.net installer and manages Wine versions, so Wine isn't installed separately. |
 | zsh | apt + `usermod -s` + starter `~/.zshrc` | Minimal config with no framework: history, completion, a git branch prompt and fzf keybindings. Opt out with `DM_ZSH_DEFAULT=0`. |
 
@@ -92,7 +104,8 @@ change how one is installed.
 - **Automatic updates** (a cron job or systemd timer running `dm update`).
   Apt changes need sudo, and desktops prompt for a password, so updates stay
   manual.
-- **Uninstalling tools removed from the repo.** Rare enough to do by hand.
+- **Uninstalling a module's tools.** `dm remove` on a module tool (go, podman,
+  ...) only stops updating it. Apps and mise tools are really removed.
 - **Ubuntu release upgrades** are handled: `add_apt_repo` rewrites a repo file
   when its content doesn't match (the upgrader comments third-party repos out,
   and the codename changes), so `dm update` after `do-release-upgrade`

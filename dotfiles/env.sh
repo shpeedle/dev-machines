@@ -12,16 +12,12 @@ _dm_prepend "$HOME/go/bin"
 # Rust (rustup)
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 
-# Node.js (nvm)
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-if [ -n "${BASH_VERSION:-}" ] && [ -s "$NVM_DIR/bash_completion" ]; then . "$NVM_DIR/bash_completion"; fi
-
 # User binaries: uv, pipx tools, dm
 _dm_prepend "$HOME/.local/bin"
 
-# mise-managed CLI tools (dotfiles/mise.toml), first in PATH so the latest
-# releases win over any older apt copies
+# mise-managed CLI tools (dotfiles/mise.toml) and the ones picked in dm
+# (Node.js, pnpm, codex, ...), first in PATH so the latest releases win over
+# any older apt copies
 _dm_prepend "$HOME/.local/share/mise/shims"
 
 export PATH

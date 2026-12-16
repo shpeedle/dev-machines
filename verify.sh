@@ -3,6 +3,8 @@
 DM_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 source "$DM_ROOT/lib/common.sh"
+# shellcheck source=lib/modules.sh
+source "$DM_ROOT/lib/modules.sh"
 set +e
 load_env
 set +u
@@ -11,7 +13,9 @@ set +u
 [[ ${1:-} == --desktop ]] && DM_PROFILE=desktop
 profile=$(detect_profile)
 
-# name | version command   (prefix name with "desktop:" for GUI-only tools)
+# [module:]name | version command. With a module (lib/modules.sh), checked
+# only when this machine has it; "desktop:" = GUI machines only. Apps and
+# tools picked in dm are listed by `dm list`.
 qsys="qemu-system-$(uname -m)"   # qemu-system-x86_64 or qemu-system-aarch64
 checks=(
   "git|git --version"
@@ -20,7 +24,7 @@ checks=(
   "unzip|unzip -v"
   "zip|zip -v | sed -n 2p"
   "zsh|zsh --version"
-  "tmux|tmux -V"
+  "tmux:tmux|tmux -V"
   "htop|htop --version"
   "btop|btop --version"
   "jq|jq --version"
@@ -32,9 +36,8 @@ checks=(
   "zoxide|zoxide --version"
   "lazygit|lazygit --version | grep -oE 'version=[^,]+'"
   "delta|delta --version"
-  "herdr|herdr --version"
   "mise|mise --version"
-  "tmux-resurrect|git -C $HOME/.local/share/tmux/plugins/tmux-resurrect describe --tags --always"
+  "tmux:tmux-resurrect|git -C $HOME/.local/share/tmux/plugins/tmux-resurrect describe --tags --always"
   "starship|starship --version"
   "gcc|gcc --version"
   "make|make --version"
@@ -42,38 +45,38 @@ checks=(
   "pkg-config|pkg-config --version"
   "libssl-dev|dpkg-query -W -f='\${Version}' libssl-dev"
   "shellcheck|shellcheck --version | sed -n 2p"
-  "python3|python3 --version"
-  "pipx|pipx --version"
-  "uv|uv --version"
-  "node|node --version"
-  "npm|npm --version"
-  "go|go version"
-  "rustc|rustc --version"
-  "cargo|cargo --version"
-  "podman|podman --version"
-  "podman-compose|podman-compose --version 2>/dev/null | tail -n1"
-  "qemu|$qsys --version"
-  "qemu-img|qemu-img --version"
-  "aws|aws --version"
-  "tofu|tofu version"
-  "terraform|terraform version"
-  "gh|gh --version"
-  "glab|glab --version"
+  "python:python3|python3 --version"
+  "python:pipx|pipx --version"
+  "python:uv|uv --version"
+  "go:go|go version"
+  "rust:rustc|rustc --version"
+  "rust:cargo|cargo --version"
+  "podman:podman|podman --version"
+  "podman:podman-compose|podman-compose --version 2>/dev/null | tail -n1"
+  "qemu:qemu|$qsys --version"
+  "qemu:qemu-img|qemu-img --version"
+  "awscli:aws|aws --version"
+  "opentofu:tofu|tofu version"
+  "terraform:terraform|terraform version"
+  "gh:gh|gh --version"
+  "glab:glab|glab --version"
   "desktop:xclip|xclip -version 2>&1"
   "desktop:wl-copy|wl-copy --version"
-  "desktop:code|code --version"
-  "desktop:chrome|google-chrome-stable --version"
-  "desktop:brave|brave-browser --version"
   "desktop:flatpak|flatpak --version"
 )
 
+mapfile -t chosen < <(selected_modules)
 missing=0
 printf '%-16s %s\n' TOOL VERSION
 for c in "${checks[@]}"; do
   name=${c%%|*} vcmd=${c#*|}
-  if [[ $name == desktop:* ]]; then
-    name=${name#desktop:}
-    [[ $profile == desktop ]] || continue
+  if [[ $name == *:* ]]; then
+    mod=${name%%:*} name=${name#*:}
+    if [[ $mod == desktop ]]; then
+      [[ $profile == desktop ]] || continue
+    else
+      [[ " ${chosen[*]} " == *" $mod "* ]] || continue
+    fi
   fi
   bin=${vcmd%% *}
   if [[ $bin == dpkg-query ]] || have "$bin"; then
@@ -98,19 +101,6 @@ if [[ $profile == desktop ]] && have gnome-extensions; then
       missing=$((missing + 1))
     fi
   done < <(read_pkg_list "$DM_ROOT/packages/gnome-extensions.txt")
-fi
-
-# Flatpak apps from packages/flatpak.txt
-if [[ $profile == desktop ]] && have flatpak; then
-  installed=$(flatpak list --app --columns=application 2>/dev/null)
-  while read -r app; do
-    if grep -qxF "$app" <<<"$installed"; then
-      printf '%-16s %s\n' "${app##*.}" "flatpak $app"
-    else
-      printf '%s%-16s MISSING (flatpak %s)%s\n' "$C_R" "${app##*.}" "$app" "$C_0"
-      missing=$((missing + 1))
-    fi
-  done < <(read_pkg_list "$DM_ROOT/packages/flatpak.txt")
 fi
 
 if [[ $missing -gt 0 ]]; then

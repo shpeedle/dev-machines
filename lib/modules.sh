@@ -3,13 +3,13 @@
 # shellcheck disable=SC2034  # used by scripts that source this
 
 # name|description|flags   (run order matters: base installs what the rest use)
-# flags: required = always installed; desktop = only on desktop machines
+# flags: required = always installed; desktop = only on desktop machines.
+# The others are picked in dm (lib/catalog.json lists them with apps and tools).
 MODULE_TABLE=(
   "base|Core apt packages (git, curl, jq, zsh, tmux, build tools)|required"
   "security|Automatic security updates (+ optional Ubuntu Pro)|"
   "gpu|NVIDIA driver, if an NVIDIA card has none|"
   "python|python3, pipx, uv|"
-  "node|Node.js LTS via nvm|"
   "go|Go (official tarball)|"
   "rust|Rust via rustup|"
   "podman|Podman + podman-compose (containers)|"
@@ -19,10 +19,10 @@ MODULE_TABLE=(
   "terraform|Terraform|"
   "gh|GitHub CLI|"
   "glab|GitLab CLI|"
-  "mise|CLI tools: rg, fd, fzf, eza, bat, zoxide, lazygit, delta, starship…|"
+  "mise|CLI tools: rg, fd, fzf, eza, bat, zoxide, lazygit, delta, starship…|required"
   "tmux|tmux + session save/restore|"
-  "desktop|Desktop apps, Flatpaks, GNOME extensions (PaperWM, …)|desktop"
-  "shell|zsh as login shell + shared config|"
+  "desktop|Desktop apt packages, Flathub, GNOME extensions (PaperWM, …)|required,desktop"
+  "shell|zsh as login shell + shared config|required"
 )
 
 MODULES=()
@@ -62,7 +62,7 @@ selected_modules() {
 save_selection() {  # save_selection <module>...
   mkdir -p "$(dirname "$DM_SELECTION_FILE")"
   {
-    echo "# dev-machines modules for this machine (edit with: dm select)"
+    echo "# dev-machines modules for this machine (picked in dm)"
     printf '%s\n' "$@"
   } >"$DM_SELECTION_FILE"
 }

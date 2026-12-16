@@ -65,7 +65,7 @@ github_latest_tag() {
 }
 
 # Add (or repair) a third-party apt repository with its signing key(s).
-# Usage: add_apt_repo <name> <deb line with @KEYRINGS@> <key-url>...
+# Usage: add_apt_repo <name> <deb line with @KEYRINGS@> <key-url or /path/to/key>...
 # Idempotent: does nothing if the repo file already has exactly this line.
 # Otherwise (new machine, or an Ubuntu release upgrade commented the repo out
 # or changed the codename) it fetches the keys and rewrites the file.
@@ -85,7 +85,7 @@ add_apt_repo() {
   for url in "$@"; do
     keyring=${keyrings[$i]}; i=$((i + 1))
     tmp=$(mktemp)
-    dl -o "$tmp" "$url"
+    if [[ $url == /* ]]; then cp "$url" "$tmp"; else dl -o "$tmp" "$url"; fi   # a key in keys/, or a URL
     if grep -q -- '-----BEGIN PGP' "$tmp"; then
       sudo gpg --batch --yes --dearmor -o "$keyring" "$tmp"
     else
@@ -97,6 +97,31 @@ add_apt_repo() {
   echo "$line" | sudo tee "$list" >/dev/null
   sudo rm -f "$list.disabled"   # left behind by Ubuntu's release upgrader
   sudo apt-get update -qq
+}
+
+# Undo add_apt_repo: the repo file and its keyrings.
+remove_apt_repo() {
+  sudo rm -f "/etc/apt/sources.list.d/$1.list" /etc/apt/keyrings/"$1"-[0-9]*.gpg
+}
+
+# Install the newest .deb a GitHub project releases, after checking it
+# against the checksum file published with it.
+# Usage: install_github_deb owner/repo <asset> <checksum-file>
+# In the names, @V@ is the version (tag without "v") and @A@ the Debian arch.
+install_github_deb() {
+  local repo=$1 tag v asset sums dir
+  tag=$(github_latest_tag "$repo"); v=${tag#v}
+  asset=${2//@V@/$v}; asset=${asset//@A@/$(deb_arch)}
+  sums=${3//@V@/$v}
+  dir=$(mktemp -d); chmod 755 "$dir"   # apt reads the .deb as its own user
+  log "Downloading $asset ($repo $tag)"
+  dl -o "$dir/$asset" "https://github.com/$repo/releases/download/$tag/$asset"
+  dl -o "$dir/sums" "https://github.com/$repo/releases/download/$tag/$sums"
+  (cd "$dir" && grep -E "[[:space:]]\*?$asset\$" sums | sha256sum -c --status -) ||
+    { rm -rf "$dir"; die "Checksum check FAILED for $asset"; }
+  log "Checksum OK: $asset"
+  apt_install "$dir/$asset"
+  rm -rf "$dir"
 }
 
 # Symlink a file from the repo into place (so `git pull` updates it everywhere).
@@ -121,7 +146,7 @@ hook_rc() {
 }
 
 # Load the managed env into the current shell, so a module can use tools
-# installed by earlier modules. nvm is not `set -u` safe, hence the toggle.
+# installed by earlier modules. Sourced scripts may not be `set -u` safe, hence the toggle.
 load_env() {
   [[ -f $DM_ENV_FILE ]] || return 0
   set +u

@@ -9,12 +9,12 @@ REPO_URL="${DM_REPO_URL:-https://github.com/shpeedle/dev-machines.git}"
 BRANCH="${DM_BRANCH:-ubuntu}"
 DEST="${DM_DEST:-$HOME/repos/shpeedle/dev-machines}"
 
-# git to clone; whiptail for the module checklist (preinstalled on Ubuntu,
-# missing in minimal containers).
-if ! command -v git >/dev/null 2>&1 || ! command -v whiptail >/dev/null 2>&1; then
-  echo "==> Installing git and whiptail"
+# git to clone; python3 for dm (both preinstalled on Ubuntu, missing in
+# minimal containers).
+if ! command -v git >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
+  echo "==> Installing git and python3"
   sudo apt-get update -qq
-  sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y git ca-certificates whiptail
+  sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y git ca-certificates python3
 fi
 
 if [[ -d $DEST/.git ]]; then
@@ -27,7 +27,8 @@ else
 fi
 
 # stdin is the curl pipe; give the installer the terminal for sudo prompts.
-# First run from a terminal with no options: pick modules first (dm setup).
+# First run from a terminal with no options: pick apps and tools in dm's
+# dashboard first (dm setup), which then installs everything.
 if [[ -r /dev/tty && $# -eq 0 && ! -f $HOME/.config/dev-machines/modules ]]; then
   exec "$DEST/bin/dm" setup < /dev/tty
 elif [[ -r /dev/tty ]]; then

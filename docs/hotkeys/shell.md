@@ -2,7 +2,7 @@
 
 Keywords: zsh, terminal, command line, history, search history, fzf, fuzzy
 find, zoxide, jump to folder, cd, autosuggestions, suggestions, completion,
-tab, aliases, ll, la, tree, cat, bat, eza, lg.
+tab, aliases, ll, la, tree, cat, bat, eza, lg, dm, dashboard, apps, settings.
 
 Config: dotfiles/zshrc.sh. Line editing is emacs-style.
 
@@ -52,3 +52,23 @@ Config: dotfiles/zshrc.sh. Line editing is emacs-style.
 | Git in the terminal | `lg` | lazygit; see [git.md](git.md) |
 
 Plain `ls` is real ls (eza's options differ).
+
+## The `dm` dashboard
+
+`dm` with no command. The bottom line shows the keys for where you are.
+Code: bin/dm.
+
+| Task | Keys | Notes |
+|---|---|---|
+| Move | ↑ ↓ or `j` `k` | PgUp/PgDn jump 10 rows |
+| Open a section (Overview, Apps, Tools, Settings, Update) | Enter, → or `l` | |
+| Back to the menu | Esc, ← or `h` | In Settings ← → change the value instead, so use Esc |
+| Tick an app or tool to add or remove | Space or Enter | Nothing changes until you apply |
+| Search apps or tools | `/`, then type | Enter goes to the list; Esc clears |
+| Open an installed app | `o` | Apps only |
+| Change a setting | ← → (or Space) | Enter types a value for text settings |
+| Apply everything picked | `a` | Asks `y` or `n`, then the sudo password once |
+| Check for, install or upgrade an update | Enter | In Update |
+| Scroll the output of a change | ↑ ↓ | Esc goes back once it's done |
+| Quit | `q` (or Esc in the menu) | |
+
