@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # One-liner entry point for a fresh machine:
-#   curl -fsSL https://raw.githubusercontent.com/shpeedle/dev-machines/main/bootstrap.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/shpeedle/dev-machines/ubuntu/bootstrap.sh | bash
 # Pass installer options after "bash -s --", e.g. ... | bash -s -- --headless
 set -euo pipefail
 
 REPO_URL="${DM_REPO_URL:-https://github.com/shpeedle/dev-machines.git}"
+# The Ubuntu setup lives on this branch; main is NixOS.
+BRANCH="${DM_BRANCH:-ubuntu}"
 DEST="${DM_DEST:-$HOME/repos/shpeedle/dev-machines}"
 
 # git to clone; whiptail for the module checklist (preinstalled on Ubuntu,
@@ -21,7 +23,7 @@ if [[ -d $DEST/.git ]]; then
 else
   echo "==> Cloning $REPO_URL to $DEST"
   mkdir -p "$(dirname "$DEST")"
-  git clone "$REPO_URL" "$DEST"
+  git clone -b "$BRANCH" "$REPO_URL" "$DEST"
 fi
 
 # stdin is the curl pipe; give the installer the terminal for sudo prompts.

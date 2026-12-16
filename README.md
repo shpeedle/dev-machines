@@ -3,7 +3,7 @@
 One command to turn a fresh Ubuntu install, desktop or VM, into my dev machine.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/shpeedle/dev-machines/main/bootstrap.sh | bash
+curl -fsSL https://raw.githubusercontent.com/shpeedle/dev-machines/ubuntu/bootstrap.sh | bash
 ```
 
 That clones this repo to `~/repos/shpeedle/dev-machines`, shows a checklist of
