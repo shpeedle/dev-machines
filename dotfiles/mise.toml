@@ -1,7 +1,9 @@
 # CLI tools kept on their latest stable release by mise (modules/mise.sh).
 # Symlinked to ~/.config/mise/config.toml. To add a tool, add a line here
 # (names from `mise registry`), commit, and run `dm update` on each machine.
-# `dm upgrade` moves every tool to its newest release.
+# `dm upgrade` moves every tool to its newest release. Optional tools
+# (Node.js, pnpm, codex, opencode, herdr) are picked in dm instead and go in
+# ~/.config/mise/conf.d/dev-machines.toml.
 
 [tools]
 bat = "latest"          # cat with syntax highlighting
@@ -15,4 +17,3 @@ ripgrep = "latest"      # grep replacement (rg)
 shellcheck = "latest"   # shell script linter
 starship = "latest"     # prompt (config: dotfiles/starship.toml)
 zoxide = "latest"       # smarter cd (z <dir>)
-herdr = "latest"        # terminal workspaces for AI coding agents

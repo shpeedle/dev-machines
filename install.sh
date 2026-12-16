@@ -13,7 +13,7 @@ usage() {
   cat <<USAGE
 Usage: ./install.sh [--only a,b] [--skip a,b] [--desktop|--headless] [--upgrade]
 
-Runs the modules chosen for this machine (dm select; all if none chosen).
+Runs the modules chosen for this machine (picked in dm; all if none chosen).
 --only runs just those modules this time, chosen or not.
 
 Modules: ${MODULES[*]}
